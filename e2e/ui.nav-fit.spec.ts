@@ -13,6 +13,7 @@ test('NAV nav bar pinned, every label fits at 390 and 1280, no overlap with Top 
   await page.locator('input[type=password]').first().fill(USERS.A.password)
   await page.getByRole('button', { name: /sign in/i }).first().click()
   await page.waitForURL(/dashboard|onboarding/, { timeout: 20_000 })
+  await page.waitForLoadState('networkidle')
   const results: Record<string, unknown>[] = []
   for (const [w, h] of [[390, 844], [1280, 800]]) {
     await page.setViewportSize({ width: w, height: h })
