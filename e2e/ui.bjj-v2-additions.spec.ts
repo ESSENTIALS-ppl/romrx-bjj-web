@@ -3,6 +3,7 @@ import { test, expect, type Page, type BrowserContext } from '@playwright/test'
 import pg from 'pg'
 import { appendFileSync } from 'node:fs'
 import { E, USERS } from './env'
+import { attachDiag } from './harness'
 import { COPY } from '../src/components/bjjTechnique/copy'
 
 const BLOCKED_LOG = '/workspace/process/bjj-technique-run-20261214/e2e/logs/blocked-prod-requests.log'
@@ -17,6 +18,7 @@ const db = async <T = unknown>(sql: string, params: unknown[] = []): Promise<T[]
 const countA = async (t: string, extra = '') => (await db<{ n: number }>('select count(*)::int n from public.' + t + ' where user_id = $1 ' + extra, [USERS.A.id]))[0].n
 
 async function guard(ctx: BrowserContext) {
+  attachDiag(ctx, test.info().title.slice(0, 6))
   await ctx.route(/cqzvqzwwevnflinxgnpp|\.supabase\.co/, r => { appendFileSync(BLOCKED_LOG, new Date().toISOString() + ' ' + r.request().url().split('?')[0] + '\n'); return r.abort() })
   await ctx.addInitScript(() => {
     const w = window as unknown as { __shared: unknown[]; __copied: string[] }
@@ -32,6 +34,8 @@ async function login(page: Page, u: { email: string; password: string }) {
   await page.locator('input[type=password]').first().fill(u.password)
   await page.getByRole('button', { name: /sign in/i }).first().click()
   await page.waitForURL(/dashboard|onboarding/, { timeout: 20_000 })
+  // let the dashboard's own get_my_profile calls finish: a goto() while they are in flight aborts them (net::ERR_ABORTED, logged by the app as "get_my_profile error: TypeError: Failed to fetch")
+  await page.waitForLoadState('networkidle')
 }
 async function openTechnique(page: Page) {
   await page.goto('/dashboard/my-game')
