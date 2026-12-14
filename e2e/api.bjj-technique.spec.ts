@@ -269,8 +269,8 @@ test('API-13 deleting competency, a retest (assessment), drills, game plans or a
   await sb.from('game_plans').delete().eq('user_id', USERS.A.id)
   expect(await count()).toEqual(before)
   // retest record and full reset of assessment history (server side, local DB)
-  await db("insert into public.assessments (user_id, sport, check_kind, hip_er_l) values ($1, 'bjj', 'full', 40)", [USERS.A.id])
-  await db('delete from public.assessments where user_id = $1', [USERS.A.id])
+  const retest = (await db<{ id: string }>("insert into public.assessments (user_id, sport, check_kind, hip_er_l) values ($1, 'bjj', 'quick', 40) returning id", [USERS.A.id]))[0]
+  await db('delete from public.assessments where id = $1', [retest.id])
   await db('delete from public.user_technique_competency where user_id = $1', [USERS.A.id])
   expect(await count()).toEqual(before)
   // removing a seed technique row (inside a rolled-back transaction) keeps entries with their code
