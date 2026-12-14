@@ -14,6 +14,7 @@
     "test:export": "node scripts/export-my-data.test.mjs",
     "test:optin": "node scripts/reminder-opt-in.test.mjs",
     "test:base-checkout": "node scripts/base-checkout.test.mjs",
+    "test:technique-ui": "node scripts/technique-ui.test.mjs",
     "test:unit": "vitest run --dir src",
     "test:scripts": "for f in scripts/*.test.mjs; do node $f || exit 1; done",
     "test": "npm run test:unit && npm run test:scripts"
