@@ -2002,12 +2002,17 @@ export function MyGame() {
 
   if (loading) return <Spinner />
 
+  // E2E NOTE-3: with the technique library flag ON, the library, diary and Systems stay reachable before the first assessment.
+  // Flag OFF: unchanged (empty state only).
   if (eligibility.length === 0) return (
-    <EmptyState
-      icon={Layers}
-      title="No techniques rated yet"
-      description="Submit your ROM assessment to unlock your personalized game plan and flow generator."
-    />
+    <>
+      <EmptyState
+        icon={Layers}
+        title="No techniques rated yet"
+        description="Submit your ROM assessment to unlock your personalized game plan and flow generator."
+      />
+      {techRepo && <div className="mt-6"><TechniqueLibrary repo={techRepo} /></div>}
+    </>
   )
 
   const g = eligibility.filter(e => e.tier === 'GREEN' && !e.flag).length
