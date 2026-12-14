@@ -2,6 +2,7 @@
 // Never in a share or on the public page (share.ts keeps system tags only).
 import { useState } from 'react'
 import type { Tag, TechniqueRepo, TechniqueSummary } from '../../lib/bjjTechnique'
+import { cn } from '../../lib/utils'
 import { COPY } from './copy'
 import { btnDanger, btnGhost, card, chip } from './helpers'
 
@@ -24,8 +25,8 @@ export function MyTagsSection({ repo, technique: t, tags, onChanged }: { repo: T
       {mine.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mt-2">
           {mine.map(m => { const sel = on.includes(m.id); return (
-            <span key={m.id} className="inline-flex items-center gap-0.5">
-              <button type="button" aria-pressed={sel} className={chip(sel)} onClick={() => apply(sel ? on.filter(x => x !== m.id) : [...on, m.id])}>{m.label}</button>
+            <span key={m.id} className="inline-flex items-center gap-0.5 max-w-full min-w-0">
+              <button type="button" aria-pressed={sel} className={cn(chip(sel), 'max-w-full wrap-anywhere text-left')}>{m.label}</button>
               <button type="button" aria-label={COPY.PLACEHOLDER_DELETE_TAG + ': ' + m.label} title={COPY.PLACEHOLDER_DELETE_TAG} className="text-charcoal-light text-base leading-none w-11 h-11 min-h-[44px] rounded-full hover:bg-surface" data-testid={'delete-tag-' + m.id}
                 onClick={() => setConfirmId(m.id)}>×</button>
             </span>

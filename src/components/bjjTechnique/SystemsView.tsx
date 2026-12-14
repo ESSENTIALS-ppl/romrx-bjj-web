@@ -26,7 +26,7 @@ export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload,
       <h2 className="font-display font-bold text-2xl text-charcoal tracking-tight">{COPY.PLACEHOLDER_SYSTEMS_TITLE}</h2>
       <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
         {systems.map(x => (
-          <button key={x.id} type="button" aria-pressed={x.id === s?.id} onClick={() => { setSelId(x.id); setConfirmDel(false) }} className={cn(chip(x.id === s?.id), 'max-w-[240px] truncate')}>{x.name}</button>
+          <button key={x.id} type="button" aria-pressed={x.id === s?.id} onClick={() => { setSelId(x.id); setConfirmDel(false) }} className={cn(chip(x.id === s?.id), 'max-w-[240px] wrap-anywhere')}>{x.name}</button>
         ))}
       </div>
       {!building && <button type="button" className={btnGhost} onClick={() => setBuilding(true)}>{COPY.PLACEHOLDER_NEW_SYSTEM}</button>}
@@ -34,10 +34,10 @@ export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload,
       {s && (
         <div className={card}>
           <div className="flex items-start justify-between gap-2">
-            <p className="text-base font-semibold text-charcoal">{s.name}</p>
+            <p className="text-base font-semibold text-charcoal wrap-anywhere">{s.name}</p>
             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface text-charcoal-light shrink-0" data-testid={s.isStarter ? 'starter-badge' : 'mine-badge'}>{s.isStarter ? COPY.PLACEHOLDER_STARTER_BADGE : COPY.PLACEHOLDER_MINE_BADGE}</span>
           </div>
-          {s.description && <p className="text-xs text-charcoal-light mt-1">{s.description}</p>}
+          {s.description && <p className="text-xs text-charcoal-light mt-1 wrap-anywhere">{s.description}</p>}
           <div className="flex gap-2 mt-3">
             <button type="button" className={view === 'list' ? btnPrimary : btnGhost} aria-pressed={view === 'list'} onClick={() => setView('list')}>{COPY.VIEW_AS_LIST}</button>
             <button type="button" className={view === 'chart' ? btnPrimary : btnGhost} aria-pressed={view === 'chart'} onClick={() => setView('chart')}>{COPY.VIEW_AS_FLOWCHART}</button>

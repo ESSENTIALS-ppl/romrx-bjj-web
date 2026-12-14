@@ -37,7 +37,7 @@ export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onO
       <button type="button" onClick={onBack} className="text-xs font-semibold text-teal-dark min-h-[44px] min-w-[44px]">{COPY.PLACEHOLDER_BACK}</button>
       <div className={card}>
         <div className="flex items-start justify-between gap-2">
-          <h2 className="font-display font-bold text-xl text-charcoal">{t.name}</h2>
+          <h2 className="font-display font-bold text-xl text-charcoal wrap-anywhere">{t.name}</h2>
           {isNewEscape(t.code) && <NewBadge />}
         </div>
         <div className="flex flex-wrap gap-1 mt-2">{t.tagIds.map(id => tagLabel.get(id) && <span key={id} className="text-[11px] px-2 py-0.5 rounded-full bg-surface text-charcoal-light">{tagLabel.get(id)}</span>)}</div>
