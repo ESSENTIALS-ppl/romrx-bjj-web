@@ -34,7 +34,7 @@ export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onO
     : <span className="font-semibold">{n.label}</span>
   return (
     <div className="space-y-4" data-testid="technique-detail">
-      <button type="button" onClick={onBack} className="text-xs font-semibold text-teal min-h-[44px] min-w-[44px]">{COPY.PLACEHOLDER_BACK}</button>
+      <button type="button" onClick={onBack} className="text-xs font-semibold text-teal-dark min-h-[44px] min-w-[44px]">{COPY.PLACEHOLDER_BACK}</button>
       <div className={card}>
         <div className="flex items-start justify-between gap-2">
           <h2 className="font-display font-bold text-xl text-charcoal">{t.name}</h2>

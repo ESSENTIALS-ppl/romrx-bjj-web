@@ -122,7 +122,7 @@ await test('starter systems are read-only', async () => {
   assert.ok(starter && systems.filter(s => s.isStarter).length === 5)
   await repo.deleteSystem(starter.id)
   assert.ok((await repo.listSystems()).some(s => s.id === starter.id), 'starter survives delete')
-  const html = renderToStaticMarkup(<SystemsView repo={repo} systems={systems} techniques={await repo.listTechniques()} onOpen={() => {}} onBack={() => {}} reload={() => {}} initialSystemId={starter.id} />)
+  const html = renderToStaticMarkup(<SystemsView repo={repo} systems={systems} techniques={await repo.listTechniques()} onOpen={() => {}} onBack={() => {}} reload={() => {}} selectedId={starter.id} mode="chart" onSelect={() => {}} onMode={() => {}} />)
   assert.ok(!html.includes('data-testid="delete-system"') && html.includes('data-testid="starter-badge"'))
 })
 await test('user system create, list, delete', async () => {
@@ -131,7 +131,7 @@ await test('user system create, list, delete', async () => {
   const s = await repo.createSystem({ name: 'Mine', nodes: [{ techniqueCode: 'WG7', label: 'a' }, { techniqueCode: 'WS8', label: 'b' }, { techniqueCode: 'BS13', label: 'c' }] })
   assert.equal(s.isStarter, false); assert.equal(s.edges.length, 2)
   const all = await repo.listSystems(); assert.ok(all.some(x => x.id === s.id))
-  const html = renderToStaticMarkup(<SystemsView repo={repo} systems={all} techniques={await repo.listTechniques()} onOpen={() => {}} onBack={() => {}} reload={() => {}} initialSystemId={s.id} />)
+  const html = renderToStaticMarkup(<SystemsView repo={repo} systems={all} techniques={await repo.listTechniques()} onOpen={() => {}} onBack={() => {}} reload={() => {}} selectedId={s.id} mode="chart" onSelect={() => {}} onMode={() => {}} />)
   assert.ok(html.includes('data-testid="delete-system"') && html.includes('data-testid="mine-badge"'))
   await repo.deleteSystem(s.id); assert.ok(!(await repo.listSystems()).some(x => x.id === s.id))
 })

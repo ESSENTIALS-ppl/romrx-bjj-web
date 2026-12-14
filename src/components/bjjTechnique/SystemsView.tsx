@@ -1,5 +1,5 @@
 // Systems: flowchart (mobile first) with a list fallback. Starter Systems are read-only.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { BjjSystem, TechniqueRepo, TechniqueSummary } from '../../lib/bjjTechnique'
 import { cn } from '../../lib/utils'
 import { COPY } from './copy'
@@ -8,18 +8,21 @@ import { NewBadge } from './ui'
 import { layoutSystem } from './systemsLayout'
 import { MySystemBuilder } from './MySystemBuilder'
 
-export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload, initialSystemId }: {
-  repo: TechniqueRepo; systems: BjjSystem[]; techniques: TechniqueSummary[]; onOpen: (code: string) => void; onBack: () => void; reload: () => void; initialSystemId?: string
+export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload, selectedId, mode, onSelect, onMode }: {
+  repo: TechniqueRepo; systems: BjjSystem[]; techniques: TechniqueSummary[]; onOpen: (code: string) => void; onBack: () => void; reload: () => void
+  selectedId?: string; mode: 'chart' | 'list'; onSelect: (id: string) => void; onMode: (m: 'chart' | 'list') => void
 }) {
-  const [selId, setSelId] = useState<string | undefined>(initialSystemId ?? systems[0]?.id)
-  const [view, setView] = useState<'chart' | 'list'>('chart')
+  const selId = selectedId
+  const setSelId = (id: string | undefined) => { if (id) onSelect(id) }
+  const view = mode
+  const setView = onMode
   const [building, setBuilding] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const s = systems.find(x => x.id === selId) ?? systems[0]
   return (
     <div className="space-y-4" data-testid="systems-view">
-      <button type="button" onClick={onBack} className="text-xs font-semibold text-teal min-h-[44px] min-w-[44px]">{COPY.PLACEHOLDER_BACK}</button>
+      <button type="button" onClick={onBack} className="text-xs font-semibold text-teal-dark min-h-[44px] min-w-[44px]">{COPY.PLACEHOLDER_BACK}</button>
       <h2 className="font-display font-bold text-2xl text-charcoal tracking-tight">{COPY.PLACEHOLDER_SYSTEMS_TITLE}</h2>
       <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
         {systems.map(x => (
@@ -57,29 +60,64 @@ export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload,
   )
 }
 
-const NODE_H = 76, GAP_Y = 34
+const GAP_Y = 34
+// Node text: 10px semibold. Rough width per character, used to size each row so labels wrap to as many lines as they need (no clamp, no ellipsis).
+const CHAR_W = 5.6, LINE_H = 13, PAD_Y = 14, BADGE_H = 16
+function linesFor(label: string, widthPx: number): number {
+  const per = Math.max(4, Math.floor((widthPx - 6) / CHAR_W))
+  let lines = 1, cur = 0
+  for (const word of label.split(/\s+/)) {
+    let w = word.length
+    while (w > per) { if (cur > 0) { lines++; cur = 0 } lines += Math.floor((w - 1) / per); w = w - Math.floor((w - 1) / per) * per }
+    if (cur === 0) cur = w
+    else if (cur + 1 + w <= per) cur += 1 + w
+    else { lines++; cur = w }
+  }
+  return lines
+}
 export function SystemChart({ system, onOpen }: { system: BjjSystem; onOpen: (code: string) => void }) {
+  const [boxW, setBoxW] = useState(340)
+  const ref = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    setBoxW(el.clientWidth || 340)
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setBoxW(el.clientWidth || 340))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const edges = system.edges.map(e => ({ from: e.fromNodeId, to: e.toNodeId }))
   const { nodes, levels } = layoutSystem(system.nodes.map(n => n.id), edges)
   const nodeById = new Map(system.nodes.map(n => [n.id, n]))
+  const widthPct = (row: number) => Math.min(64, (100 - (row - 1) * 1.5) / row)
+  // Each level is as tall as its longest label needs (wrapped), so nothing is cut off at 390.
+  const levelH = levels.map(ids => {
+    const wPx = (widthPct(ids.length) / 100) * boxW
+    return Math.max(...ids.map(id => {
+      const n = nodeById.get(id)
+      const code = n?.techniqueCode
+      return linesFor(n?.label ?? '', wPx) * LINE_H + PAD_Y + (code && isNewEscape(code) ? BADGE_H : 0)
+    }), 52)
+  })
+  const levelTop = levelH.map((_, i) => levelH.slice(0, i).reduce((x, h) => x + h + GAP_Y, 0))
   const pos = new Map(nodes.map(n => {
     const row = levels[n.level].length
-    const w = Math.min(64, (100 - (row - 1) * 3) / row)
-    return [n.id, { cx: ((n.index + 0.5) / row) * 100, w, top: n.level * (NODE_H + GAP_Y), level: n.level }] as const
+    return [n.id, { cx: ((n.index + 0.5) / row) * 100, w: widthPct(row), top: levelTop[n.level], h: levelH[n.level], level: n.level }] as const
   }))
-  const height = Math.max(NODE_H, levels.length * (NODE_H + GAP_Y) - GAP_Y)
+  const height = levelTop.length ? levelTop[levelTop.length - 1] + levelH[levelH.length - 1] : 52
   return (
-    <div className={cn(card, 'px-2')}>
-      <div className="relative w-full" style={{ height }} role="group" aria-label={system.name} data-testid="system-chart">
+    <div className={cn(card, 'px-1')}>
+      <div ref={ref} className="relative w-full" style={{ height }} role="group" aria-label={system.name} data-testid="system-chart">
         <svg className="absolute inset-0 w-full h-full" viewBox={'0 0 100 ' + height} preserveAspectRatio="none" aria-hidden>
           {edges.map((l, i) => {
             const a = pos.get(l.from), b = pos.get(l.to)
             if (!a || !b) return null
             if (b.level > a.level) {
-              const y1 = a.top + NODE_H, y2 = b.top - 6, my = (y1 + y2) / 2
+              const y1 = a.top + a.h, y2 = b.top - 6, my = (y1 + y2) / 2
               return <path key={i} d={'M' + a.cx + ' ' + y1 + ' C' + a.cx + ' ' + my + ' ' + b.cx + ' ' + my + ' ' + b.cx + ' ' + y2} fill="none" stroke="#008080" strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
             }
-            const x1 = a.cx + a.w / 2, x2 = b.cx + b.w / 2, y1 = a.top + NODE_H / 2, y2 = b.top + NODE_H / 2
+            const x1 = a.cx + a.w / 2, x2 = b.cx + b.w / 2, y1 = a.top + a.h / 2, y2 = b.top + b.h / 2
             return <path key={i} d={'M' + x1 + ' ' + y1 + ' C99.5 ' + y1 + ' 99.5 ' + y2 + ' ' + x2 + ' ' + y2} fill="none" stroke="#5a7070" strokeWidth={1.4} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
           })}
         </svg>
@@ -90,11 +128,11 @@ export function SystemChart({ system, onOpen }: { system: BjjSystem; onOpen: (co
           const code = node.techniqueCode
           const inner = <>
             {code && isNewEscape(code) && <span className="mb-0.5"><NewBadge /></span>}
-            <span className="text-[11px] leading-tight font-semibold text-charcoal line-clamp-3">{node.label}</span>
+            <span className="text-[10px] leading-[13px] font-semibold text-charcoal break-words w-full">{node.label}</span>
           </>
-          const cls = cn('h-full w-full flex flex-col items-center justify-center text-center rounded-xl border px-1.5 py-1 bg-white shadow-sm', code && isNewEscape(code) ? 'border-gold' : 'border-teal/40')
+          const cls = cn('h-full w-full flex flex-col items-center justify-center text-center rounded-xl border px-0.5 py-1 bg-white shadow-sm', code && isNewEscape(code) ? 'border-gold' : 'border-teal/40')
           return (
-            <div key={n.id} className="absolute" style={{ left: (p.cx - p.w / 2) + '%', width: p.w + '%', top: p.top, height: NODE_H }}>
+            <div key={n.id} className="absolute" style={{ left: (p.cx - p.w / 2) + '%', width: p.w + '%', top: p.top, height: p.h }}>
               {incoming && <span aria-hidden className="absolute left-1/2 -translate-x-1/2 -top-[9px] text-teal text-[10px] leading-none">&#9660;</span>}
               {code ? <button type="button" className={cls} title={COPY.OPEN_TECHNIQUE} aria-label={COPY.OPEN_TECHNIQUE + ': ' + node.label} onClick={() => onOpen(code)}>{inner}</button> : <div className={cls}>{inner}</div>}
             </div>

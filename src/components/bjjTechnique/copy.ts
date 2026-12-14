@@ -130,6 +130,10 @@ export const COPY = {
   PLACEHOLDER_DELETE_TAG_CONFIRM: "Delete this tag? It comes off every technique it's on. Your techniques stay.",
   PLACEHOLDER_NOTE_CLEAR: 'Clear notes',
   PLACEHOLDER_NOTE_CLEAR_CONFIRM: "Clear your notes on this technique? Your diary entries stay. This can't be undone.",
+  // NEW STRINGS (Avery, neutral wording, not yet reviewed by Kai): diary and note length limit and save failure
+  DIARY_COUNTER: '{n} of {max}',
+  DIARY_TOO_LONG: "That's over the {max} character limit. Shorten it to save. Your text is still here.",
+  DIARY_SAVE_FAILED: "Couldn't save. Try again. Your text is still here.",
   // KAI-COPY-v2 (sha256 c73659cc) new keys
   SHARE_TEXT_TAGS_LABEL: 'Tags:',
   SHARE_TEXT_NOTES_LABEL: 'My notes:',
