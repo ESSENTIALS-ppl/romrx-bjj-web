@@ -96,6 +96,23 @@ begin
   if n <> 0 then raise exception 'FAIL B deleted A videos'; end if;
 end $$;
 
+-- ---- E2E BUG-1: B cannot link nodes of A's System into B's System
+reset role;
+insert into public.bjj_system_nodes (id, system_id, user_id, technique_code, label, sort)
+select '00000000-0000-4000-b000-0000000000a1', id, user_id, 'WG7', 'n1', 0 from public.bjj_systems where name = 'A system';
+insert into public.bjj_system_nodes (id, system_id, user_id, technique_code, label, sort)
+select '00000000-0000-4000-b000-0000000000a2', id, user_id, 'WS8', 'n2', 1 from public.bjj_systems where name = 'A system';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000000b","role":"authenticated"}', true), set_config('request.jwt.claim.sub', '00000000-0000-4000-a000-00000000000b', true);
+insert into public.bjj_systems (user_id, name) values ('00000000-0000-4000-a000-00000000000b', 'B system');
+do $$ begin
+  begin
+    insert into public.bjj_system_edges (system_id, user_id, from_node_id, to_node_id)
+    select id, user_id, '00000000-0000-4000-b000-0000000000a1', '00000000-0000-4000-b000-0000000000a2' from public.bjj_systems where name = 'B system';
+    raise exception 'FAIL B linked nodes from A system';
+  exception when insufficient_privilege or foreign_key_violation then null; end;
+end $$;
+
 -- ---- as anon: zero personal rows, seeded content readable
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true), set_config('request.jwt.claim.sub', '', true);
