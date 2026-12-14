@@ -11,8 +11,8 @@ export function TopAreasCard({ result, onLogDrill }: { result: TopAreasResult | 
       <p className="text-xs text-charcoal-light mt-0.5">{COPY.Q_TOP_LINE}</p>
       {result.status !== 'ready' ? (
         <div className="mt-3 space-y-3" data-testid="top-areas-locked">
-          {/* Quinn 3.4: no logs or below the minimum = New user message; minimum met but no area = Not enough data message */}
-          <p className="text-sm text-charcoal" data-testid={'top-areas-' + result.status}>{result.status === 'no_area' ? COPY.Q_TOP_NOT_ENOUGH : COPY.Q_TOP_NEW_USER}</p>
+          {/* No logs = New user message. Some logs but below the minimum, or minimum met with no qualifying area = Not enough data message (Kai v1 section 6, Reid T-06/T-07). */}
+          <p className="text-sm text-charcoal" data-testid={'top-areas-' + result.status}>{result.status === 'empty' ? COPY.Q_TOP_NEW_USER : COPY.Q_TOP_NOT_ENOUGH}</p>
           {onLogDrill && <button type="button" className={btnGhost} onClick={onLogDrill}>{COPY.LOG_A_DRILL}</button>}
         </div>
       ) : (

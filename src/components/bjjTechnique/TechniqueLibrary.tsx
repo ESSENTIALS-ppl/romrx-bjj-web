@@ -13,8 +13,8 @@ export type LibraryView = { kind: 'list' } | { kind: 'detail'; code: string } | 
 
 export function TechniqueLibrary({ repo, onLogDrill, initialView }: { repo: TechniqueRepo; onLogDrill?: () => void; initialView?: LibraryView }) {
   const [view, setView] = useState<LibraryView>(initialView ?? { kind: 'list' })
-  const [techniques] = useLoad(() => repo.listTechniques(), [])
-  const [tags] = useLoad(() => repo.listTags(), [])
+  const [techniques, reloadTechniques] = useLoad(() => repo.listTechniques(), [])
+  const [tags, reloadTags] = useLoad(() => repo.listTags(), [])
   const [systems, reloadSystems] = useLoad(() => repo.listSystems(), [])
   const [drills, reloadDrills] = useLoad(() => repo.listDrills(), [])
   const [competency] = useLoad(() => repo.listCompetency(), [])
@@ -31,7 +31,7 @@ export function TechniqueLibrary({ repo, onLogDrill, initialView }: { repo: Tech
   if (!techniques || !tags || !systems) return null
   if (view.kind === 'detail') {
     const t = techniques.find(x => x.code === view.code)
-    if (t) return <TechniqueDetail repo={repo} technique={t} tags={tags} systems={systems} onBack={() => setView({ kind: 'list' })} onOpen={open} onLogDrill={() => { reloadDrills(); onLogDrill?.() }} />
+    if (t) return <TechniqueDetail repo={repo} technique={t} tags={tags} systems={systems} onBack={() => setView({ kind: 'list' })} onOpen={open} onLogDrill={() => { reloadDrills(); onLogDrill?.() }} onTagsChanged={() => { reloadTags(); reloadTechniques() }} />
   }
   if (view.kind === 'systems') {
     return <SystemsView repo={repo} systems={systems} techniques={techniques} onOpen={open} onBack={() => setView({ kind: 'list' })} reload={reloadSystems} initialSystemId={view.systemId} />
