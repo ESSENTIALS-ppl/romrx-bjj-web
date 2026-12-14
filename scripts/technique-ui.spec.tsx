@@ -103,7 +103,11 @@ await test('top areas threshold edges', async () => {
   const ok = computeTopAreas({ drills: [d(techs, 'WS8', 1), d(techs, 'BS13', 2), d(techs, 'WS8', 3)], competency: [{ techniqueCode: 'WS8', state: 'learning' }], techniques: techs, now: NOW })
   assert.equal(ok.status, 'ready', 'qualifying: 3 drills, 2 days, 2 techniques')
   const locked = renderToStaticMarkup(<TopAreasCard result={{ status: 'not_enough', drillCount: 2 }} onLogDrill={() => {}} />)
-  assert.ok(locked.includes(COPY.Q_TOP_NEW_USER) && locked.includes(COPY.LOG_A_DRILL) && !locked.includes('<ul'))
+  assert.ok(locked.includes(COPY.Q_TOP_NOT_ENOUGH) && !locked.includes(COPY.Q_TOP_NEW_USER) && locked.includes(COPY.LOG_A_DRILL) && !locked.includes('<ul'), 'below minimum: Not enough data message')
+  const fresh = renderToStaticMarkup(<TopAreasCard result={{ status: 'empty' }} onLogDrill={() => {}} />)
+  assert.ok(fresh.includes(COPY.Q_TOP_NEW_USER) && !fresh.includes(COPY.Q_TOP_NOT_ENOUGH), 'no logs: New user message')
+  const noArea = renderToStaticMarkup(<TopAreasCard result={{ status: 'no_area', drillCount: 4 }} onLogDrill={() => {}} />)
+  assert.ok(noArea.includes(COPY.Q_TOP_NOT_ENOUGH) && noArea.includes('top-areas-no_area'), 'no area: its own status')
   if (ok.status === 'ready') {
     const html = renderToStaticMarkup(<TopAreasCard result={ok} />)
     assert.ok(html.includes(ok.areas[0].label + '. ' + ok.areas[0].line))
