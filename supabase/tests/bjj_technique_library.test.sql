@@ -145,7 +145,7 @@ select set_eq($$select confrelid::regclass::text || ':' || confdeltype::text fro
 select set_eq($$select confrelid::regclass::text || ':' || confdeltype::text from pg_constraint where contype='f' and conrelid='public.bjj_technique_videos'::regclass$$, array['auth.users:c','techniques:n'], 'videos FKs: auth.users cascade, techniques set null only');
 select is((select count(*)::int from information_schema.columns where table_schema='public' and table_name like 'bjj\_%' and column_name ~* '(expire|ttl|purge|delete_after|retention)'), 0, 'no TTL or expiry column on any new table');
 select is((select count(*)::int from cron.job where command ~* 'bjj_'), 0, 'no cron job touches bjj_ tables (local)');
-select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','ops') and p.prosrc ~* 'bjj_technique_(diary|notes|videos)'), 0, 'no function body deletes or touches diary, notes or videos');
+select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','ops') and p.prosrc ~* 'bjj_technique_(diary|notes|videos)' and p.proname <> 'p1_25_complete_account_deletion'), 0, 'no function body deletes or touches diary, notes or videos (only the P1-25 account erase, draft 20261214170200)');
 select is((select count(*)::int from pg_trigger where not tgisinternal and tgrelid='public.bjj_technique_diary_entries'::regclass and tgtype & 8 = 8), 0, 'no DELETE trigger on diary');
 -- real deletes of competency, retest/assessment, drill, game plan, technique seed row
 insert into user_technique_competency (user_id, technique_id, state) select 'aaaaaaaa-0000-4000-8000-00000000000a', id, 'drilled' from techniques where code='WS8';
