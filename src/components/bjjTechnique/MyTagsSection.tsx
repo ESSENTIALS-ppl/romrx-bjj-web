@@ -25,7 +25,7 @@ export function MyTagsSection({ repo, technique: t, tags, onChanged }: { repo: T
           {mine.map(m => { const sel = on.includes(m.id); return (
             <span key={m.id} className="inline-flex items-center gap-0.5">
               <button type="button" aria-pressed={sel} className={chip(sel)} onClick={() => apply(sel ? on.filter(x => x !== m.id) : [...on, m.id])}>{m.label}</button>
-              <button type="button" aria-label={COPY.PLACEHOLDER_DELETE_TAG + ': ' + m.label} title={COPY.PLACEHOLDER_DELETE_TAG} className="text-charcoal-light text-base leading-none w-8 h-8 min-h-[32px] rounded-full hover:bg-surface" data-testid={'delete-tag-' + m.id}
+              <button type="button" aria-label={COPY.PLACEHOLDER_DELETE_TAG + ': ' + m.label} title={COPY.PLACEHOLDER_DELETE_TAG} className="text-charcoal-light text-base leading-none w-11 h-11 min-h-[44px] rounded-full hover:bg-surface" data-testid={'delete-tag-' + m.id}
                 onClick={async () => { await repo.deleteTag(m.id); setOn(o => o.filter(x => x !== m.id)); onChanged() }}>×</button>
             </span>
           ) })}
