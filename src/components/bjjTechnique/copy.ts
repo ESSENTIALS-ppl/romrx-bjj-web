@@ -123,6 +123,10 @@ export const COPY = {
   // Avery integration keys, no Kai copy yet (render with the visible prefix)
   PLACEHOLDER_DRILL_LOGGED: '[PLACEHOLDER] Drill logged',
   PLACEHOLDER_EDIT_SYSTEM: '[PLACEHOLDER] Edit System',
+  PLACEHOLDER_MY_TAGS_PRIVATE: '[PLACEHOLDER] Only you see your tags.',
+  PLACEHOLDER_ADD_TAG_INPUT: '[PLACEHOLDER] New tag',
+  PLACEHOLDER_ADD_TAG: '[PLACEHOLDER] Add tag',
+  PLACEHOLDER_DELETE_TAG: '[PLACEHOLDER] Delete tag',
   // KAI-COPY-v2 (sha256 c73659cc) new keys
   SHARE_TEXT_TAGS_LABEL: 'Tags:',
   SHARE_TEXT_NOTES_LABEL: 'My notes:',

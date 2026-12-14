@@ -5,13 +5,14 @@ import { COPY } from './copy'
 import { btnGhost, btnPrimary, card, isNewEscape, useLoad } from './helpers'
 import { EmptyBox, LegLockNote, NewBadge } from './ui'
 import { NoteSection } from './NoteSection'
+import { MyTagsSection } from './MyTagsSection'
 import { DiarySection } from './DiarySection'
 import { VideoSection } from './VideoSection'
 import { ShareSheet } from './ShareSheet'
 
-export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onOpen, onLogDrill }: {
+export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onOpen, onLogDrill, onTagsChanged }: {
   repo: TechniqueRepo; technique: TechniqueSummary; tags: Tag[]; systems: BjjSystem[]
-  onBack: () => void; onOpen: (code: string) => void; onLogDrill?: () => void
+  onBack: () => void; onOpen: (code: string) => void; onLogDrill?: () => void; onTagsChanged?: () => void
 }) {
   const [shareOpen, setShareOpen] = useState(false)
   const [logged, setLogged] = useState(false)
@@ -57,6 +58,7 @@ export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onO
           </div>
         )}
       </div>
+      <MyTagsSection key={t.code} repo={repo} technique={t} tags={tags} onChanged={() => onTagsChanged?.()} />
       <NoteSection repo={repo} code={t.code} />
       <DiarySection repo={repo} code={t.code} entries={diary} reload={reloadDiary} />
       <VideoSection repo={repo} code={t.code} />
