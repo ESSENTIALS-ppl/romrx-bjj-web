@@ -123,7 +123,9 @@ test('API-08 tags: system tags read-only, private tag create, assign, AND filter
   const repo = createSupabaseRepo(sb)
   const tags = await repo.listTags()
   const sys = tags.filter(t => t.isSystem)
-  expect(sys.length).toBe(27)
+  const seeded = (await db<{ n: number }>('select count(*)::int n from public.bjj_tags where user_id is null'))[0].n
+  expect(seeded).toBeGreaterThanOrEqual(27) // 28 since integration added belt-all
+  expect(sys.length).toBe(seeded)
   const mine = await repo.createTag('API private tag')
   expect(mine.isSystem).toBe(false)
   await repo.setMyTechniqueTags(CODE, [mine.id])
@@ -172,7 +174,7 @@ test('API-10 share: notes, diary and video links excluded by default, included o
   const [techs, tags, systems, note, diary, videos] = await Promise.all([repo.listTechniques(), repo.listTags(), repo.listSystems(), repo.getNote(CODE), repo.listDiary(CODE), repo.listVideos(CODE)])
   const technique = techs.find(t => t.code === CODE)!
   const opts = freshShareOptions()
-  expect(opts).toEqual({ includeNotes: false, includeDiary: false, includeVideos: false })
+  expect(opts).toEqual({ includeNotes: false, includeDiary: false, includeVideos: false, pickedDiaryEntryIds: [] })
   const url = publicTechniqueUrl(CODE, 'http://127.0.0.1:5179')
   const off = composeShareText(buildSharePayload({ technique, tags, systems, options: opts, note, diary, videos }), url)
   expect(off).not.toContain('API note')
@@ -180,14 +182,23 @@ test('API-10 share: notes, diary and video links excluded by default, included o
   expect(off).not.toContain('TESTVIDEO')
   expect(off).not.toContain(USERS.A.id)
   expect(off).not.toContain('example.test')
-  const onlyDiary = composeShareText(buildSharePayload({ technique, tags, systems, options: { ...opts, includeDiary: true }, note, diary, videos }), url)
+  // E-27b: diary ON with none picked shares no diary text
+  const nonePicked = composeShareText(buildSharePayload({ technique, tags, systems, options: { ...opts, includeDiary: true }, note, diary, videos }), url)
+  expect(nonePicked).not.toContain('API diary')
+  // E-27c: only picked entries are shared
+  const two = diary.find(d => d.body.includes('API diary two'))!
+  expect(diary.length).toBeGreaterThan(1)
+  const onlyDiary = composeShareText(buildSharePayload({ technique, tags, systems, options: { ...opts, includeDiary: true, pickedDiaryEntryIds: [two.id] }, note, diary, videos }), url)
   expect(onlyDiary).toContain('API diary two')
+  for (const d of diary.filter(d => d.id !== two.id)) expect(onlyDiary).not.toContain(d.body)
+  // picks are ignored when the diary toggle is off
+  expect(composeShareText(buildSharePayload({ technique, tags, systems, options: { ...opts, pickedDiaryEntryIds: [two.id] }, note, diary, videos }), url)).not.toContain('API diary')
   expect(onlyDiary).not.toContain('API note')
   expect(onlyDiary).not.toContain('TESTVIDEO')
-  const all = composeShareText(buildSharePayload({ technique, tags, systems, options: { includeNotes: true, includeDiary: true, includeVideos: true }, note, diary, videos }), url)
+  const all = composeShareText(buildSharePayload({ technique, tags, systems, options: { includeNotes: true, includeDiary: true, includeVideos: true, pickedDiaryEntryIds: diary.map(d => d.id) }, note, diary, videos }), url)
   expect(all).toContain('API note v2')
   expect(all).toContain('TESTVIDEO01')
-  expect(freshShareOptions()).toEqual({ includeNotes: false, includeDiary: false, includeVideos: false })
+  expect(freshShareOptions()).toEqual({ includeNotes: false, includeDiary: false, includeVideos: false, pickedDiaryEntryIds: [] })
   expect(url).toBe('http://127.0.0.1:5179/technique/' + CODE)
   const pub = await createSupabaseRepo(client()).getPublicTechnique(CODE) // anon, public page data
   expect(JSON.stringify(pub)).not.toMatch(/API note|API diary|TESTVIDEO|example\.test/)

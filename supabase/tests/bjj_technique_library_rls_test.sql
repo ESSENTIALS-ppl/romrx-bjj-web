@@ -128,6 +128,7 @@ end $$;
 -- ---- durability: removing a seeded technique keeps diary entries (SET NULL + snapshot)
 reset role;
 delete from public.user_technique_competency where technique_id in (select id from public.techniques where code = 'WS8');
+delete from public.technique_eligibility where technique_id in (select id from public.techniques where code = 'WS8'); -- fixture: local seed gives users eligibility rows (no cascade); rolled back
 delete from public.techniques where code = 'WS8';
 do $$ begin
   if (select count(*) from public.bjj_technique_diary_entries where user_id = '00000000-0000-4000-a000-00000000000a') <> 2 then raise exception 'FAIL diary lost when technique removed'; end if;
