@@ -200,7 +200,8 @@ create table public.bjj_system_nodes (
   technique_id   uuid references public.techniques(id) on delete set null,
   technique_code text check (technique_code is null or technique_code ~ '^[A-Z]{2}[0-9]{1,3}$'),
   label          text not null check (char_length(btrim(label)) between 1 and 80),
-  sort           integer not null default 0
+  sort           integer not null default 0,
+  constraint bjj_system_nodes_id_system_key unique (id, system_id)
 );
 create index bjj_system_nodes_system_idx on public.bjj_system_nodes (system_id, sort);
 create index bjj_system_nodes_technique_idx on public.bjj_system_nodes (technique_id);
@@ -221,11 +222,14 @@ create table public.bjj_system_edges (
   id           uuid primary key default gen_random_uuid(),
   system_id    uuid not null references public.bjj_systems(id) on delete cascade,
   user_id      uuid references auth.users(id) on delete cascade,
-  from_node_id uuid not null references public.bjj_system_nodes(id) on delete cascade,
-  to_node_id   uuid not null references public.bjj_system_nodes(id) on delete cascade,
+  from_node_id uuid not null,
+  to_node_id   uuid not null,
   label        text check (label is null or char_length(label) <= 200),
   sort         integer not null default 0,
-  constraint bjj_system_edges_not_self check (from_node_id <> to_node_id)
+  constraint bjj_system_edges_not_self check (from_node_id <> to_node_id),
+  -- E2E BUG-1 fix: both ends must be nodes of the SAME System (enforced for every role, RLS or not)
+  constraint bjj_system_edges_from_same_system foreign key (from_node_id, system_id) references public.bjj_system_nodes (id, system_id) on delete cascade,
+  constraint bjj_system_edges_to_same_system foreign key (to_node_id, system_id) references public.bjj_system_nodes (id, system_id) on delete cascade
 );
 create index bjj_system_edges_system_idx on public.bjj_system_edges (system_id);
 create index bjj_system_edges_from_idx on public.bjj_system_edges (from_node_id);
@@ -239,8 +243,8 @@ grant select on public.bjj_system_edges to anon;
 grant select, insert, update, delete on public.bjj_system_edges to authenticated;
 -- seeded rows (user_id is null) are readable by everyone; personal rows only by their owner
 create policy bjj_system_edges_select on public.bjj_system_edges for select to anon, authenticated using (user_id is null or user_id = (select auth.uid()));
-create policy bjj_system_edges_insert_own on public.bjj_system_edges for insert to authenticated with check (user_id = (select auth.uid()) and exists (select 1 from public.bjj_systems s where s.id = system_id and s.user_id = (select auth.uid())));
-create policy bjj_system_edges_update_own on public.bjj_system_edges for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()) and exists (select 1 from public.bjj_systems s where s.id = system_id and s.user_id = (select auth.uid())));
+create policy bjj_system_edges_insert_own on public.bjj_system_edges for insert to authenticated with check (user_id = (select auth.uid()) and exists (select 1 from public.bjj_systems s where s.id = system_id and s.user_id = (select auth.uid())) and exists (select 1 from public.bjj_system_nodes n where n.id = from_node_id and n.system_id = bjj_system_edges.system_id and n.user_id = (select auth.uid())) and exists (select 1 from public.bjj_system_nodes n where n.id = to_node_id and n.system_id = bjj_system_edges.system_id and n.user_id = (select auth.uid())));
+create policy bjj_system_edges_update_own on public.bjj_system_edges for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()) and exists (select 1 from public.bjj_systems s where s.id = system_id and s.user_id = (select auth.uid())) and exists (select 1 from public.bjj_system_nodes n where n.id = from_node_id and n.system_id = bjj_system_edges.system_id and n.user_id = (select auth.uid())) and exists (select 1 from public.bjj_system_nodes n where n.id = to_node_id and n.system_id = bjj_system_edges.system_id and n.user_id = (select auth.uid())));
 create policy bjj_system_edges_delete_own on public.bjj_system_edges for delete to authenticated using (user_id = (select auth.uid()));
 
 -- ---------------------------------------------------------------- seed: 7 NEW escape techniques (Quinn v2 NEW-E1..NEW-E7 = WE1..WE7)
