@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { isTechniqueLibraryOn } from '../lib/bjjTechnique'
 import { useEffect, useMemo } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
@@ -124,6 +125,8 @@ export function Layout() {
     [isCoach, activeSport],
   )
 
+  // +BJJ technique library build only (flag ON): 2-row header at phone width so every nav label fits. Flag OFF: unchanged.
+  const fitNav = isTechniqueLibraryOn()
   const theme = useMemo(() => getThemeClasses(activeSport.theme_accent), [activeSport.theme_accent])
 
   // Redirect coaches away from athlete-only pages
@@ -143,11 +146,11 @@ export function Layout() {
     <div className="min-h-screen flex flex-col bg-surface">
       {/* Top nav */}
       <header className={cn('sticky top-0 z-10 bg-white border-b', theme.border)}>
-        <div className="max-w-5xl mx-auto px-4 flex items-center h-14 gap-1">
-          <span className={cn('font-display font-bold mr-4 text-base', theme.brand)}>
+        <div className={cn('max-w-5xl mx-auto px-4 flex items-center h-14 gap-1', fitNav && 'h-auto flex-wrap py-1.5 sm:h-14 sm:flex-nowrap sm:py-0')}>
+          <span className={cn('font-display font-bold mr-4 text-base', theme.brand, fitNav && 'flex-1 sm:flex-none')}>
             ROMRx · {activeSport.short_name}
           </span>
-          <nav className="flex gap-1 flex-1 overflow-x-auto scrollbar-none">
+          <nav className={cn('flex gap-1 flex-1 overflow-x-auto scrollbar-none', fitNav && 'order-3 w-full basis-full flex-wrap overflow-visible sm:order-none sm:w-auto sm:basis-auto sm:flex-nowrap sm:overflow-x-auto')}>
             {nav.map(({ to, icon: Icon, label, end: isEnd }) => (
               <NavLink
                 key={to}
@@ -156,6 +159,7 @@ export function Layout() {
                 className={({ isActive }) =>
                   cn(
                     'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors',
+                    fitNav && 'min-h-[44px] px-1.5 text-xs sm:px-3 sm:text-sm [&>svg]:hidden sm:[&>svg]:block',
                     isActive ? theme.activeBg : cn('text-charcoal-light', theme.hover),
                   )
                 }
@@ -167,7 +171,7 @@ export function Layout() {
           </nav>
           <button
             onClick={handleSignOut}
-            className="ml-2 p-2 rounded-full text-charcoal-light hover:bg-red-50 hover:text-red-600 transition-colors"
+            className={cn('ml-2 p-2 rounded-full text-charcoal-light hover:bg-red-50 hover:text-red-600 transition-colors', fitNav && 'order-2 min-h-[44px] min-w-[44px] flex items-center justify-center sm:order-none')}
             title="Sign out"
           >
             <LogOut size={16} />

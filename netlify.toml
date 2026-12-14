@@ -282,3 +282,8 @@
   from   = "/demo/*"
   to     = "/index.html"
   status = 200
+
+# Per-technique link preview (og tags) for the public technique page. Static seed data, 0 network calls, fails open.
+[[edge_functions]]
+  path = "/technique/*"
+  function = "technique-og"

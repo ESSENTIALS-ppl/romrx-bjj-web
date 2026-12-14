@@ -1,5 +1,6 @@
 // +BJJ Technique Library root. Renders only with a repo (flag on). Internal views: list, detail, systems.
 import { useMemo, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { computeTopAreas, filterByTagsAnd, type TechniqueRepo } from '../../lib/bjjTechnique'
 import { COPY } from './copy'
 import { btnGhost, card, chip, isNewEscape, useLoad } from './helpers'
@@ -11,8 +12,29 @@ import { SystemsView } from './SystemsView'
 
 export type LibraryView = { kind: 'list' } | { kind: 'detail'; code: string } | { kind: 'systems'; systemId?: string }
 
-export function TechniqueLibrary({ repo, onLogDrill, initialView }: { repo: TechniqueRepo; onLogDrill?: () => void; initialView?: LibraryView }) {
-  const [view, setView] = useState<LibraryView>(initialView ?? { kind: 'list' })
+// The current screen lives in the URL so the browser Back button works: lv=detail&lc=CODE, lv=systems&ls=SYSTEM_ID&lm=list|chart.
+// Opening a screen pushes a history entry. Picking another System or switching chart/list replaces the entry (not a step).
+const LIB_PARAMS = ['lv', 'lc', 'ls', 'lm']
+export function viewFromParams(sp: URLSearchParams): LibraryView {
+  const lv = sp.get('lv')
+  if (lv === 'detail' && sp.get('lc')) return { kind: 'detail', code: sp.get('lc')! }
+  if (lv === 'systems') return { kind: 'systems', systemId: sp.get('ls') ?? undefined }
+  return { kind: 'list' }
+}
+
+export function TechniqueLibrary({ repo, onLogDrill }: { repo: TechniqueRepo; onLogDrill?: () => void }) {
+  const [sp, setSp] = useSearchParams()
+  const loc = useLocation()
+  const nav = useNavigate()
+  const view = viewFromParams(sp)
+  const go = (set: Record<string, string>, replace = false) => {
+    const next = new URLSearchParams(sp)
+    for (const k of LIB_PARAMS) next.delete(k)
+    for (const [k, v] of Object.entries(set)) next.set(k, v)
+    setSp(next, { replace })
+  }
+  // In-app Back: one real history step when we pushed it, otherwise (deep link) go to the list.
+  const back = () => { if (loc.key !== 'default') nav(-1); else go({}, true) }
   const [techniques, reloadTechniques] = useLoad(() => repo.listTechniques(), [])
   const [tags, reloadTags] = useLoad(() => repo.listTags(), [])
   const [systems, reloadSystems] = useLoad(() => repo.listSystems(), [])
@@ -26,15 +48,19 @@ export function TechniqueLibrary({ repo, onLogDrill, initialView }: { repo: Tech
   const top = useMemo(() => techniques && drills && competency ? computeTopAreas({ drills, competency, techniques }) : null, [techniques, drills, competency])
   const toggle = (id: string) => setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id])
   const clear = () => { setSelected([]); setQuery('') }
-  const open = (code: string) => { setView({ kind: 'detail', code }); window.scrollTo?.(0, 0) }
+  const open = (code: string) => { go({ lv: 'detail', lc: code }); window.scrollTo?.(0, 0) }
+  const openSystems = () => { go({ lv: 'systems' }); window.scrollTo?.(0, 0) }
 
   if (!techniques || !tags || !systems) return null
   if (view.kind === 'detail') {
     const t = techniques.find(x => x.code === view.code)
-    if (t) return <TechniqueDetail repo={repo} technique={t} tags={tags} systems={systems} onBack={() => setView({ kind: 'list' })} onOpen={open} onLogDrill={() => { reloadDrills(); onLogDrill?.() }} onTagsChanged={() => { reloadTags(); reloadTechniques() }} />
+    if (t) return <TechniqueDetail repo={repo} technique={t} tags={tags} systems={systems} onBack={back} onOpen={open} onLogDrill={() => { reloadDrills(); onLogDrill?.() }} onTagsChanged={() => { reloadTags(); reloadTechniques() }} />
   }
   if (view.kind === 'systems') {
-    return <SystemsView repo={repo} systems={systems} techniques={techniques} onOpen={open} onBack={() => setView({ kind: 'list' })} reload={reloadSystems} initialSystemId={view.systemId} />
+    const mode = sp.get('lm') === 'list' ? 'list' : 'chart'
+    const sysId = view.systemId ?? systems[0]?.id
+    return <SystemsView repo={repo} systems={systems} techniques={techniques} onOpen={open} onBack={back} reload={reloadSystems} selectedId={sysId} mode={mode}
+      onSelect={id => go({ lv: 'systems', ls: id, lm: mode }, true)} onMode={m => go({ lv: 'systems', ...(sysId ? { ls: sysId } : {}), lm: m }, true)} />
   }
   return (
     <div className="space-y-4" data-testid="technique-library">
@@ -42,7 +68,7 @@ export function TechniqueLibrary({ repo, onLogDrill, initialView }: { repo: Tech
       <TopAreasCard result={top} onLogDrill={() => document.getElementById('bjj-technique-list')?.scrollIntoView({ behavior: 'smooth' })} />
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display font-bold text-xl text-charcoal tracking-tight">{COPY.PLACEHOLDER_LIBRARY_TITLE}</h2>
-        <button type="button" className={btnGhost + ' text-xs px-3 min-h-[44px] min-w-[44px]'} onClick={() => setView({ kind: 'systems' })}>{COPY.PLACEHOLDER_SYSTEMS_ENTRY}</button>
+        <button type="button" className={btnGhost + ' text-xs px-3 min-h-[44px] min-w-[44px]'} onClick={openSystems}>{COPY.PLACEHOLDER_SYSTEMS_ENTRY}</button>
       </div>
       <span id="bjj-technique-list" aria-hidden="true" />
       <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={COPY.SEARCH_PLACEHOLDER} aria-label={COPY.SEARCH_PLACEHOLDER}

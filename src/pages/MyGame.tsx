@@ -1588,7 +1588,7 @@ export function MyGame() {
   const { user } = useAuth()
   const { profile, eligibility, loading } = useProfile(user?.id)
 
-  const [tab, setTab]           = useState<Tab>('gameplan')
+  const [tab, setTab]           = useState<Tab>(() => (getTechniqueRepo() && new URLSearchParams(window.location.search).has('lv') ? 'library' : 'gameplan'))
   const techRepo                = getTechniqueRepo()
   const [genMode, setGenMode]   = useState<GenMode>('ai')
   const [pathMode, setPathMode] = useState<PathMode | null>(null)
