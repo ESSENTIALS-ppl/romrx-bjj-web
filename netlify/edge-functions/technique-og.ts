@@ -5,9 +5,10 @@
 // Only acts when the build carries the marker <meta name="romrx-bjj-technique-library" content="on"> (flag ON build).
 import type { Context } from 'https://edge.netlify.com'
 import { NAMES } from '../edge-shared/technique-og-names.ts'
+import { shortTitle } from '../edge-shared/og-short.ts'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const short = (n: string) => (n.length > 45 ? n.slice(0, 42).trimEnd() + '...' : n)
+const short = (n: string) => shortTitle(n)
 
 export default async (request: Request, context: Context) => {
   const response = await context.next()
