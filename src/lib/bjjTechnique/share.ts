@@ -2,13 +2,23 @@
 // Technique content only; notes, diary and the user's video links
 // are included only when that share's toggle is on. Every toggle defaults OFF per share.
 import type { BjjSystem, DiaryEntry, ShareOptions, SharedTechniquePayload, TechniqueNote, TechniqueSummary, Tag, VideoLink, SystemLink } from './types'
-import { DEFAULT_SHARE_OPTIONS } from './types'
 
 export const SHARE_CTA_URL = 'https://romrx.io/bjj'
 
 /** Fresh OFF options. Call every time the share sheet opens. */
+/** True when Share and Copy must be disabled: diary toggle on with nothing picked. */
+export function shareBlocked(o: ShareOptions): boolean {
+  return o.includeDiary && o.pickedDiaryEntryIds.length === 0
+}
+
 export function freshShareOptions(): ShareOptions {
-  return { ...DEFAULT_SHARE_OPTIONS }
+  return { includeNotes: false, includeDiary: false, includeVideos: false, pickedDiaryEntryIds: [] }
+}
+
+/** Labels used inside the shared text. UI passes Kai's strings from copy.ts. */
+export interface ShareTextLabels { tags: string; from: string; leadsTo: string; notes: string; diary: string; videos: string }
+export const DEFAULT_SHARE_TEXT_LABELS: ShareTextLabels = {
+  tags: 'Tags:', from: 'From:', leadsTo: 'Leads to:', notes: 'My notes:', diary: 'My diary:', videos: 'My video links:',
 }
 
 export function systemLinksFor(code: string, systems: BjjSystem[]): SystemLink[] {
@@ -41,8 +51,10 @@ export function buildSharePayload(args: {
     systemLinks: systemLinksFor(technique.code, args.systems),
   }
   if (options.includeNotes === true && args.note && args.note.body.trim()) payload.notes = args.note.body
-  if (options.includeDiary === true && args.diary.length) {
-    payload.diary = [...args.diary]
+  const picked = new Set(options.pickedDiaryEntryIds ?? [])
+  const chosen = args.diary.filter(d => picked.has(d.id))
+  if (options.includeDiary === true && chosen.length) {
+    payload.diary = [...chosen]
       .sort((a, b) => (a.entryDate < b.entryDate ? 1 : a.entryDate > b.entryDate ? -1 : (a.createdAt < b.createdAt ? 1 : -1)))
       .map(d => ({ entryDate: d.entryDate, body: d.body }))
   }
@@ -61,20 +73,20 @@ export function publicTechniqueUrl(code: string, origin: string = typeof locatio
 }
 
 /** Text snapshot for Web Share or Copy. Personal sections only when that share's toggle was on. */
-export function composeShareText(p: SharedTechniquePayload, url: string): string {
+export function composeShareText(p: SharedTechniquePayload, url: string, labels: ShareTextLabels = DEFAULT_SHARE_TEXT_LABELS): string {
   const lines: string[] = [shareText(p.technique.name)]
-  if (p.tags.length) lines.push('Tags: ' + p.tags.join(', '))
+  if (p.tags.length) lines.push(labels.tags + ' ' + p.tags.join(', '))
   for (const l of p.systemLinks) {
-    const bits = [l.from ? 'From: ' + l.from : '', l.to ? 'Leads to: ' + l.to : ''].filter(Boolean)
+    const bits = [l.from ? labels.from + ' ' + l.from : '', l.to ? labels.leadsTo + ' ' + l.to : ''].filter(Boolean)
     if (bits.length) lines.push(l.systemName + ': ' + bits.join('. '))
   }
-  if (p.notes) { lines.push('', 'My notes:', p.notes) }
+  if (p.notes) { lines.push('', labels.notes, p.notes) }
   if (p.diary && p.diary.length) {
-    lines.push('', 'My diary:')
+    lines.push('', labels.diary)
     for (const d of p.diary) lines.push(formatEntryDate(d.entryDate) + ': ' + d.body)
   }
   if (p.videos && p.videos.length) {
-    lines.push('', 'My video links:')
+    lines.push('', labels.videos)
     for (const v of p.videos) lines.push(v.kind === 'short' ? 'https://www.youtube.com/shorts/' + v.videoId : 'https://www.youtube.com/watch?v=' + v.videoId)
   }
   lines.push('', url)

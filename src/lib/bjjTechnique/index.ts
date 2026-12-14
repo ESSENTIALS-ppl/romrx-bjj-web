@@ -11,7 +11,7 @@ export * from './youtube'
 export * from './share'
 export * from './topAreas'
 export { isTechniqueLibraryOn, techniqueDataMode, FLAG_NAME } from './flag'
-export { DISPLAY_NAMES, LEG_LOCK_CODES, LEG_LOCK_NOTE, POSITIONS, TYPES, TAGS_BY_CODE, displayName, capitalize } from './content'
+export { DISPLAY_NAMES, LEG_LOCK_CODES, LEG_LOCK_NOTE, POSITIONS, TYPES, TAGS_BY_CODE, NEW_TECHNIQUE_CODES, displayName, capitalize, isNewTechnique, noteTagFor } from './content'
 export { MOCK_STORAGE_KEY, createMockRepo } from './mockRepo'
 
 let repo: TechniqueRepo | null = null

@@ -282,14 +282,15 @@ insert into public.bjj_tags (slug, label, kind, sort) values
   ('type-control', 'Control', 'type', 18),
   ('gi-gi', 'Gi', 'game', 19),
   ('gi-no-gi', 'No-gi', 'game', 20),
-  ('gi-both', 'Gi or no-gi', 'game', 21),
-  ('belt-white', 'White belt', 'game', 22),
-  ('belt-blue', 'Blue belt', 'game', 23),
-  ('belt-purple', 'Purple belt', 'game', 24),
-  ('belt-brown', 'Brown belt', 'game', 25),
-  ('belt-black', 'Black belt', 'game', 26);
+  ('gi-both', 'Both', 'game', 21),
+  ('belt-white', 'White', 'game', 22),
+  ('belt-blue', 'Blue', 'game', 23),
+  ('belt-purple', 'Purple', 'game', 24),
+  ('belt-brown', 'Brown', 'game', 25),
+  ('belt-black', 'Black', 'game', 26),
+  ('belt-all', 'All belts', 'game', 27);
 
--- ---------------------------------------------------------------- seed: technique tag links (554)
+-- ---------------------------------------------------------------- seed: technique tag links (550)
 insert into public.bjj_technique_tags (technique_id, technique_code, tag_id)
 select t.id, v.code, g.id
 from (values
@@ -500,11 +501,7 @@ from (values
   ('BX19', 'position-leg-entanglement'),
   ('BX19', 'type-submission'),
   ('BX19', 'gi-both'),
-  ('BX19', 'belt-white'),
-  ('BX19', 'belt-blue'),
-  ('BX19', 'belt-purple'),
-  ('BX19', 'belt-brown'),
-  ('BX19', 'belt-black'),
+  ('BX19', 'belt-all'),
   ('BX20', 'position-leg-entanglement'),
   ('BX20', 'type-submission'),
   ('BX20', 'gi-both'),
@@ -915,49 +912,49 @@ join public.techniques t on t.code = v.code and t.sport = 'bjj';
 insert into public.bjj_system_edges (system_id, from_node_id, to_node_id, label, sort)
 select s.id, a.id, b.id, v.label, v.sort
 from (values
-  ('starter-1', 'WG1', 'WX4', 'Armbar from Closed Guard (Juji Gatame)', 0),
-  ('starter-1', 'WX4', 'WX3', 'Triangle Choke from Closed Guard (Sankaku Jime)', 1),
-  ('starter-1', 'WX3', 'BX4', 'Omoplata from Closed Guard', 2),
-  ('starter-1', 'BX4', 'WX4', 'Armbar from Closed Guard (Juji Gatame)', 3),
-  ('starter-1', 'BS1', 'BX5', 'Guillotine from Closed Guard', 4),
-  ('starter-1', 'BS1', 'BS3', 'Sit-Up Sweep (Kimura Grip)', 5),
-  ('starter-1', 'WX4', 'WE6', 'Guard Recovery by Hip Escape (Shrimp) and Reguard', 6),
-  ('starter-1', 'WE6', 'WG2', 'Collar and Sleeve Guard', 7),
-  ('starter-2', 'WG5', 'WS4', 'De La Riva Sweep (Back Trip Sweep)', 0),
-  ('starter-2', 'WG5', 'BS10', 'De La Riva Overhead Sweep (Tomahawk)', 1),
-  ('starter-2', 'WG5', 'BS11', 'De La Riva Berimbolo Entry', 2),
-  ('starter-2', 'WS4', 'WG6', 'X Guard', 3),
-  ('starter-2', 'WG6', 'WS7', 'X Guard Sweep (Technical Stand-Up Sweep)', 4),
-  ('starter-2', 'BS11', 'WC6', 'Back Control', 5),
-  ('starter-2', 'WG5', 'WE6', 'Guard Recovery by Hip Escape (Shrimp) and Reguard', 6),
-  ('starter-2', 'WE6', 'WG5', 'De La Riva Guard', 7),
-  ('starter-2', 'WS7', 'WE7', 'Technical Stand-Up', 8),
-  ('starter-2', 'WE7', 'WP2', 'Toreando Pass (Bullfighter Pass)', 9),
-  ('starter-3', 'WG7', 'WS8', 'Half Guard Sweep (Underhook Sweep)', 0),
-  ('starter-3', 'WG7', 'BG2', 'Deep Half Guard', 1),
-  ('starter-3', 'WS8', 'BS13', 'Dogfight to Single Leg', 2),
-  ('starter-3', 'BG2', 'BS17', 'Deep Half Waiter Sweep', 3),
-  ('starter-3', 'BG2', 'BS18', 'Deep Half Roll-Through to Back Take', 4),
-  ('starter-3', 'BS18', 'WC6', 'Back Control', 5),
-  ('starter-3', 'WG7', 'WE3', 'Side Control Shrimp to Guard Recovery', 6),
-  ('starter-3', 'WE3', 'WG7', 'Half Guard (Traditional Knee Shield)', 7),
-  ('starter-4', 'WC3', 'WX5', 'Armbar from Mount (Juji Gatame)', 0),
-  ('starter-4', 'WC3', 'BX9', 'Americana from Mount (Ude Garami)', 1),
-  ('starter-4', 'WC3', 'BX7', 'Ezekiel Choke from Mount', 2),
-  ('starter-4', 'WX5', 'BX14', 'Armbar to Cross Collar Combo from Mount', 3),
-  ('starter-4', 'BX14', 'WC6', 'Back Control', 4),
-  ('starter-4', 'WC3', 'WX7', 'Rear Naked Choke from Back (Hadaka Jime)', 5),
-  ('starter-4', 'WC3', 'WE3', 'Side Control Shrimp to Guard Recovery', 6),
-  ('starter-4', 'WE3', 'WG2', 'Collar and Sleeve Guard', 7),
-  ('starter-5', 'WC1', 'WX2', 'Americana from Side Control (Ude Garami)', 0),
-  ('starter-5', 'WC1', 'WC4', 'Knee on Belly (Hiza Gatame)', 1),
-  ('starter-5', 'WC1', 'WC2', 'North-South Control (Kami Shiho Gatame)', 2),
-  ('starter-5', 'WC1', 'BX18', 'Clock Choke from Turtle Top', 3),
-  ('starter-5', 'WC4', 'BX10', 'Far-Side Armbar from Knee-on-Belly (Juji Gatame)', 4),
-  ('starter-5', 'BX10', 'BX12', 'Collar Choke from Knee-on-Belly', 5),
-  ('starter-5', 'WC2', 'BX3', 'North-South Choke', 6),
-  ('starter-5', 'WC1', 'WE4', 'Side Control Escape to Knees (Turtle)', 7),
-  ('starter-5', 'WE4', 'WT3', 'Single Leg Takedown', 8)
+  ('starter-1', 'WG1', 'WX4', 'If they step in and keep their hands on your hips', 0),
+  ('starter-1', 'WX4', 'WX3', 'If they pull their arm back and sit up tall', 1),
+  ('starter-1', 'WX3', 'BX4', 'If they pull the trapped arm across and turn away from the choke', 2),
+  ('starter-1', 'BX4', 'WX4', 'If they pull their arm free and stay heavy on top', 3),
+  ('starter-1', 'BS1', 'BX5', 'If they post a hand on the mat to stop the sweep and lean forward', 4),
+  ('starter-1', 'BS1', 'BS3', 'If they sit back and drive their weight into you', 5),
+  ('starter-1', 'WX4', 'WE6', 'If they stand up, open your guard and pass it', 6),
+  ('starter-1', 'WE6', 'WG2', 'If you get your knees and legs back between you and them', 7),
+  ('starter-2', 'WG5', 'WS4', 'If they stay square and heavy on the hooked leg', 0),
+  ('starter-2', 'WG5', 'BS10', 'If they stay low and lean forward over you', 1),
+  ('starter-2', 'WG5', 'BS11', 'If they turn their hips away to clear the hook', 2),
+  ('starter-2', 'WS4', 'WG6', 'If they post the free leg back and stay standing', 3),
+  ('starter-2', 'WG6', 'WS7', 'If they stay standing with bent knees', 4),
+  ('starter-2', 'BS11', 'WC6', 'If their back is exposed after the turn', 5),
+  ('starter-2', 'WG5', 'WE6', 'If they pass your guard', 6),
+  ('starter-2', 'WE6', 'WG5', 'If you get your legs back between you and them and hook their leg', 7),
+  ('starter-2', 'WS7', 'WE7', 'If the sweep works and you need to get to your feet', 8),
+  ('starter-2', 'WE7', 'WP2', 'If you are up and they sit back into open guard', 9),
+  ('starter-3', 'WG7', 'WS8', 'If they lose the cross-face and you win the underhook', 0),
+  ('starter-3', 'WG7', 'BG2', 'If they press the knee shield down and flatten you out', 1),
+  ('starter-3', 'WS8', 'BS13', 'If they sprawl back and keep their hips low', 2),
+  ('starter-3', 'BG2', 'BS17', 'If their weight is heavy and their hips stay square over you', 3),
+  ('starter-3', 'BG2', 'BS18', 'If they turn their hips away and open their back', 4),
+  ('starter-3', 'BS18', 'WC6', 'If you come up behind them after the roll', 5),
+  ('starter-3', 'WG7', 'WE3', 'If they flatten you out and pass to side control', 6),
+  ('starter-3', 'WE3', 'WG7', 'If you get your knees back between you and them', 7),
+  ('starter-4', 'WC3', 'WX5', 'If they push at your chest or hips with straight arms', 0),
+  ('starter-4', 'WC3', 'BX9', 'If one of their arms is pinned flat to the mat', 1),
+  ('starter-4', 'WC3', 'BX7', 'If they cover their face and neck with crossed arms', 2),
+  ('starter-4', 'WX5', 'BX14', 'If they pull the arm back to defend', 3),
+  ('starter-4', 'BX14', 'WC6', 'If they turn toward you to escape', 4),
+  ('starter-4', 'WC3', 'WX7', 'If they turn away from you and give their back', 5),
+  ('starter-4', 'WC3', 'WE3', 'If they bridge, roll you over, and you end up underneath in side control', 6),
+  ('starter-4', 'WE3', 'WG2', 'If you get your knees back between you and them', 7),
+  ('starter-5', 'WC1', 'WX2', 'If they bring the near arm across to push you away', 0),
+  ('starter-5', 'WC1', 'WC4', 'If they push their elbow into your hip to make space', 1),
+  ('starter-5', 'WC1', 'WC2', 'If they turn their body toward you', 2),
+  ('starter-5', 'WC1', 'BX18', 'If they turn to their hands and knees', 3),
+  ('starter-5', 'WC4', 'BX10', 'If they push at your knee or hip with both hands', 4),
+  ('starter-5', 'BX10', 'BX12', 'If they pull the arm in to defend', 5),
+  ('starter-5', 'WC2', 'BX3', 'If they stay flat and cover their neck', 6),
+  ('starter-5', 'WC1', 'WE4', 'If they reverse you and you end up underneath in side control', 7),
+  ('starter-5', 'WE4', 'WT3', 'If you reach your knees and they stay low and close to you', 8)
 ) as v(starter_key, from_code, to_code, label, sort)
 join public.bjj_systems s on s.starter_key = v.starter_key
 join public.bjj_system_nodes a on a.system_id = s.id and a.technique_code = v.from_code
@@ -967,8 +964,8 @@ join public.bjj_system_nodes b on b.system_id = s.id and b.technique_code = v.to
 do $$
 begin
   if (select count(*) from public.techniques where code in ('WE1', 'WE2', 'WE3', 'WE4', 'WE5', 'WE6', 'WE7')) <> 7 then raise exception 'escape seed rows missing'; end if;
-  if (select count(*) from public.bjj_tags where user_id is null) <> 27 then raise exception 'system tag count'; end if;
-  if (select count(*) from public.bjj_technique_tags where user_id is null) <> 554 then raise exception 'technique tag link count'; end if;
+  if (select count(*) from public.bjj_tags where user_id is null) <> 28 then raise exception 'system tag count'; end if;
+  if (select count(*) from public.bjj_technique_tags where user_id is null) <> 550 then raise exception 'technique tag link count'; end if;
   if (select count(*) from public.bjj_system_nodes where user_id is null) <> 46 then raise exception 'starter node count'; end if;
   if (select count(*) from public.bjj_system_edges where user_id is null) <> 43 then raise exception 'starter link count'; end if;
 end $$;

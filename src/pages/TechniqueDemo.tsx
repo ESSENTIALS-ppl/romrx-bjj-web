@@ -47,7 +47,7 @@ export function TechniqueDemo() {
         Preview with sample data. Nothing here is saved to an account.
       </div>
       <div className="px-4 py-5 max-w-[480px] md:max-w-3xl mx-auto">
-        <TechniqueLibrary key={preset ?? 'many'} repo={repo} initialView={view} onLogDrill={() => {}} />
+        <TechniqueLibrary key={preset ?? 'many'} repo={repo} initialView={view} />
       </div>
     </div>
   )
