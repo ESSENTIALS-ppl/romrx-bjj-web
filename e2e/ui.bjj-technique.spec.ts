@@ -284,9 +284,9 @@ test('UI-09 user B sees none of A diary, note or videos in the app [E-29, E-32, 
 test('UI-10 diary still there after competency, retest and drill deletes [E-41]', async ({ browser }) => {
   const before = await countA('bjj_technique_diary_entries')
   await db("insert into public.user_technique_competency (user_id, technique_id, state) select $1, id, 'drilled' from public.techniques where code = $2 on conflict do nothing", [USERS.A.id, CODE])
-  await db("insert into public.assessments (user_id, sport, check_kind, hip_er_l) values ($1, 'bjj', 'full', 40)", [USERS.A.id])
+  const retest = (await db<{ id: string }>("insert into public.assessments (user_id, sport, check_kind, hip_er_l) values ($1, 'bjj', 'quick', 40) returning id", [USERS.A.id]))[0]
   await db('delete from public.user_technique_competency where user_id = $1', [USERS.A.id])
-  await db('delete from public.assessments where user_id = $1', [USERS.A.id])
+  await db('delete from public.assessments where id = $1', [retest.id])
   await db('delete from public.drill_sessions where user_id = $1', [USERS.A.id])
   const ctx = await browser.newContext(); await guard(ctx)
   const page = await ctx.newPage()
