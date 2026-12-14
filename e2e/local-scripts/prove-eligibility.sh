@@ -3,9 +3,10 @@
 cd /workspace/bjj-e2e-local
 DB=$(grep "^LOCAL_DB_URL=" .e2e.env | cut -d= -f2-)
 case "$DB" in *127.0.0.1*) ;; *) echo REFUSED; exit 2;; esac
-A=$(grep "^E2E_USER_A_ID=" .e2e.env | cut -d= -f2-)
+U=${PROVE_USER:-A}   # A or B; both go through the normal path (assessment, drills, competency, recompute), never direct eligibility inserts
+A=$(grep "^E2E_USER_${U}_ID=" .e2e.env | cut -d= -f2-)
 MIG=$1; [ -z "$MIG" ] && MIG=/workspace/bjj-technique-e2e-20261214/supabase/migrations
-O=/workspace/process/bjj-technique-run-20261214/e2e/sql/eligibility
+O=/workspace/process/bjj-technique-run-20261214/e2e/sql/eligibility; [ "$U" != "A" ] && O=$O-$U
 mkdir -p $O
 q(){ psql "$DB" -X -q -At -v ON_ERROR_STOP=1 -c "$1"; }
 q "update public.users set sports_enabled = array['general','bjj'] where id='$A' and not ('bjj' = any(coalesce(sports_enabled, '{}')))"
@@ -14,7 +15,7 @@ q "insert into public.assessments (user_id, sport, check_kind, hip_er_l, hip_er_
 LATEST="(select id from public.assessments where user_id='$A' order by assessed_at desc nulls last, created_at desc nulls last limit 1)"
 fresh(){ q "delete from public.technique_eligibility where user_id='$A' and assessment_id=$LATEST"; }
 snap(){ q "select technique_code||' '||tier||' '||coalesce((select string_agg(x, ';' order by x) from unnest(limiting_joints) x),'') from public.technique_eligibility e where user_id='$A' and assessment_id=(select id from public.assessments where user_id='$A' order by assessed_at desc nulls last, created_at desc nulls last limit 1) order by technique_code" > $1; }
-echo "stamp: $(date)"
+echo "stamp: $(date)  user=$U"
 echo "== BEFORE: migration reverted (no WE rows)"
 psql "$DB" -q -c "delete from public.bjj_technique_diary_entries; delete from public.bjj_technique_notes; delete from public.bjj_technique_videos; delete from public.bjj_tags where user_id is not null; delete from public.bjj_systems where user_id is not null; delete from public.technique_eligibility e using public.techniques t where t.id=e.technique_id and t.code like 'WE_'; delete from public.user_technique_competency c using public.techniques t where t.id=c.technique_id and t.code like 'WE_';"
 [ -n "$(q "select to_regclass('public.technique_eligibility_exclusions')")" ] && psql "$DB" -q -v ON_ERROR_STOP=1 -f $MIG/20261214170100_bjj_escapes_excluded_from_eligibility_revert.sql && echo companion_revert_ok
