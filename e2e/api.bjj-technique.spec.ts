@@ -288,6 +288,9 @@ test('API-13 deleting competency, a retest (assessment), drills, game plans or a
   const c = new pg.Client({ connectionString: E.LOCAL_DB_URL }); await c.connect()
   try {
     await c.query('begin')
+    // fixture (rolled back): the local seed gives users eligibility rows, which reference techniques with no cascade
+    await c.query('delete from public.technique_eligibility where technique_id in (select id from public.techniques where code = $1)', [CODE])
+    await c.query('delete from public.user_technique_competency where technique_id in (select id from public.techniques where code = $1)', [CODE])
     await c.query('delete from public.techniques where code = $1', [CODE])
     const r = await c.query('select count(*)::int n from public.bjj_technique_diary_entries where user_id = $1 and technique_code = $2 and technique_id is null', [USERS.A.id, CODE])
     expect(r.rows[0].n).toBe(2)
