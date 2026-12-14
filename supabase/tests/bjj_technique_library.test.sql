@@ -160,6 +160,8 @@ select is((select count(*)::int from bjj_technique_diary_entries where user_id='
 select is((select count(*)::int from bjj_technique_notes where user_id='aaaaaaaa-0000-4000-8000-00000000000a'), 1, 'note intact after the same deletes');
 delete from public.users where id='aaaaaaaa-0000-4000-8000-00000000000a';
 select is((select count(*)::int from bjj_technique_diary_entries where user_id='aaaaaaaa-0000-4000-8000-00000000000a'), 202, 'diary intact after deleting the public.users profile row (reset)');
+-- fixture: other references to the seed rows (eligibility rows have no cascade) are cleared inside this rolled-back transaction
+delete from technique_eligibility where technique_id in (select id from techniques where code in ('WE1','WS8'));
 delete from techniques where code='WE1';
 select is((select count(*)::int from bjj_system_nodes where user_id='aaaaaaaa-0000-4000-8000-00000000000a' and technique_code='WE1' and technique_id is null), 1, 'removing a seed technique keeps own System node (technique_id set null, code kept)');
 with d as (delete from techniques where code='WS8' returning 1) select is((select count(*)::int from d), 1, 'fixture: seed technique WS8 removed');
