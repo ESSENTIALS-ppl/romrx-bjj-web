@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import have from '../../../../netlify/edge-functions/technique-og-names.ts?raw'
+import have from '../../../../netlify/edge-shared/technique-og-names.ts?raw'
 import { CATALOG } from '../mockData'
 import { displayName } from '../content'
 
-// netlify/edge-functions/technique-og-names.ts is generated from the app's public seed data (CATALOG + display names).
+// netlify/edge-shared/technique-og-names.ts is generated from the app's public seed data (CATALOG + display names).
 // If this fails the file is stale: regenerate it from expected() below (sorted by code, JSON.stringify(m, null, 1)).
 const expected = () => {
   const m: Record<string, string> = {}
