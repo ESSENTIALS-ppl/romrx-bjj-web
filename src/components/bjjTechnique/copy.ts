@@ -131,9 +131,9 @@ export const COPY = {
   PLACEHOLDER_NOTE_CLEAR: 'Clear notes',
   PLACEHOLDER_NOTE_CLEAR_CONFIRM: "Clear your notes on this technique? Your diary entries stay. This can't be undone.",
   // NEW STRINGS (Avery, neutral wording, not yet reviewed by Kai): diary and note length limit and save failure
-  DIARY_COUNTER: '{n} of {max}',
-  DIARY_TOO_LONG: "That's over the {max} character limit. Shorten it to save. Your text is still here.",
-  DIARY_SAVE_FAILED: "Couldn't save. Try again. Your text is still here.",
+  DIARY_COUNTER: "{n} of {max} characters",
+  DIARY_TOO_LONG: "That's over the {max} character limit. Cut it down to save. Your text is still here.",
+  DIARY_SAVE_FAILED: "That didn't save. Your text is still here. Try again.",
   // KAI-COPY-v2 (sha256 c73659cc) new keys
   SHARE_TEXT_TAGS_LABEL: 'Tags:',
   SHARE_TEXT_NOTES_LABEL: 'My notes:',

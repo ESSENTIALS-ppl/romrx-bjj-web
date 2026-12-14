@@ -221,7 +221,7 @@ export const NEW_ESCAPES: { code: string; quinnId: string; name: string; descrip
  }
 ]
 
-/** Seed names with arrows get a display name. BX14 from Quinn v2 System 4 text; BX13 follows Quinn's open question 1 rule (arrow shown as "to"), OPEN for confirmation. */
+/** Seed names with arrows get a display name: the arrow is shown as "to" (Quinn v2, display names rule). */
 export const DISPLAY_NAMES: Record<string, string> = {
   BX13: 'Armbar to Collar Choke Combo from KOB',
   BX14: 'Armbar to Cross Collar Combo from Mount',

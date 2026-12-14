@@ -62,10 +62,13 @@ export function sortDiary(entries: DiaryEntry[]): DiaryEntry[] {
     a.entryDate < b.entryDate ? 1 : a.entryDate > b.entryDate ? -1 : a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0)
 }
 
+// Counts the way the DB CHECK does: char_length counts Unicode code points, so an emoji counts as 1 (String.length counts UTF-16 units, so 2).
+export const charCount = (s: string): number => Array.from(s).length
+
 export function cleanText(body: string, max: number): string {
   const t = (body ?? '').replace(/\r\n/g, '\n').trim()
   if (!t) throw new Error('empty')
-  if (t.length > max) throw new Error('too_long')
+  if (charCount(t) > max) throw new Error('too_long')
   return t
 }
 
