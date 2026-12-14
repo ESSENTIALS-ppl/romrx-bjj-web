@@ -12,7 +12,10 @@
     "test:hip": "node scripts/hip-scored.test.mjs",
     "test:minimums": "node scripts/minimums-rescale.test.mjs",
     "test:export": "node scripts/export-my-data.test.mjs",
-    "test:optin": "node scripts/reminder-opt-in.test.mjs"
+    "test:optin": "node scripts/reminder-opt-in.test.mjs",
+    "test:unit": "vitest run --dir src",
+    "test:scripts": "for f in scripts/*.test.mjs; do node $f || exit 1; done",
+    "test": "npm run test:unit && npm run test:scripts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",
@@ -49,6 +52,7 @@
     "tailwindcss": "^3.4.19",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
-    "vite": "^8.0.12"
+    "vite": "^8.0.12",
+    "vitest": "^5.1.2"
   }
 }
