@@ -22,6 +22,12 @@ import { ResultsPreview } from './pages/ResultsPreview'
 import { PaymentSuccess } from './pages/PaymentSuccess'
 import { Unsubscribe } from './pages/Unsubscribe'
 import { ShareView } from './pages/ShareView'
+import { PublicTechnique } from './pages/PublicTechnique'
+import { TechniqueDemo } from './pages/TechniqueDemo'
+import { isTechniqueLibraryOn } from './lib/bjjTechnique/flag'
+
+// +BJJ Technique Library (flag VITE_BJJ_TECHNIQUE_LIBRARY=on). Flag off: these routes are not mounted.
+const TECH_LIB_ON = isTechniqueLibraryOn()
 
 export default function App() {
   return (
@@ -47,6 +53,8 @@ export default function App() {
         <Route path="/onboarding/payment-success" element={<PaymentSuccess />} />
         <Route path="/unsubscribe"     element={<Unsubscribe />} />
         <Route path="/game/:slug"       element={<ShareView />} />
+        {TECH_LIB_ON && <Route path="/technique/:code" element={<PublicTechnique />} />}
+        {TECH_LIB_ON && <Route path="/demo/techniques" element={<TechniqueDemo />} />}
 
         {/* / is handled by Netlify rewrite to marketing.html; this catches any edge case */}
         <Route path="/" element={null} />
