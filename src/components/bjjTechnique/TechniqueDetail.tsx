@@ -14,6 +14,9 @@ export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onO
   onBack: () => void; onOpen: (code: string) => void; onLogDrill?: () => void
 }) {
   const [shareOpen, setShareOpen] = useState(false)
+  const [logged, setLogged] = useState(false)
+  // Log a Drill stays in the library (repo.logDrill), no tab jump.
+  const logDrill = async () => { await repo.logDrill(t.code); setLogged(true); onLogDrill?.() }
   const [diary, reloadDiary] = useLoad(() => repo.listDiary(t.code), [t.code])
   const [note] = useLoad(() => repo.getNote(t.code), [t.code, shareOpen])
   const [videos] = useLoad(() => repo.listVideos(t.code), [t.code, shareOpen])
@@ -40,8 +43,9 @@ export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onO
         <LegLockNote code={t.code} />
         <div className="flex gap-2 mt-3">
           <button type="button" className={btnPrimary} onClick={() => setShareOpen(true)}>{COPY.SHARE}</button>
-          {onLogDrill && <button type="button" className={btnGhost} onClick={onLogDrill}>{COPY.LOG_A_DRILL}</button>}
+          <button type="button" className={btnGhost} onClick={logDrill} data-testid="log-drill">{COPY.LOG_A_DRILL}</button>
         </div>
+        {logged && <p role="status" className="text-xs font-semibold text-green-tier mt-2">{COPY.PLACEHOLDER_DRILL_LOGGED}</p>}
       </div>
       <div className={card}>
         {links.length === 0 ? <EmptyBox headline={COPY.NO_LINKS_HEADLINE} body={COPY.NO_LINKS_BODY} /> : (

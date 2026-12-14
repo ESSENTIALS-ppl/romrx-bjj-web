@@ -39,7 +39,7 @@ export function computeTopAreas(args: {
   const byName = new Map(args.techniques.map(t => [t.name, t.code]))
   const comp = new Map(args.competency.map(c => [c.techniqueCode, c.state]))
   const dated = args.drills
-    .map(d => ({ code: byName.get(d.techniqueName) ?? null, t: Date.parse(d.drilledAt) }))
+    .map(d => ({ code: byName.get(d.techniqueName) ?? byName.get(d.techniqueName.replace(/\s*\u2192\s*/g, ' to ')) ?? null, t: Date.parse(d.drilledAt) }))
     .filter((d): d is { code: string; t: number } => d.code !== null && Number.isFinite(d.t) && d.t <= now + DAY)
   if (args.drills.length === 0) return { status: 'empty' }
   const last30 = dated.filter(d => d.t >= now - 30 * DAY)
@@ -91,7 +91,7 @@ export function computeTopAreas(args: {
     })
     .filter(a => a.n90 >= 2)
     .sort((a, b) => b.sum - a.sum || b.n30 - a.n30 || b.lastT - a.lastT || posIndex(a.key) - posIndex(b.key))
-  if (!ranked.length) return { status: 'not_enough', drillCount: last30.length }
+  if (!ranked.length) return { status: 'no_area', drillCount: last30.length }
   const areas: TopArea[] = ranked.slice(0, 3).map(a => ({
     key: a.key,
     label: a.label,

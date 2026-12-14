@@ -1,13 +1,14 @@
 // Small shared components for the +BJJ Technique Library UI.
 import { COPY } from './copy'
-import { LEG_LOCK_CODES, LEG_LOCK_NOTE } from '../../lib/bjjTechnique'
+import { noteTagFor } from '../../lib/bjjTechnique'
 
 export function NewBadge() {
   return <span className="text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full bg-gold-light text-delay-tier">{COPY.Q_NEW_MARKER}</span>
 }
 export function LegLockNote({ code }: { code: string }) {
-  if (!LEG_LOCK_CODES.includes(code)) return null
-  return <p className="text-xs text-delay-tier bg-gold-light/70 rounded-lg px-2.5 py-1.5 mt-2" data-testid="leg-lock-note">{LEG_LOCK_NOTE}</p>
+  const note = noteTagFor(code) // Quinn v2 Note tag column (rules-vary)
+  if (!note) return null
+  return <p className="text-xs text-delay-tier bg-gold-light/70 rounded-lg px-2.5 py-1.5 mt-2" data-testid="leg-lock-note">{note}</p>
 }
 export function EmptyBox({ headline, body, action }: { headline: string; body: string; action?: React.ReactNode }) {
   return (

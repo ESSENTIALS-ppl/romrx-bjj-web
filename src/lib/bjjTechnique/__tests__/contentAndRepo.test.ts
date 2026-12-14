@@ -5,7 +5,8 @@ import { LIVE_CATALOG } from '../catalog'
 import { createMockRepo } from '../mockRepo'
 import { filterByTagsAnd } from '../repo'
 import { techniqueDataMode, isTechniqueLibraryOn } from '../flag'
-import { systemTagIdsFor } from '../systemContent'
+import { systemTagIdsFor, systemTags } from '../systemContent'
+import { isNewTechnique, noteTagFor } from '../content'
 import { VideoUrlError } from '../youtube'
 
 function memKV() { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) } } }
@@ -26,7 +27,7 @@ describe('content (Quinn v2)', () => {
       expect(codes.has(st.code), st.code).toBe(true)
       expect(codes.has(st.toCode), st.toCode).toBe(true)
       expect(st.code).not.toBe(st.toCode)
-      expect(st.ifThey.length).toBeGreaterThan(0)
+      expect(st.ifThey.startsWith('If ')).toBe(true)
     }
     expect(n).toBe(43); expect(STARTER_LINK_COUNT).toBe(43); expect(STARTER_SYSTEMS.length).toBe(5)
     for (const s of STARTER_SYSTEMS) expect(s.steps.some(st => st.toCode.startsWith('WE'))).toBe(true)
@@ -37,7 +38,12 @@ describe('content (Quinn v2)', () => {
     expect([...LEG_LOCK_CODES].sort()).toEqual(['BC1', 'BG4', 'BP16', 'BX19', 'BX20', 'BX21'])
     expect(LEG_LOCK_NOTE).toBe('Rules vary by ruleset and gym.')
     expect(TAGS_BY_CODE.BX20.belts).toEqual(['brown', 'black'])
-    expect(TAGS_BY_CODE.BX19.belts.length).toBe(5)
+    expect(TAGS_BY_CODE.BX19.belts).toEqual(['all'])
+    expect(systemTagIdsFor('BX19')).toContain('sys:belt:all')
+    expect(noteTagFor('BX20')).toBe('Rules vary by ruleset and gym.'); expect(noteTagFor('WS8')).toBeNull()
+    expect(isNewTechnique('WE1')).toBe(true); expect(isNewTechnique('WS8')).toBe(false)
+    const labels = new Map(systemTags().map(t => [t.id, t.label]))
+    expect(labels.get('sys:gi:both')).toBe('Both'); expect(labels.get('sys:belt:white')).toBe('White'); expect(labels.get('sys:belt:all')).toBe('All belts')
     expect(systemTagIdsFor('BX20')).toContain('sys:belt:brown')
   })
   it('no em dashes, en dashes or arrows in any user-facing string', () => {
@@ -103,6 +109,19 @@ describe('mock repo', () => {
     expect(both.length).toBeGreaterThan(1)
     expect(both.every(t => t.tagIds.includes('sys:position:half-guard') && t.tagIds.includes('sys:type:sweep'))).toBe(true)
     expect(filterByTagsAnd(list, ['sys:position:half-guard', 'sys:type:sweep', tag.id]).map(t => t.code)).toEqual(['WS8'])
+  })
+  it('own Systems: update (owner only), starters read-only', async () => {
+    const repo = createMockRepo({ kv: memKV(), now: () => NOW, seed: false })
+    const s = await repo.createSystem({ name: 'My chain', nodes: [{ techniqueCode: 'WG7', label: 'a' }, { techniqueCode: 'WS8', label: 'b' }] })
+    const u = await repo.updateSystem(s.id, { name: 'Renamed', nodes: [{ techniqueCode: 'WG7', label: 'a' }, { techniqueCode: 'WS8', label: 'b' }, { techniqueCode: 'BS13', label: 'c' }] })
+    expect(u.name).toBe('Renamed'); expect(u.edges.length).toBe(2)
+    await expect(repo.updateSystem('starter-1', { name: 'x', nodes: [{ techniqueCode: 'WG7', label: 'a' }, { techniqueCode: 'WS8', label: 'b' }] })).rejects.toThrow('read_only')
+  })
+  it('logDrill adds to drills (library, no tab jump)', async () => {
+    const repo = createMockRepo({ kv: memKV(), now: () => NOW, seed: false })
+    await repo.logDrill('WS8')
+    expect((await repo.listDrills())[0].techniqueName).toBe('Half Guard Sweep (Underhook Sweep)')
+    expect((await repo.listTechniques()).find(t => t.code === 'WE3')!.isNew).toBe(true)
   })
   it('own Systems: create and delete; starters stay', async () => {
     const repo = createMockRepo({ kv: memKV(), now: () => NOW, seed: false })

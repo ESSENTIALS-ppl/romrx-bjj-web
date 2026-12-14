@@ -37,11 +37,15 @@ export interface TechniqueRepo {
   /** starter systems (read-only) plus the user's own */
   listSystems(): Promise<BjjSystem[]>
   createSystem(input: NewSystemInput): Promise<BjjSystem>
+  /** own Systems only; starters throw 'read_only'. Replaces name, description and the node chain. */
+  updateSystem(id: string, input: NewSystemInput): Promise<BjjSystem>
   deleteSystem(id: string): Promise<void>
 
   /** existing My Game data (drill_sessions, user_technique_competency) */
   listDrills(): Promise<DrillLite[]>
   listCompetency(): Promise<CompetencyLite[]>
+  /** Log a Drill from the library (existing drill_sessions table; mock in preview) */
+  logDrill(code: string, notes?: string | null): Promise<DrillLite>
 
   /** public page data; never includes user data */
   getPublicTechnique(code: string): Promise<PublicTechnique | null>

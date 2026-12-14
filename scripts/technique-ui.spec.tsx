@@ -31,9 +31,9 @@ await test('youtube accepts youtube.com and youtu.be only', () => {
 
 // 2. Share: three toggles OFF by default, reset on every open, Web Share then copy fallback
 await test('share toggles default OFF and reset each open', () => {
-  const a = freshShareOptions(); assert.deepEqual(a, { includeNotes: false, includeDiary: false, includeVideos: false })
+  const a = freshShareOptions(); assert.deepEqual(a, { includeNotes: false, includeDiary: false, includeVideos: false, pickedDiaryEntryIds: [] })
   a.includeDiary = true; a.includeNotes = true
-  assert.deepEqual(freshShareOptions(), { includeNotes: false, includeDiary: false, includeVideos: false }, 'a new open never remembers the last share')
+  assert.deepEqual(freshShareOptions(), { includeNotes: false, includeDiary: false, includeVideos: false, pickedDiaryEntryIds: [] }, 'a new open never remembers the last share')
 })
 await test('share excludes notes, diary and videos unless toggled', async () => {
   const repo = fresh()
@@ -43,7 +43,10 @@ await test('share excludes notes, diary and videos unless toggled', async () => 
     videos: [{ id: 'v', techniqueCode: 'WS8', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', videoId: 'dQw4w9WgXcQ', kind: 'watch' as const, title: null, createdAt: '' }] }
   const off = composeShareText(buildSharePayload({ ...args, options: freshShareOptions() }), 'https://x/technique/WS8')
   assert.ok(!off.includes('PRIVATE NOTE TEXT') && !off.includes('PRIVATE DIARY TEXT') && !off.includes('dQw4w9WgXcQ'))
-  const diaryOn = composeShareText(buildSharePayload({ ...args, options: { ...freshShareOptions(), includeDiary: true } }), 'u')
+  // Picker: diary toggle on with nothing picked shares no diary text
+  const diaryNone = composeShareText(buildSharePayload({ ...args, options: { ...freshShareOptions(), includeDiary: true } }), 'u')
+  assert.ok(!diaryNone.includes('PRIVATE DIARY TEXT'), 'diary on, none picked: no diary text')
+  const diaryOn = composeShareText(buildSharePayload({ ...args, options: { ...freshShareOptions(), includeDiary: true, pickedDiaryEntryIds: args.diary.map(d => d.id) } }), 'u')
   assert.ok(diaryOn.includes('PRIVATE DIARY TEXT') && !diaryOn.includes('PRIVATE NOTE TEXT') && !diaryOn.includes('dQw4w9WgXcQ'))
 })
 await test('share uses Web Share, falls back to copy', async () => {

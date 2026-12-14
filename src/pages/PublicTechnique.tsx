@@ -2,7 +2,7 @@
 // Name, position, tags, System links, CTA to romrx.io/bjj. Shares link here. Flag OFF: route not mounted.
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { getTechniqueRepo, LEG_LOCK_CODES, LEG_LOCK_NOTE, SHARE_CTA_URL, TAGS_BY_CODE, capitalize, type PublicTechnique as PT } from '../lib/bjjTechnique'
+import { getTechniqueRepo, noteTagFor, SHARE_CTA_URL, TAGS_BY_CODE, capitalize, type PublicTechnique as PT } from '../lib/bjjTechnique'
 import { COPY } from '../components/bjjTechnique/copy'
 
 export function PublicTechnique() {
@@ -40,7 +40,7 @@ export function PublicTechnique() {
       <p className="text-xs uppercase tracking-wide text-gray-500">{COPY.SHARED_BRAND_LINE}</p>
       <h1 className="mt-1 text-2xl font-bold text-navy">{data.technique.name}</h1>
       {tags?.position && <p className="mt-1 text-sm text-gray-600">{capitalize(tags.position)}</p>}
-      {LEG_LOCK_CODES.includes(data.technique.code) && <p className="mt-2 text-xs text-gray-600">{LEG_LOCK_NOTE}</p>}
+      {noteTagFor(data.technique.code) && <p className="mt-2 text-xs text-gray-600">{noteTagFor(data.technique.code)}</p>}
       {data.tags.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tags">
           {data.tags.map(t => <li key={t} className="rounded-full bg-white border border-gray-200 px-3 py-1 text-xs text-gray-700">{t}</li>)}
