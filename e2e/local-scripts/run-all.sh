@@ -1,5 +1,6 @@
 #!/bin/bash
 # LOCAL ONLY. Runs the whole backend + UI proof on the local stack in order. Log: e2e/logs/run-all-<time>.log. Safe to re-run.
+exec 9>/workspace/bjj-e2e-local/.run.lock; flock 9   # one run at a time on the shared local stack and ports
 T=$(date +%H%M%S); O=/workspace/process/bjj-technique-run-20261214/e2e; L=$O/logs/run-all-$T.log
 M=/workspace/bjj-technique-e2e-20261214/supabase/migrations
 cd /workspace/bjj-technique-e2e-20261214

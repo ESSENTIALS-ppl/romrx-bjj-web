@@ -28,6 +28,17 @@ async function loginAt(page: Page, base: string, u: { email: string; password: s
   await page.waitForURL(/dashboard|onboarding/, { timeout: 20_000 })
   await page.waitForLoadState('networkidle')
 }
+// A dev server finishes 'networkidle' before a tab's data request starts, so read the text only once it has stopped changing (same text 3 reads in a row, 400 ms apart).
+async function settled(page: Page): Promise<string> {
+  let prev = '', same = 0
+  for (let i = 0; i < 40 && same < 3; i++) {
+    const cur = norm(await page.locator('body').innerText())
+    same = cur === prev ? same + 1 : 0
+    prev = cur
+    await page.waitForTimeout(400)
+  }
+  return prev
+}
 const TABS = ['Game Plan', 'My Flows', 'Library', 'My Full Plan']
 async function tabTexts(page: Page, base: string, tag: string): Promise<Record<string, string>> {
   await page.goto(base + '/dashboard/my-game')
@@ -36,7 +47,7 @@ async function tabTexts(page: Page, base: string, tag: string): Promise<Record<s
   for (const t of TABS) {
     await page.getByRole('button', { name: t, exact: true }).click()
     await page.waitForLoadState('networkidle')
-    out[t] = norm(await page.locator('body').innerText())
+    out[t] = await settled(page)
     await page.screenshot({ path: SHOTS + 'off-' + tag + '-' + t.replace(/\s+/g, '-').toLowerCase() + '.png', fullPage: true })
   }
   return out
