@@ -2,6 +2,8 @@
 // Every request to the prod project is aborted. IDs map to REID-E2E-v1.md.
 import { test, expect, type Page, type BrowserContext } from '@playwright/test'
 import pg from 'pg'
+import { appendFileSync } from 'node:fs'
+const BLOCKED_LOG = '/workspace/process/bjj-technique-run-20261214/e2e/logs/blocked-prod-requests.log'
 import { E, USERS } from './env'
 import { COPY } from '../src/components/bjjTechnique/copy'
 
@@ -15,7 +17,7 @@ const db = async <T = unknown>(sql: string, params: unknown[] = []): Promise<T[]
 const countA = async (t: string) => (await db<{ n: number }>('select count(*)::int n from public.' + t + ' where user_id = $1', [USERS.A.id]))[0].n
 
 async function guard(ctx: BrowserContext) {
-  await ctx.route(/cqzvqzwwevnflinxgnpp|\.supabase\.co/, r => r.abort())
+  await ctx.route(/cqzvqzwwevnflinxgnpp|\.supabase\.co/, r => { appendFileSync(BLOCKED_LOG, new Date().toISOString() + ' ' + r.request().url().split('?')[0] + '\n'); return r.abort() })
   await ctx.addInitScript(() => {
     const w = window as unknown as { __shared: unknown[]; __copied: string[] }
     w.__shared = []; w.__copied = []
@@ -43,7 +45,11 @@ async function openTechnique(page: Page) {
   await card.getByRole('button', { name: COPY.VIEW_TECHNIQUE }).click()
   await expect(page.getByTestId('technique-detail')).toBeVisible()
 }
-const diaryBodies = async (page: Page) => (await page.getByTestId('diary-entry').allInnerTexts()).map(s => s.replace(/\s+/g, ' '))
+const diaryBodies = async (page: Page, n?: number) => {
+  if (n !== undefined) await expect(page.getByTestId('diary-entry')).toHaveCount(n)
+  return diaryBodiesNow(page)
+}
+const diaryBodiesNow = async (page: Page) => (await page.getByTestId('diary-entry').allInnerTexts()).map(s => s.replace(/\s+/g, ' '))
 
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(async () => {
@@ -88,23 +94,23 @@ test('UI-02 diary persists across reload, logout and login, and a second device 
   const p1 = await ctx1.newPage()
   await login(p1, USERS.A)
   await openTechnique(p1)
-  const before = await diaryBodies(p1)
+  const before = await diaryBodies(p1, 2)
   expect(before.length).toBe(2)
   await p1.reload()
   await openTechnique(p1)
-  expect(await diaryBodies(p1)).toEqual(before)
+  expect(await diaryBodies(p1, 2)).toEqual(before)
   await p1.getByTitle('Sign out').first().click()
   await p1.waitForURL(/login|\/$/, { timeout: 15_000 })
   expect(await p1.evaluate(() => Object.keys(localStorage).filter(k => k.includes('auth-token')).length)).toBe(0)
   await login(p1, USERS.A)
   await openTechnique(p1)
-  expect(await diaryBodies(p1)).toEqual(before)
+  expect(await diaryBodies(p1, 2)).toEqual(before)
   await p1.screenshot({ path: SHOTS + 'ui-02a-after-logout-login.png', fullPage: true })
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } }); await guard(ctx2)
   const p2 = await ctx2.newPage()
   await login(p2, USERS.A)
   await openTechnique(p2)
-  expect(await diaryBodies(p2)).toEqual(before)
+  expect(await diaryBodies(p2, 2)).toEqual(before)
   const d2 = p2.getByTestId('diary')
   await d2.getByRole('button', { name: COPY.DIARY_ADD }).click()
   await d2.getByRole('textbox', { name: COPY.DIARY_INPUT_PLACEHOLDER }).fill('UI diary from device two')
@@ -136,8 +142,9 @@ test('UI-04 video links: YouTube accepted, others and lookalikes rejected, nothi
   await login(page, USERS.A)
   await openTechnique(page)
   const v = page.getByTestId('videos')
+  await expect(v.getByRole('button', { name: COPY.ADD_VIDEO })).toBeVisible()
   const add = async (url: string) => {
-    if (await v.getByRole('button', { name: COPY.ADD_VIDEO }).isVisible()) await v.getByRole('button', { name: COPY.ADD_VIDEO }).click()
+    if (!(await v.getByLabel(COPY.YT_FIELD_LABEL).isVisible())) await v.getByRole('button', { name: COPY.ADD_VIDEO }).click()
     await v.getByLabel(COPY.YT_FIELD_LABEL).fill(url)
     await v.getByRole('button', { name: COPY.SAVE_VIDEO }).click()
   }
@@ -274,6 +281,7 @@ test('UI-09 user B sees none of A diary, note or videos in the app [E-29, E-32, 
   const page = await ctx.newPage()
   await login(page, USERS.B)
   await openTechnique(page)
+  await expect(page.getByTestId('diary').getByText(COPY.DIARY_EMPTY_HEADLINE)).toBeVisible()
   await expect(page.getByTestId('diary-entry')).toHaveCount(0)
   await expect(page.getByRole('textbox', { name: COPY.PLACEHOLDER_NOTE_TITLE })).toHaveValue('')
   await expect(page.getByTestId('videos')).not.toContainText('TESTVIDEO')
