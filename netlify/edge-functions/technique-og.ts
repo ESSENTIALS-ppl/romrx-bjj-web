@@ -1,10 +1,10 @@
 // Per-technique link preview for /technique/:code (BUG-03, S-14).
 // Rewrites <title>, description, og:title, og:description, og:url and the twitter title and description in the HTML that
-// crawlers read. Static seed data only (technique-og-names.ts, generated and tested against the app's catalog).
+// crawlers read. Static seed data only (netlify/edge-shared/technique-og-names.ts, generated and tested against the app's catalog).
 // 0 Supabase calls, 0 network calls, no env vars, no user data. Fails open: any problem returns the page unchanged.
 // Only acts when the build carries the marker <meta name="romrx-bjj-technique-library" content="on"> (flag ON build).
 import type { Context } from 'https://edge.netlify.com'
-import { NAMES } from './technique-og-names.ts'
+import { NAMES } from '../edge-shared/technique-og-names.ts'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const short = (n: string) => (n.length > 45 ? n.slice(0, 42).trimEnd() + '...' : n)
