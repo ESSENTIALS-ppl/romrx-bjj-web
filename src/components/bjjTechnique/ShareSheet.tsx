@@ -23,9 +23,9 @@ export function ShareSheet(props: { technique: TechniqueSummary; tags: Tag[]; sy
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end justify-center" onClick={props.onClose}>
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={COPY.SHARE_SHEET_TITLE} onClick={e => e.stopPropagation()}
-        className="bg-white w-full max-w-[480px] rounded-t-3xl p-5 space-y-3 max-h-[88vh] overflow-y-auto outline-none" data-testid="share-sheet">
+        className="bg-white w-full max-w-[480px] min-w-0 rounded-t-3xl p-5 space-y-3 max-h-[88vh] overflow-y-auto overflow-x-hidden outline-none" data-testid="share-sheet">
         <p className="font-display font-bold text-lg text-charcoal">{COPY.SHARE_SHEET_TITLE}</p>
-        <p className="text-sm text-charcoal">{props.technique.name}</p>
+        <p className="text-sm text-charcoal wrap-anywhere">{props.technique.name}</p>
         <Toggle k="includeNotes" on={options.includeNotes} set={set} label={COPY.SHARE_INCLUDE_NOTES} helper={props.note?.body ? COPY.SHARE_NOTES_HELPER : COPY.SHARE_NOTES_EMPTY_HINT} disabled={!props.note?.body} />
         <Toggle k="includeDiary" on={options.includeDiary} set={set} label={COPY.SHARE_INCLUDE_DIARY} helper={props.diary.length ? COPY.SHARE_DIARY_HELPER : COPY.SHARE_DIARY_EMPTY_HINT} disabled={!props.diary.length} />
         {options.includeDiary && props.diary.length > 0 && (
@@ -43,7 +43,7 @@ export function ShareSheet(props: { technique: TechniqueSummary; tags: Tag[]; sy
                 <li key={d.id}>
                   <label className="flex items-start gap-2 text-sm min-h-[44px] py-1">
                     <input type="checkbox" className="mt-1 w-5 h-5 accent-teal shrink-0" checked={options.pickedDiaryEntryIds.includes(d.id)} onChange={e => pick(d.id, e.target.checked)} data-testid={'pick-' + d.id} />
-                    <span><span className="block text-xs font-semibold text-charcoal-light">{formatEntryDate(d.entryDate)}</span><span className="block text-charcoal line-clamp-2">{d.body}</span></span>
+                    <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-charcoal-light">{formatEntryDate(d.entryDate)}</span><span className="block text-charcoal line-clamp-2 wrap-anywhere">{d.body}</span></span>
                   </label>
                 </li>
               ))}

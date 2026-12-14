@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { DIARY_MAX, charCount, formatEntryDate, isYmd, type DiaryEntry, type TechniqueRepo } from '../../lib/bjjTechnique'
 import { cn } from '../../lib/utils'
-import { COPY, fill } from './copy'
+import { COPY, fill, fmtCount } from './copy'
 import { isEdited, btn, btnDanger, btnGhost, btnPrimary, card, todayYmd } from './helpers'
 import { EmptyBox } from './ui'
 
@@ -12,9 +12,9 @@ function Counter({ n, err }: { n: number; err: string | null }) {
   return (
     <div className="flex items-start justify-between gap-2">
       <p role={over || err ? 'alert' : undefined} className={cn('text-xs', over || err ? 'font-semibold text-red-tier' : 'text-charcoal-light')} data-testid="diary-limit-msg">
-        {over ? fill(COPY.DIARY_TOO_LONG, { max: DIARY_MAX.toLocaleString('en-US') }) : err ?? ''}
+        {over ? fill(COPY.DIARY_TOO_LONG, { max: fmtCount(DIARY_MAX) }) : err ?? ''}
       </p>
-      <p className={cn('text-xs shrink-0', over ? 'font-semibold text-red-tier' : 'text-charcoal-light')} data-testid="diary-counter" aria-live="off">{fill(COPY.DIARY_COUNTER, { n: n.toLocaleString('en-US'), max: DIARY_MAX.toLocaleString('en-US') })}</p>
+      <p className={cn('text-xs shrink-0', over ? 'font-semibold text-red-tier' : 'text-charcoal-light')} data-testid="diary-counter" aria-live="off">{fill(COPY.DIARY_COUNTER, { n: fmtCount(n), max: fmtCount(DIARY_MAX) })}</p>
     </div>
   )
 }
@@ -84,7 +84,7 @@ export function DiarySection({ repo, code, entries, reload }: { repo: TechniqueR
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-charcoal mt-1 whitespace-pre-wrap">{e.body}</p>
+              <p className="text-sm text-charcoal mt-1 whitespace-pre-wrap wrap-anywhere">{e.body}</p>
             )}
             {confirmId === e.id ? (
               <div role="alertdialog" aria-label={COPY.DIARY_DELETE_CONFIRM} className="mt-2 bg-red-tier-bg rounded-lg p-2.5">

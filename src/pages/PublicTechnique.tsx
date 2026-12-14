@@ -38,7 +38,7 @@ export function PublicTechnique() {
   return (
     <main className="min-h-screen bg-surface px-4 py-8 max-w-[480px] md:max-w-2xl mx-auto" data-testid="public-technique">
       <p className="text-xs uppercase tracking-wide text-gray-600">{COPY.SHARED_BRAND_LINE}</p>
-      <h1 className="mt-1 text-2xl font-bold text-charcoal">{data.technique.name}</h1>
+      <h1 className="mt-1 text-2xl font-bold text-charcoal wrap-anywhere">{data.technique.name}</h1>
       {tags?.position && <p className="mt-1 text-sm text-gray-600">{capitalize(tags.position)}</p>}
       {noteTagFor(data.technique.code) && <p className="mt-2 text-xs text-gray-600">{noteTagFor(data.technique.code)}</p>}
       {data.tags.length > 0 && (
@@ -50,7 +50,7 @@ export function PublicTechnique() {
         <section className="mt-6 space-y-3" aria-label="Systems">
           {data.systemLinks.map((l, i) => (
             <div key={i} className="rounded-2xl bg-white border border-gray-200 p-4">
-              <p className="text-sm font-semibold text-charcoal">{l.systemName}</p>
+              <p className="text-sm font-semibold text-charcoal wrap-anywhere">{l.systemName}</p>
               {l.from && <p className="mt-1 text-sm text-gray-700">From: {l.from}</p>}
               {l.to && <p className="text-sm text-gray-700">Leads to: {l.to}</p>}
             </div>

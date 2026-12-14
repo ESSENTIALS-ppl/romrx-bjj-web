@@ -151,6 +151,9 @@ export const COPY = {
   SHARE_DIARY_PICK_CLEAR_ALL: 'Clear all',
 } as const
 
+// Counter numbers with a thousands comma (4,000), same for diary and notes.
+export const fmtCount = (n: number): string => n.toLocaleString('en-US')
+
 export const fill = (s: string, vars: Record<string, string | number>) =>
   Object.entries(vars).reduce((acc, [k, v]) => acc.split('{' + k + '}').join(String(v)), s)
 

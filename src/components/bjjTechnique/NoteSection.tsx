@@ -1,7 +1,7 @@
 // One pinned note per technique (separate store from the diary, DATA-CONTRACT-v1).
 import { useState } from 'react'
 import { NOTE_MAX, charCount, type TechniqueRepo } from '../../lib/bjjTechnique'
-import { COPY, fill } from './copy'
+import { COPY, fill, fmtCount } from './copy'
 import { btnDanger, btnGhost, btnPrimary, card, useLoad } from './helpers'
 
 export function NoteSection({ repo, code }: { repo: TechniqueRepo; code: string }) {
@@ -23,9 +23,9 @@ export function NoteSection({ repo, code }: { repo: TechniqueRepo; code: string 
     <div className={card}>
       <p className="text-sm font-semibold text-charcoal">{COPY.PLACEHOLDER_NOTE_TITLE}</p>
       <textarea value={body} onChange={e => setBody(e.target.value)} rows={3} placeholder={COPY.PLACEHOLDER_NOTE_INPUT} aria-label={COPY.PLACEHOLDER_NOTE_TITLE}
-        className="mt-2 w-full rounded-lg border border-teal-light px-3 py-2 text-sm" aria-invalid={over} />
-      {(over || err) && <p role="alert" className="text-xs font-semibold text-red-tier mt-1" data-testid="note-limit-msg">{over ? fill(COPY.DIARY_TOO_LONG, { max: NOTE_MAX.toLocaleString('en-US') }) : err}</p>}
-      {body.length > 0 && <p className={'text-xs mt-1 ' + (over ? 'font-semibold text-red-tier' : 'text-charcoal-light')} data-testid="note-counter">{fill(COPY.DIARY_COUNTER, { n: charCount(body.trim()), max: NOTE_MAX })}</p>}
+        className="mt-2 w-full rounded-lg border border-teal-light px-3 py-2 text-sm wrap-anywhere" aria-invalid={over} />
+      {(over || err) && <p role="alert" className="text-xs font-semibold text-red-tier mt-1" data-testid="note-limit-msg">{over ? fill(COPY.DIARY_TOO_LONG, { max: fmtCount(NOTE_MAX) }) : err}</p>}
+      {body.length > 0 && <p className={'text-xs mt-1 ' + (over ? 'font-semibold text-red-tier' : 'text-charcoal-light')} data-testid="note-counter">{fill(COPY.DIARY_COUNTER, { n: fmtCount(charCount(body.trim())), max: fmtCount(NOTE_MAX) })}</p>}
       <div className="flex items-center gap-3 mt-2">
         <button type="button" className={btnPrimary} disabled={!body.trim() || over || body === (note?.body ?? '')} onClick={save}>{COPY.PLACEHOLDER_NOTE_SAVE}</button>
         {saved && <span role="status" className="text-xs font-semibold text-green-tier">{COPY.PLACEHOLDER_NOTE_SAVED}</span>}
