@@ -34,8 +34,8 @@ export function ShareSheet(props: { technique: TechniqueSummary; tags: Tag[]; sy
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-charcoal-light">{COPY.SHARE_DIARY_PICK_LINE}</p>
               <div className="flex gap-3 shrink-0">
-                <button type="button" className="text-xs font-semibold text-teal min-h-[32px]" onClick={() => { setOptions(o => ({ ...o, pickedDiaryEntryIds: props.diary.map(d => d.id) })); setResult(null) }}>{COPY.SHARE_DIARY_PICK_SELECT_ALL}</button>
-                <button type="button" className="text-xs font-semibold text-teal min-h-[32px]" onClick={() => { setOptions(o => ({ ...o, pickedDiaryEntryIds: [] })); setResult(null) }}>{COPY.SHARE_DIARY_PICK_CLEAR_ALL}</button>
+                <button type="button" className="text-xs font-semibold text-teal min-h-[44px] min-w-[44px]" onClick={() => { setOptions(o => ({ ...o, pickedDiaryEntryIds: props.diary.map(d => d.id) })); setResult(null) }}>{COPY.SHARE_DIARY_PICK_SELECT_ALL}</button>
+                <button type="button" className="text-xs font-semibold text-teal min-h-[44px] min-w-[44px]" onClick={() => { setOptions(o => ({ ...o, pickedDiaryEntryIds: [] })); setResult(null) }}>{COPY.SHARE_DIARY_PICK_CLEAR_ALL}</button>
               </div>
             </div>
             <ul className="space-y-1.5 max-h-56 overflow-y-auto">

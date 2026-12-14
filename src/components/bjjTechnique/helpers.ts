@@ -9,7 +9,7 @@ export const btnPrimary = cn(btn, 'bg-teal text-white hover:bg-teal-dark')
 export const btnGhost = cn(btn, 'bg-white text-teal border border-teal/30 hover:bg-teal-light')
 export const btnDanger = cn(btn, 'bg-red-tier text-white')
 export const card = 'bg-white rounded-2xl border border-teal-light p-4'
-export const chip = (on: boolean) => cn('shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border min-h-[32px]', on ? 'bg-teal text-white border-teal' : 'bg-white text-charcoal border-teal-light')
+export const chip = (on: boolean) => cn('shrink-0 inline-flex items-center justify-center text-xs font-semibold px-3 rounded-full border min-h-[44px] min-w-[44px]', on ? 'bg-teal text-white border-teal' : 'bg-white text-charcoal border-teal-light')
 
 // NEW seed rows come from the lib (content.ts NEW_TECHNIQUE_CODES), never a code pattern.
 export const isNewEscape = (code: string) => isNewTechnique(code)

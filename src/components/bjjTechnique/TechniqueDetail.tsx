@@ -30,11 +30,11 @@ export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onO
   const leadsTo = links.filter(x => x.from.techniqueCode === t.code)
   const comesFrom = links.filter(x => x.to.techniqueCode === t.code)
   const nodeLink = (n: { techniqueCode: string | null; label: string }) => n.techniqueCode
-    ? <button type="button" className="font-semibold text-teal text-left" onClick={() => onOpen(n.techniqueCode!)}>{n.label}</button>
+    ? <button type="button" className="font-semibold text-teal text-left min-h-[44px] inline-flex items-center" onClick={() => onOpen(n.techniqueCode!)}>{n.label}</button>
     : <span className="font-semibold">{n.label}</span>
   return (
     <div className="space-y-4" data-testid="technique-detail">
-      <button type="button" onClick={onBack} className="text-xs font-semibold text-teal min-h-[36px]">{COPY.PLACEHOLDER_BACK}</button>
+      <button type="button" onClick={onBack} className="text-xs font-semibold text-teal min-h-[44px] min-w-[44px]">{COPY.PLACEHOLDER_BACK}</button>
       <div className={card}>
         <div className="flex items-start justify-between gap-2">
           <h2 className="font-display font-bold text-xl text-charcoal">{t.name}</h2>

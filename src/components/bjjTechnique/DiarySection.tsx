@@ -33,7 +33,7 @@ export function DiarySection({ repo, code, entries, reload }: { repo: TechniqueR
           <p className="text-sm font-semibold text-charcoal">{COPY.DIARY_TITLE}</p>
           <p className="text-xs text-charcoal-light mt-0.5">{COPY.DIARY_PRIVACY}</p>
         </div>
-        {!adding && entries && entries.length > 0 && <button type="button" className={cn(btnGhost, 'px-3 py-1.5 min-h-[36px] text-xs shrink-0')} onClick={() => setAdding(true)}>{COPY.DIARY_ADD}</button>}
+        {!adding && entries && entries.length > 0 && <button type="button" className={cn(btnGhost, 'px-3 min-h-[44px] min-w-[44px] text-xs shrink-0')} onClick={() => setAdding(true)}>{COPY.DIARY_ADD}</button>}
       </div>
       {saved && <p role="status" className="text-xs font-semibold text-green-tier bg-green-tier-bg rounded-lg px-2.5 py-1.5 mt-2">{COPY.DIARY_SAVED}</p>}
       {adding && (
@@ -76,8 +76,8 @@ export function DiarySection({ repo, code, entries, reload }: { repo: TechniqueR
               </div>
             ) : editId !== e.id && (
               <div className="flex gap-4 mt-2">
-                <button type="button" className={cn(btn, 'min-h-[36px] px-0 py-1 text-xs text-teal')} onClick={() => { setEditId(e.id); setEditText(e.body); setConfirmId(null) }}>{COPY.DIARY_EDIT}</button>
-                <button type="button" className={cn(btn, 'min-h-[36px] px-0 py-1 text-xs text-charcoal-light')} onClick={() => { setConfirmId(e.id); setEditId(null) }}>{COPY.DIARY_DELETE}</button>
+                <button type="button" className={cn(btn, 'min-h-[44px] min-w-[44px] px-0 py-1 text-xs text-teal')} onClick={() => { setEditId(e.id); setEditText(e.body); setConfirmId(null) }}>{COPY.DIARY_EDIT}</button>
+                <button type="button" className={cn(btn, 'min-h-[44px] min-w-[44px] px-0 py-1 text-xs text-charcoal-light')} onClick={() => { setConfirmId(e.id); setEditId(null) }}>{COPY.DIARY_DELETE}</button>
               </div>
             )}
           </li>

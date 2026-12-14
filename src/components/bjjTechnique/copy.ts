@@ -121,12 +121,15 @@ export const COPY = {
   PLACEHOLDER_REMOVE_STEP: 'Remove',
   PLACEHOLDER_TOP_AREAS_ROW_JOIN: '{area}. {line}', // Quinn example row shape: "Half guard sweeps. You logged ..."
   // Avery integration keys, no Kai copy yet (render with the visible prefix)
-  PLACEHOLDER_DRILL_LOGGED: '[PLACEHOLDER] Drill logged',
-  PLACEHOLDER_EDIT_SYSTEM: '[PLACEHOLDER] Edit System',
-  PLACEHOLDER_MY_TAGS_PRIVATE: '[PLACEHOLDER] Only you see your tags.',
-  PLACEHOLDER_ADD_TAG_INPUT: '[PLACEHOLDER] New tag',
-  PLACEHOLDER_ADD_TAG: '[PLACEHOLDER] Add tag',
-  PLACEHOLDER_DELETE_TAG: '[PLACEHOLDER] Delete tag',
+  PLACEHOLDER_DRILL_LOGGED: 'Drill logged. One more rep in the bank.',
+  PLACEHOLDER_EDIT_SYSTEM: 'Edit System',
+  PLACEHOLDER_MY_TAGS_PRIVATE: 'Only you see your tags. They never go in a share.',
+  PLACEHOLDER_ADD_TAG_INPUT: 'New tag, like Comp game',
+  PLACEHOLDER_ADD_TAG: 'Add tag',
+  PLACEHOLDER_DELETE_TAG: 'Delete tag',
+  PLACEHOLDER_DELETE_TAG_CONFIRM: "Delete this tag? It comes off every technique it's on. Your techniques stay.",
+  PLACEHOLDER_NOTE_CLEAR: 'Clear notes',
+  PLACEHOLDER_NOTE_CLEAR_CONFIRM: "Clear your notes on this technique? Your diary entries stay. This can't be undone.",
   // KAI-COPY-v2 (sha256 c73659cc) new keys
   SHARE_TEXT_TAGS_LABEL: 'Tags:',
   SHARE_TEXT_NOTES_LABEL: 'My notes:',
