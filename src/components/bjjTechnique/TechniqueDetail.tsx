@@ -5,15 +5,19 @@ import { COPY } from './copy'
 import { btnGhost, btnPrimary, card, isNewEscape, useLoad } from './helpers'
 import { EmptyBox, LegLockNote, NewBadge } from './ui'
 import { NoteSection } from './NoteSection'
+import { MyTagsSection } from './MyTagsSection'
 import { DiarySection } from './DiarySection'
 import { VideoSection } from './VideoSection'
 import { ShareSheet } from './ShareSheet'
 
-export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onOpen, onLogDrill }: {
+export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onOpen, onLogDrill, onTagsChanged }: {
   repo: TechniqueRepo; technique: TechniqueSummary; tags: Tag[]; systems: BjjSystem[]
-  onBack: () => void; onOpen: (code: string) => void; onLogDrill?: () => void
+  onBack: () => void; onOpen: (code: string) => void; onLogDrill?: () => void; onTagsChanged?: () => void
 }) {
   const [shareOpen, setShareOpen] = useState(false)
+  const [logged, setLogged] = useState(false)
+  // Log a Drill stays in the library (repo.logDrill), no tab jump.
+  const logDrill = async () => { await repo.logDrill(t.code); setLogged(true); onLogDrill?.() }
   const [diary, reloadDiary] = useLoad(() => repo.listDiary(t.code), [t.code])
   const [note] = useLoad(() => repo.getNote(t.code), [t.code, shareOpen])
   const [videos] = useLoad(() => repo.listVideos(t.code), [t.code, shareOpen])
@@ -40,8 +44,9 @@ export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onO
         <LegLockNote code={t.code} />
         <div className="flex gap-2 mt-3">
           <button type="button" className={btnPrimary} onClick={() => setShareOpen(true)}>{COPY.SHARE}</button>
-          {onLogDrill && <button type="button" className={btnGhost} onClick={onLogDrill}>{COPY.LOG_A_DRILL}</button>}
+          <button type="button" className={btnGhost} onClick={logDrill} data-testid="log-drill">{COPY.LOG_A_DRILL}</button>
         </div>
+        {logged && <p role="status" className="text-xs font-semibold text-green-tier mt-2">{COPY.PLACEHOLDER_DRILL_LOGGED}</p>}
       </div>
       <div className={card}>
         {links.length === 0 ? <EmptyBox headline={COPY.NO_LINKS_HEADLINE} body={COPY.NO_LINKS_BODY} /> : (
@@ -53,6 +58,7 @@ export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onO
           </div>
         )}
       </div>
+      <MyTagsSection key={t.code} repo={repo} technique={t} tags={tags} onChanged={() => onTagsChanged?.()} />
       <NoteSection repo={repo} code={t.code} />
       <DiarySection repo={repo} code={t.code} entries={diary} reload={reloadDiary} />
       <VideoSection repo={repo} code={t.code} />

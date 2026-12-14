@@ -1,7 +1,7 @@
 // Non-component helpers for the +BJJ Technique Library UI.
 import { useEffect, useState } from 'react'
 import { cn } from '../../lib/utils'
-import { parseYouTubeUrl, type DiaryEntry } from '../../lib/bjjTechnique'
+import { isNewTechnique, parseYouTubeUrl, type DiaryEntry } from '../../lib/bjjTechnique'
 import { COPY } from './copy'
 
 export const btn = 'inline-flex items-center justify-center gap-1 rounded-xl text-sm font-semibold px-4 py-2.5 min-h-[44px] transition-colors disabled:opacity-50'
@@ -11,9 +11,8 @@ export const btnDanger = cn(btn, 'bg-red-tier text-white')
 export const card = 'bg-white rounded-2xl border border-teal-light p-4'
 export const chip = (on: boolean) => cn('shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full border min-h-[32px]', on ? 'bg-teal text-white border-teal' : 'bg-white text-charcoal border-teal-light')
 
-// The 7 NEW escape rows from the draft migration use codes WE1 to WE7 (DATA-CONTRACT-v1 section 9).
-// Avery: an exported isNew flag or code list from the lib would replace this check.
-export const isNewEscape = (code: string) => /^WE\d+$/.test(code)
+// NEW seed rows come from the lib (content.ts NEW_TECHNIQUE_CODES), never a code pattern.
+export const isNewEscape = (code: string) => isNewTechnique(code)
 
 export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]): [T | null, () => void] {
   const [v, setV] = useState<T | null>(null)

@@ -13,10 +13,10 @@ export type LibraryView = { kind: 'list' } | { kind: 'detail'; code: string } | 
 
 export function TechniqueLibrary({ repo, onLogDrill, initialView }: { repo: TechniqueRepo; onLogDrill?: () => void; initialView?: LibraryView }) {
   const [view, setView] = useState<LibraryView>(initialView ?? { kind: 'list' })
-  const [techniques] = useLoad(() => repo.listTechniques(), [])
-  const [tags] = useLoad(() => repo.listTags(), [])
+  const [techniques, reloadTechniques] = useLoad(() => repo.listTechniques(), [])
+  const [tags, reloadTags] = useLoad(() => repo.listTags(), [])
   const [systems, reloadSystems] = useLoad(() => repo.listSystems(), [])
-  const [drills] = useLoad(() => repo.listDrills(), [])
+  const [drills, reloadDrills] = useLoad(() => repo.listDrills(), [])
   const [competency] = useLoad(() => repo.listCompetency(), [])
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<string[]>([])
@@ -31,18 +31,20 @@ export function TechniqueLibrary({ repo, onLogDrill, initialView }: { repo: Tech
   if (!techniques || !tags || !systems) return null
   if (view.kind === 'detail') {
     const t = techniques.find(x => x.code === view.code)
-    if (t) return <TechniqueDetail repo={repo} technique={t} tags={tags} systems={systems} onBack={() => setView({ kind: 'list' })} onOpen={open} onLogDrill={onLogDrill} />
+    if (t) return <TechniqueDetail repo={repo} technique={t} tags={tags} systems={systems} onBack={() => setView({ kind: 'list' })} onOpen={open} onLogDrill={() => { reloadDrills(); onLogDrill?.() }} onTagsChanged={() => { reloadTags(); reloadTechniques() }} />
   }
   if (view.kind === 'systems') {
     return <SystemsView repo={repo} systems={systems} techniques={techniques} onOpen={open} onBack={() => setView({ kind: 'list' })} reload={reloadSystems} initialSystemId={view.systemId} />
   }
   return (
     <div className="space-y-4" data-testid="technique-library">
-      <TopAreasCard result={top} onLogDrill={onLogDrill} />
+      {/* Log a Drill from the card scrolls to the technique list (pick a technique, then Log a Drill there). No tab jump. */}
+      <TopAreasCard result={top} onLogDrill={() => document.getElementById('bjj-technique-list')?.scrollIntoView({ behavior: 'smooth' })} />
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display font-bold text-xl text-charcoal tracking-tight">{COPY.PLACEHOLDER_LIBRARY_TITLE}</h2>
         <button type="button" className={btnGhost + ' text-xs px-3 min-h-[36px]'} onClick={() => setView({ kind: 'systems' })}>{COPY.PLACEHOLDER_SYSTEMS_ENTRY}</button>
       </div>
+      <span id="bjj-technique-list" aria-hidden="true" />
       <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={COPY.SEARCH_PLACEHOLDER} aria-label={COPY.SEARCH_PLACEHOLDER}
         className="w-full rounded-xl border border-teal-light px-3 py-2.5 text-sm min-h-[44px] bg-white" />
       <div className="space-y-2">

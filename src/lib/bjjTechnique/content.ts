@@ -5,7 +5,7 @@
 
 export const POSITIONS = ["standing","closed guard","open guard","half guard","side control","north-south","knee on belly","mount","back","turtle","leg entanglement"] as const
 export const TYPES = ["takedown","pass","sweep","submission","transition","escape","guard","control"] as const
-export const BELTS = ['white', 'blue', 'purple', 'brown', 'black'] as const
+export const BELTS = ['white', 'blue', 'purple', 'brown', 'black', 'all'] as const
 
 export interface TechniqueTagSet { position: string | null; role: string | null; type: string; gi: string; belts: string[]; rulesVary: boolean }
 
@@ -61,7 +61,7 @@ export const TAGS_BY_CODE: Record<string, TechniqueTagSet> = {
   "WS4": {"position":"open guard","role":"bottom","type":"sweep","gi":"both","belts":["white"],"rulesVary":false},
   "BC1": {"position":"leg entanglement","role":"bottom","type":"guard","gi":"both","belts":["blue"],"rulesVary":true},
   "BX18": {"position":"turtle","role":"top","type":"submission","gi":"gi","belts":["blue"],"rulesVary":false},
-  "BX19": {"position":"leg entanglement","role":"bottom","type":"submission","gi":"both","belts":["white","blue","purple","brown","black"],"rulesVary":true},
+  "BX19": {"position":"leg entanglement","role":"bottom","type":"submission","gi":"both","belts":["all"],"rulesVary":true},
   "BX20": {"position":"leg entanglement","role":"bottom","type":"submission","gi":"both","belts":["brown","black"],"rulesVary":true},
   "BX21": {"position":"leg entanglement","role":"bottom","type":"submission","gi":"both","belts":["brown","black"],"rulesVary":true},
   "WP4": {"position":"open guard","role":"top","type":"pass","gi":"both","belts":["white"],"rulesVary":false},
@@ -221,12 +221,13 @@ export const NEW_ESCAPES: { code: string; quinnId: string; name: string; descrip
  }
 ]
 
-/** Seed names with arrows get a display name. */
+/** Seed names with arrows get a display name. BX14 from Quinn v2 System 4 text; BX13 follows Quinn's open question 1 rule (arrow shown as "to"), OPEN for confirmation. */
 export const DISPLAY_NAMES: Record<string, string> = {
   BX13: 'Armbar to Collar Choke Combo from KOB',
   BX14: 'Armbar to Cross Collar Combo from Mount',
 }
 
+/** derived from the Note tag column (rulesVary), kept for reference only */
 export const LEG_LOCK_CODES: readonly string[] = ["BP16","BG4","BC1","BX19","BX20","BX21"]
 export const LEG_LOCK_NOTE = 'Rules vary by ruleset and gym.'
 
@@ -242,49 +243,49 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
   "steps": [
    {
     "from": "standing",
-    "ifThey": "Armbar from Closed Guard (Juji Gatame)",
+    "ifThey": "If they step in and keep their hands on your hips",
     "code": "WG1",
     "toCode": "WX4"
    },
    {
     "from": "closed guard",
-    "ifThey": "Triangle Choke from Closed Guard (Sankaku Jime)",
+    "ifThey": "If they pull their arm back and sit up tall",
     "code": "WX4",
     "toCode": "WX3"
    },
    {
     "from": "closed guard",
-    "ifThey": "Omoplata from Closed Guard",
+    "ifThey": "If they pull the trapped arm across and turn away from the choke",
     "code": "WX3",
     "toCode": "BX4"
    },
    {
     "from": "closed guard",
-    "ifThey": "Armbar from Closed Guard (Juji Gatame)",
+    "ifThey": "If they pull their arm free and stay heavy on top",
     "code": "BX4",
     "toCode": "WX4"
    },
    {
     "from": "closed guard",
-    "ifThey": "Guillotine from Closed Guard",
+    "ifThey": "If they post a hand on the mat to stop the sweep and lean forward",
     "code": "BS1",
     "toCode": "BX5"
    },
    {
     "from": "closed guard",
-    "ifThey": "Sit-Up Sweep (Kimura Grip)",
+    "ifThey": "If they sit back and drive their weight into you",
     "code": "BS1",
     "toCode": "BS3"
    },
    {
     "from": "closed guard",
-    "ifThey": "Guard Recovery by Hip Escape (Shrimp) and Reguard",
+    "ifThey": "If they stand up, open your guard and pass it",
     "code": "WX4",
     "toCode": "WE6"
    },
    {
     "from": "open guard",
-    "ifThey": "Collar and Sleeve Guard",
+    "ifThey": "If you get your knees and legs back between you and them",
     "code": "WE6",
     "toCode": "WG2"
    }
@@ -298,61 +299,61 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
   "steps": [
    {
     "from": "open guard",
-    "ifThey": "De La Riva Sweep (Back Trip Sweep)",
+    "ifThey": "If they stay square and heavy on the hooked leg",
     "code": "WG5",
     "toCode": "WS4"
    },
    {
     "from": "open guard",
-    "ifThey": "De La Riva Overhead Sweep (Tomahawk)",
+    "ifThey": "If they stay low and lean forward over you",
     "code": "WG5",
     "toCode": "BS10"
    },
    {
     "from": "open guard",
-    "ifThey": "De La Riva Berimbolo Entry",
+    "ifThey": "If they turn their hips away to clear the hook",
     "code": "WG5",
     "toCode": "BS11"
    },
    {
     "from": "open guard",
-    "ifThey": "X Guard",
+    "ifThey": "If they post the free leg back and stay standing",
     "code": "WS4",
     "toCode": "WG6"
    },
    {
     "from": "open guard",
-    "ifThey": "X Guard Sweep (Technical Stand-Up Sweep)",
+    "ifThey": "If they stay standing with bent knees",
     "code": "WG6",
     "toCode": "WS7"
    },
    {
     "from": "open guard",
-    "ifThey": "Back Control",
+    "ifThey": "If their back is exposed after the turn",
     "code": "BS11",
     "toCode": "WC6"
    },
    {
     "from": "open guard",
-    "ifThey": "Guard Recovery by Hip Escape (Shrimp) and Reguard",
+    "ifThey": "If they pass your guard",
     "code": "WG5",
     "toCode": "WE6"
    },
    {
     "from": "open guard",
-    "ifThey": "De La Riva Guard",
+    "ifThey": "If you get your legs back between you and them and hook their leg",
     "code": "WE6",
     "toCode": "WG5"
    },
    {
     "from": "open guard",
-    "ifThey": "Technical Stand-Up",
+    "ifThey": "If the sweep works and you need to get to your feet",
     "code": "WS7",
     "toCode": "WE7"
    },
    {
     "from": "open guard",
-    "ifThey": "Toreando Pass (Bullfighter Pass)",
+    "ifThey": "If you are up and they sit back into open guard",
     "code": "WE7",
     "toCode": "WP2"
    }
@@ -366,49 +367,49 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
   "steps": [
    {
     "from": "half guard",
-    "ifThey": "Half Guard Sweep (Underhook Sweep)",
+    "ifThey": "If they lose the cross-face and you win the underhook",
     "code": "WG7",
     "toCode": "WS8"
    },
    {
     "from": "half guard",
-    "ifThey": "Deep Half Guard",
+    "ifThey": "If they press the knee shield down and flatten you out",
     "code": "WG7",
     "toCode": "BG2"
    },
    {
     "from": "half guard",
-    "ifThey": "Dogfight to Single Leg",
+    "ifThey": "If they sprawl back and keep their hips low",
     "code": "WS8",
     "toCode": "BS13"
    },
    {
     "from": "half guard",
-    "ifThey": "Deep Half Waiter Sweep",
+    "ifThey": "If their weight is heavy and their hips stay square over you",
     "code": "BG2",
     "toCode": "BS17"
    },
    {
     "from": "half guard",
-    "ifThey": "Deep Half Roll-Through to Back Take",
+    "ifThey": "If they turn their hips away and open their back",
     "code": "BG2",
     "toCode": "BS18"
    },
    {
     "from": "half guard",
-    "ifThey": "Back Control",
+    "ifThey": "If you come up behind them after the roll",
     "code": "BS18",
     "toCode": "WC6"
    },
    {
     "from": "half guard",
-    "ifThey": "Side Control Shrimp to Guard Recovery",
+    "ifThey": "If they flatten you out and pass to side control",
     "code": "WG7",
     "toCode": "WE3"
    },
    {
     "from": "side control",
-    "ifThey": "Half Guard (Traditional Knee Shield)",
+    "ifThey": "If you get your knees back between you and them",
     "code": "WE3",
     "toCode": "WG7"
    }
@@ -422,49 +423,49 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
   "steps": [
    {
     "from": "mount",
-    "ifThey": "Armbar from Mount (Juji Gatame)",
+    "ifThey": "If they push at your chest or hips with straight arms",
     "code": "WC3",
     "toCode": "WX5"
    },
    {
     "from": "mount",
-    "ifThey": "Americana from Mount (Ude Garami)",
+    "ifThey": "If one of their arms is pinned flat to the mat",
     "code": "WC3",
     "toCode": "BX9"
    },
    {
     "from": "mount",
-    "ifThey": "Ezekiel Choke from Mount",
+    "ifThey": "If they cover their face and neck with crossed arms",
     "code": "WC3",
     "toCode": "BX7"
    },
    {
     "from": "mount",
-    "ifThey": "Armbar to Cross Collar Combo from Mount",
+    "ifThey": "If they pull the arm back to defend",
     "code": "WX5",
     "toCode": "BX14"
    },
    {
     "from": "mount",
-    "ifThey": "Back Control",
+    "ifThey": "If they turn toward you to escape",
     "code": "BX14",
     "toCode": "WC6"
    },
    {
     "from": "mount",
-    "ifThey": "Rear Naked Choke from Back (Hadaka Jime)",
+    "ifThey": "If they turn away from you and give their back",
     "code": "WC3",
     "toCode": "WX7"
    },
    {
     "from": "mount",
-    "ifThey": "Side Control Shrimp to Guard Recovery",
+    "ifThey": "If they bridge, roll you over, and you end up underneath in side control",
     "code": "WC3",
     "toCode": "WE3"
    },
    {
     "from": "side control",
-    "ifThey": "Collar and Sleeve Guard",
+    "ifThey": "If you get your knees back between you and them",
     "code": "WE3",
     "toCode": "WG2"
    }
@@ -478,55 +479,55 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
   "steps": [
    {
     "from": "side control",
-    "ifThey": "Americana from Side Control (Ude Garami)",
+    "ifThey": "If they bring the near arm across to push you away",
     "code": "WC1",
     "toCode": "WX2"
    },
    {
     "from": "side control",
-    "ifThey": "Knee on Belly (Hiza Gatame)",
+    "ifThey": "If they push their elbow into your hip to make space",
     "code": "WC1",
     "toCode": "WC4"
    },
    {
     "from": "side control",
-    "ifThey": "North-South Control (Kami Shiho Gatame)",
+    "ifThey": "If they turn their body toward you",
     "code": "WC1",
     "toCode": "WC2"
    },
    {
     "from": "side control",
-    "ifThey": "Clock Choke from Turtle Top",
+    "ifThey": "If they turn to their hands and knees",
     "code": "WC1",
     "toCode": "BX18"
    },
    {
     "from": "knee on belly",
-    "ifThey": "Far-Side Armbar from Knee-on-Belly (Juji Gatame)",
+    "ifThey": "If they push at your knee or hip with both hands",
     "code": "WC4",
     "toCode": "BX10"
    },
    {
     "from": "knee on belly",
-    "ifThey": "Collar Choke from Knee-on-Belly",
+    "ifThey": "If they pull the arm in to defend",
     "code": "BX10",
     "toCode": "BX12"
    },
    {
     "from": "north-south",
-    "ifThey": "North-South Choke",
+    "ifThey": "If they stay flat and cover their neck",
     "code": "WC2",
     "toCode": "BX3"
    },
    {
     "from": "side control",
-    "ifThey": "Side Control Escape to Knees (Turtle)",
+    "ifThey": "If they reverse you and you end up underneath in side control",
     "code": "WC1",
     "toCode": "WE4"
    },
    {
     "from": "side control",
-    "ifThey": "Single Leg Takedown",
+    "ifThey": "If you reach your knees and they stay low and close to you",
     "code": "WE4",
     "toCode": "WT3"
    }
@@ -535,6 +536,17 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
 ]
 
 export const STARTER_LINK_COUNT = 43
+
+/** NEW seed rows (Quinn v2 escapes). Use this, never a code pattern. */
+export const NEW_TECHNIQUE_CODES: ReadonlySet<string> = new Set(NEW_ESCAPES.map(e => e.code))
+export function isNewTechnique(code: string): boolean {
+  return NEW_TECHNIQUE_CODES.has(code)
+}
+
+/** Quinn v2 "Note tag" column: rules-vary shows LEG_LOCK_NOTE. Null when the technique has no note tag. */
+export function noteTagFor(code: string): string | null {
+  return TAGS_BY_CODE[code]?.rulesVary ? LEG_LOCK_NOTE : null
+}
 
 export function displayName(code: string, seedName: string): string {
   return DISPLAY_NAMES[code] ?? seedName

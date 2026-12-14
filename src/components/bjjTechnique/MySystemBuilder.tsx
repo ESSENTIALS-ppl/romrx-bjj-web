@@ -1,25 +1,26 @@
-// Build my own System: an ordered chain of 2+ techniques (repo.createSystem).
+// Build or edit my own System: an ordered chain of 2+ techniques (repo.createSystem / repo.updateSystem, owner-only).
 import { useState } from 'react'
-import type { TechniqueRepo, TechniqueSummary } from '../../lib/bjjTechnique'
+import type { BjjSystem, TechniqueRepo, TechniqueSummary } from '../../lib/bjjTechnique'
 import { COPY } from './copy'
 import { btnGhost, btnPrimary, card } from './helpers'
 
-export function MySystemBuilder({ repo, techniques, onDone }: { repo: TechniqueRepo; techniques: TechniqueSummary[]; onDone: (createdId?: string) => void }) {
-  const [name, setName] = useState('')
-  const [desc, setDesc] = useState('')
-  const [chain, setChain] = useState<string[]>([])
+export function MySystemBuilder({ repo, techniques, onDone, editing }: { repo: TechniqueRepo; techniques: TechniqueSummary[]; onDone: (createdId?: string) => void; editing?: BjjSystem }) {
+  const [name, setName] = useState(editing?.name ?? '')
+  const [desc, setDesc] = useState(editing?.description ?? '')
+  const [chain, setChain] = useState<string[]>(editing ? editing.nodes.map(n => n.techniqueCode).filter((c): c is string => !!c) : [])
   const [pick, setPick] = useState('')
   const [err, setErr] = useState<string | null>(null)
   const nameOf = (code: string) => techniques.find(t => t.code === code)?.name ?? code
   const save = async () => {
     if (chain.length < 2) { setErr(COPY.PLACEHOLDER_NEED_TWO); return }
     if (!name.trim()) return
-    const s = await repo.createSystem({ name, description: desc || null, nodes: chain.map(c => ({ techniqueCode: c, label: nameOf(c) })) })
+    const input = { name, description: desc || null, nodes: chain.map(c => ({ techniqueCode: c, label: nameOf(c) })) }
+    const s = editing ? await repo.updateSystem(editing.id, input) : await repo.createSystem(input)
     onDone(s.id)
   }
   return (
     <div className={card} data-testid="system-builder">
-      <p className="text-sm font-semibold text-charcoal">{COPY.PLACEHOLDER_NEW_SYSTEM}</p>
+      <p className="text-sm font-semibold text-charcoal">{editing ? COPY.PLACEHOLDER_EDIT_SYSTEM : COPY.PLACEHOLDER_NEW_SYSTEM}</p>
       <input value={name} onChange={e => setName(e.target.value)} maxLength={80} placeholder={COPY.PLACEHOLDER_SYSTEM_NAME} aria-label={COPY.PLACEHOLDER_SYSTEM_NAME}
         className="mt-2 w-full rounded-xl border border-teal-light px-3 py-2.5 text-sm min-h-[44px]" />
       <input value={desc} onChange={e => setDesc(e.target.value)} placeholder={COPY.PLACEHOLDER_SYSTEM_DESC} aria-label={COPY.PLACEHOLDER_SYSTEM_DESC}

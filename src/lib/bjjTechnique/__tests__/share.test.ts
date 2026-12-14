@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buildSharePayload, composeShareText, freshShareOptions, publicTechniqueUrl, shareTechnique, shareText, shareTitle, formatEntryDate } from '../share'
+import { buildSharePayload, composeShareText, freshShareOptions, shareBlocked, publicTechniqueUrl, shareTechnique, shareText, shareTitle, formatEntryDate } from '../share'
 import { createMockRepo } from '../mockRepo'
 import { DEFAULT_SHARE_OPTIONS } from '../types'
 
@@ -17,7 +17,7 @@ async function fixture() {
 describe('share content', () => {
   it('defaults: every toggle OFF and a fresh object each time', () => {
     const a = freshShareOptions(); a.includeDiary = true
-    expect(freshShareOptions()).toEqual({ includeNotes: false, includeDiary: false, includeVideos: false })
+    expect(freshShareOptions()).toEqual({ includeNotes: false, includeDiary: false, includeVideos: false, pickedDiaryEntryIds: [] })
     expect(Object.isFrozen(DEFAULT_SHARE_OPTIONS)).toBe(true)
   })
   it('default share has no notes, diary or video links', async () => {
@@ -34,13 +34,23 @@ describe('share content', () => {
   })
   it('each toggle adds only its own section; diary is all entries newest first', async () => {
     const f = await fixture()
-    const onlyNotes = buildSharePayload({ ...f, options: { includeNotes: true, includeDiary: false, includeVideos: false } })
+    const onlyNotes = buildSharePayload({ ...f, options: { includeNotes: true, includeDiary: false, includeVideos: false, pickedDiaryEntryIds: [] } })
     expect(onlyNotes.notes).toBe(f.note!.body); expect(onlyNotes.diary).toBeUndefined(); expect(onlyNotes.videos).toBeUndefined()
-    const onlyDiary = buildSharePayload({ ...f, options: { includeNotes: false, includeDiary: true, includeVideos: false } })
+    const nonePicked = buildSharePayload({ ...f, options: { includeNotes: false, includeDiary: true, includeVideos: false, pickedDiaryEntryIds: [] } })
+    expect(nonePicked.diary).toBeUndefined()
+    expect(shareBlocked({ includeNotes: false, includeDiary: true, includeVideos: false, pickedDiaryEntryIds: [] })).toBe(true)
+    const two = [f.diary[0].id, f.diary[2].id]
+    const picked = buildSharePayload({ ...f, options: { includeNotes: false, includeDiary: true, includeVideos: false, pickedDiaryEntryIds: two } })
+    expect(picked.diary!.length).toBe(2)
+    const txt = composeShareText(picked, 'u')
+    expect(txt).toContain(f.diary[0].body); expect(txt).toContain(f.diary[2].body); expect(txt).not.toContain(f.diary[1].body)
+    const pickedButOff = buildSharePayload({ ...f, options: { includeNotes: false, includeDiary: false, includeVideos: false, pickedDiaryEntryIds: two } })
+    expect(pickedButOff.diary).toBeUndefined()
+    const onlyDiary = buildSharePayload({ ...f, options: { includeNotes: false, includeDiary: true, includeVideos: false, pickedDiaryEntryIds: f.diary.map(d => d.id) } })
     expect(onlyDiary.notes).toBeUndefined(); expect(onlyDiary.diary!.length).toBe(f.diary.length)
     const dates = onlyDiary.diary!.map(d => d.entryDate)
     expect([...dates].sort().reverse()).toEqual(dates)
-    const onlyVideos = buildSharePayload({ ...f, options: { includeNotes: false, includeDiary: false, includeVideos: true } })
+    const onlyVideos = buildSharePayload({ ...f, options: { includeNotes: false, includeDiary: false, includeVideos: true, pickedDiaryEntryIds: [] } })
     expect(onlyVideos.videos).toEqual([{ videoId: 'TESTTEST123', kind: 'watch' }]); expect(onlyVideos.notes).toBeUndefined()
   })
   it('only system tags go in a share, never private tags', async () => {

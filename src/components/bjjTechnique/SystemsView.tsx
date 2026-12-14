@@ -15,6 +15,7 @@ export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload,
   const [view, setView] = useState<'chart' | 'list'>('chart')
   const [building, setBuilding] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const s = systems.find(x => x.id === selId) ?? systems[0]
   return (
     <div className="space-y-4" data-testid="systems-view">
@@ -38,6 +39,8 @@ export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload,
             <button type="button" className={view === 'list' ? btnPrimary : btnGhost} aria-pressed={view === 'list'} onClick={() => setView('list')}>{COPY.VIEW_AS_LIST}</button>
             <button type="button" className={view === 'chart' ? btnPrimary : btnGhost} aria-pressed={view === 'chart'} onClick={() => setView('chart')}>{COPY.VIEW_AS_FLOWCHART}</button>
           </div>
+          {!s.isStarter && editingId !== s.id && <button type="button" className="mt-3 mr-4 text-xs font-semibold text-teal underline min-h-[36px]" onClick={() => setEditingId(s.id)} data-testid="edit-system">{COPY.PLACEHOLDER_EDIT_SYSTEM}</button>}
+          {!s.isStarter && editingId === s.id && <div className="mt-3"><MySystemBuilder key={s.id} repo={repo} techniques={techniques} editing={s} onDone={() => { setEditingId(null); reload() }} /></div>}
           {!s.isStarter && (confirmDel ? (
             <div role="alertdialog" aria-label={COPY.PLACEHOLDER_DELETE_SYSTEM_CONFIRM} className="mt-3 bg-red-tier-bg rounded-lg p-2.5">
               <p className="text-sm font-semibold text-red-tier">{COPY.PLACEHOLDER_DELETE_SYSTEM_CONFIRM}</p>

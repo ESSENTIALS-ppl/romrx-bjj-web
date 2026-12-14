@@ -31,9 +31,9 @@ await test('youtube accepts youtube.com and youtu.be only', () => {
 
 // 2. Share: three toggles OFF by default, reset on every open, Web Share then copy fallback
 await test('share toggles default OFF and reset each open', () => {
-  const a = freshShareOptions(); assert.deepEqual(a, { includeNotes: false, includeDiary: false, includeVideos: false })
+  const a = freshShareOptions(); assert.deepEqual(a, { includeNotes: false, includeDiary: false, includeVideos: false, pickedDiaryEntryIds: [] })
   a.includeDiary = true; a.includeNotes = true
-  assert.deepEqual(freshShareOptions(), { includeNotes: false, includeDiary: false, includeVideos: false }, 'a new open never remembers the last share')
+  assert.deepEqual(freshShareOptions(), { includeNotes: false, includeDiary: false, includeVideos: false, pickedDiaryEntryIds: [] }, 'a new open never remembers the last share')
 })
 await test('share excludes notes, diary and videos unless toggled', async () => {
   const repo = fresh()
@@ -43,7 +43,10 @@ await test('share excludes notes, diary and videos unless toggled', async () => 
     videos: [{ id: 'v', techniqueCode: 'WS8', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', videoId: 'dQw4w9WgXcQ', kind: 'watch' as const, title: null, createdAt: '' }] }
   const off = composeShareText(buildSharePayload({ ...args, options: freshShareOptions() }), 'https://x/technique/WS8')
   assert.ok(!off.includes('PRIVATE NOTE TEXT') && !off.includes('PRIVATE DIARY TEXT') && !off.includes('dQw4w9WgXcQ'))
-  const diaryOn = composeShareText(buildSharePayload({ ...args, options: { ...freshShareOptions(), includeDiary: true } }), 'u')
+  // Picker: diary toggle on with nothing picked shares no diary text
+  const diaryNone = composeShareText(buildSharePayload({ ...args, options: { ...freshShareOptions(), includeDiary: true } }), 'u')
+  assert.ok(!diaryNone.includes('PRIVATE DIARY TEXT'), 'diary on, none picked: no diary text')
+  const diaryOn = composeShareText(buildSharePayload({ ...args, options: { ...freshShareOptions(), includeDiary: true, pickedDiaryEntryIds: args.diary.map(d => d.id) } }), 'u')
   assert.ok(diaryOn.includes('PRIVATE DIARY TEXT') && !diaryOn.includes('PRIVATE NOTE TEXT') && !diaryOn.includes('dQw4w9WgXcQ'))
 })
 await test('share uses Web Share, falls back to copy', async () => {
@@ -100,7 +103,11 @@ await test('top areas threshold edges', async () => {
   const ok = computeTopAreas({ drills: [d(techs, 'WS8', 1), d(techs, 'BS13', 2), d(techs, 'WS8', 3)], competency: [{ techniqueCode: 'WS8', state: 'learning' }], techniques: techs, now: NOW })
   assert.equal(ok.status, 'ready', 'qualifying: 3 drills, 2 days, 2 techniques')
   const locked = renderToStaticMarkup(<TopAreasCard result={{ status: 'not_enough', drillCount: 2 }} onLogDrill={() => {}} />)
-  assert.ok(locked.includes(COPY.Q_TOP_NEW_USER) && locked.includes(COPY.LOG_A_DRILL) && !locked.includes('<ul'))
+  assert.ok(locked.includes(COPY.Q_TOP_NOT_ENOUGH) && !locked.includes(COPY.Q_TOP_NEW_USER) && locked.includes(COPY.LOG_A_DRILL) && !locked.includes('<ul'), 'below minimum: Not enough data message')
+  const fresh = renderToStaticMarkup(<TopAreasCard result={{ status: 'empty' }} onLogDrill={() => {}} />)
+  assert.ok(fresh.includes(COPY.Q_TOP_NEW_USER) && !fresh.includes(COPY.Q_TOP_NOT_ENOUGH), 'no logs: New user message')
+  const noArea = renderToStaticMarkup(<TopAreasCard result={{ status: 'no_area', drillCount: 4 }} onLogDrill={() => {}} />)
+  assert.ok(noArea.includes(COPY.Q_TOP_NOT_ENOUGH) && noArea.includes('top-areas-no_area'), 'no area: its own status')
   if (ok.status === 'ready') {
     const html = renderToStaticMarkup(<TopAreasCard result={ok} />)
     assert.ok(html.includes(ok.areas[0].label + '. ' + ok.areas[0].line))

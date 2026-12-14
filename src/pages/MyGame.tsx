@@ -3195,7 +3195,7 @@ export function MyGame() {
 
       {/* ── TECHNIQUE LIBRARY ── */}
       {/* +BJJ Technique Library (flag VITE_BJJ_TECHNIQUE_LIBRARY=on): new library. Flag off: getTechniqueRepo() is null and the existing library below is unchanged. */}
-      {tab === 'library' && techRepo && <TechniqueLibrary repo={techRepo} onLogDrill={() => setTab('gameplan')} />}
+      {tab === 'library' && techRepo && <TechniqueLibrary repo={techRepo} />}
       {tab === 'library' && !techRepo && (
         <div className="space-y-4">
           <SectionCard>

@@ -8,7 +8,7 @@ import { DIARY_MAX, NOTE_MAX, TAG_LABEL_MAX, cleanText, isYmd, sortDiary } from 
 import type { BjjSystem, CompetencyLite, CompetencyState, DiaryEntry, Tag, TagKind, TechniqueNote, TechniqueSummary, VideoLink, VideoKind } from './types'
 import { VideoUrlError, parseYouTubeUrl } from './youtube'
 import { systemLinksFor } from './share'
-import { displayName } from './content'
+import { displayName, isNewTechnique } from './content'
 import { slugify } from './systemContent'
 
 type Row = Record<string, unknown>
@@ -62,7 +62,7 @@ export function createSupabaseRepo(sb: SupabaseClient): TechniqueRepo {
       fail(links.error)
       const byCode = new Map<string, string[]>()
       for (const l of (links.data ?? []) as Row[]) byCode.set(s(l.technique_code), [...(byCode.get(s(l.technique_code)) ?? []), s(l.tag_id)])
-      return list.map(t => ({ id: t.id, code: t.code, name: displayName(t.code, t.name), category: t.category, belt: t.belt, ruleset: t.ruleset, tagIds: byCode.get(t.code) ?? [] }))
+      return list.map(t => ({ id: t.id, code: t.code, name: displayName(t.code, t.name), category: t.category, belt: t.belt, ruleset: t.ruleset, tagIds: byCode.get(t.code) ?? [], isNew: isNewTechnique(t.code) }))
     },
     async listTags() {
       const { data, error } = await sb.from('bjj_tags').select('id, user_id, slug, label, kind').order('sort').order('label')
@@ -171,6 +171,26 @@ export function createSupabaseRepo(sb: SupabaseClient): TechniqueRepo {
       }
       return (await loadSystems()).find(x => x.id === sid)!
     },
+    async updateSystem(id, input: NewSystemInput) {
+      const user_id = await userId()
+      if (input.nodes.length < 2) throw new Error('need_two_nodes')
+      const list = await techs()
+      const { data: own, error: e0 } = await sb.from('bjj_systems').update({ name: cleanText(input.name, 80), description: input.description?.trim() || null })
+        .eq('id', id).eq('user_id', user_id).select('id')
+      fail(e0)
+      if (!own || own.length === 0) throw new Error('read_only')
+      const del = await sb.from('bjj_system_nodes').delete().eq('system_id', id).eq('user_id', user_id)
+      fail(del.error)
+      const { data: nodes, error: e2 } = await sb.from('bjj_system_nodes').insert(input.nodes.map((n, i) => ({
+        system_id: id, user_id, sort: i, label: cleanText(n.label, 80), technique_code: n.techniqueCode,
+        technique_id: n.techniqueCode ? list.find(t => t.code === n.techniqueCode)?.id ?? null : null,
+      }))).select('id, sort')
+      fail(e2)
+      const ids = ((nodes ?? []) as Row[]).sort((a, b) => Number(a.sort) - Number(b.sort)).map(n => s(n.id))
+      const { error: e3 } = await sb.from('bjj_system_edges').insert(ids.slice(1).map((to, i) => ({ system_id: id, user_id, from_node_id: ids[i], to_node_id: to })))
+      fail(e3)
+      return (await loadSystems()).find(x => x.id === id)!
+    },
     async deleteSystem(id) {
       const { error } = await sb.from('bjj_systems').delete().eq('id', id).not('user_id', 'is', null)
       fail(error)
@@ -179,6 +199,14 @@ export function createSupabaseRepo(sb: SupabaseClient): TechniqueRepo {
       const { data, error } = await sb.from('drill_sessions').select('technique_name, category, drilled_at').eq('sport', 'bjj').order('drilled_at', { ascending: false }).limit(1000)
       fail(error)
       return ((data ?? []) as Row[]).map(r => ({ techniqueName: s(r.technique_name), category: s(r.category), drilledAt: s(r.drilled_at) }))
+    },
+    async logDrill(code, notes) {
+      const user_id = await userId()
+      const t = await tech(code)
+      const row = { user_id, technique_name: t.name, category: t.category, notes: notes?.trim() || null, sport: 'bjj', drilled_at: new Date().toISOString() }
+      const { error } = await sb.from('drill_sessions').insert(row)
+      fail(error)
+      return { techniqueName: t.name, category: t.category, drilledAt: row.drilled_at }
     },
     async listCompetency(): Promise<CompetencyLite[]> {
       const [list, { data, error }] = await Promise.all([techs(), sb.from('user_technique_competency').select('technique_id, state')])

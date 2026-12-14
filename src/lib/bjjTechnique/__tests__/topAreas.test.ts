@@ -46,6 +46,16 @@ describe('computeTopAreas (Quinn v2 rules, BJJ only)', async () => {
     expect(r.areas.map(a => a.label)).not.toContain('Closed guard sweeps')
     expect(r.areas.every(a => a.line.endsWith('Rate them to sharpen this card.'))).toBe(true)
   })
+  it('no_area when the minimum is met but no area has 2 drills', () => {
+    const r = computeTopAreas({ drills: [d('WS8', 1), d('WX4', 2), d('WT3', 3)], competency: [], techniques, now: NOW })
+    expect(r.status).toBe('no_area')
+  })
+  it('BX13 drills (seed name with arrow) still map', () => {
+    const seed = 'Armbar \u2192 Collar Choke Combo from KOB'
+    const r = computeTopAreas({ drills: [{ techniqueName: seed, category: '', drilledAt: day(1) }, { techniqueName: seed, category: '', drilledAt: day(2) }, d('BX12', 2), d('BX12', 3)], competency: [], techniques, now: NOW })
+    expect(r.status).toBe('ready')
+    if (r.status === 'ready') expect(r.areas[0].techniqueCodes).toContain('BX13')
+  })
   it('line wording', () => {
     expect(topAreaLine(1, 'Drilled')).toBe('You logged 1 drill this month and rated most of them Drilled.')
   })

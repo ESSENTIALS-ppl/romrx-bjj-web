@@ -23,6 +23,8 @@ export interface TechniqueSummary {
   ruleset: 'gi' | 'nogi' | 'both'
   /** system tag ids plus the user's own tag ids */
   tagIds: string[]
+  /** NEW seed row (Quinn v2 escapes, draft migration) */
+  isNew: boolean
 }
 
 /** One pinned "key details" note per user per technique. Separate store from the diary. */
@@ -87,12 +89,15 @@ export interface ShareOptions {
   includeNotes: boolean
   includeDiary: boolean
   includeVideos: boolean
+  /** diary entries the user picked for THIS share. Starts empty; only picked entries are shared. */
+  pickedDiaryEntryIds: string[]
 }
 
 export const DEFAULT_SHARE_OPTIONS: Readonly<ShareOptions> = Object.freeze({
   includeNotes: false,
   includeDiary: false,
   includeVideos: false,
+  pickedDiaryEntryIds: Object.freeze([]) as unknown as string[],
 })
 
 export interface SystemLink {
@@ -137,7 +142,10 @@ export interface TopArea {
 
 export type TopAreasResult =
   | { status: 'empty' }
+  /** below Quinn 3.4 minimum (3 drills, 2 days, 2 techniques in 30 days) */
   | { status: 'not_enough'; drillCount: number }
+  /** minimum met but no area has 2+ logged drills */
+  | { status: 'no_area'; drillCount: number }
   | { status: 'ready'; areas: TopArea[] }
 
 /** Public technique page data (no account, no user data). */

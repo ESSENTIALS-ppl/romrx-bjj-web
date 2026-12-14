@@ -6,7 +6,7 @@ import { CATALOG, MOCK_COMPETENCY, mockDiary, mockDrills, mockNotes } from './mo
 import { slugify, starterSystems, systemTagIdsFor, systemTags } from './systemContent'
 import { VideoUrlError, parseYouTubeUrl } from './youtube'
 import { systemLinksFor } from './share'
-import { displayName } from './content'
+import { displayName, isNewTechnique } from './content'
 
 export const MOCK_STORAGE_KEY = 'romrx.bjjTechnique.mock.v1'
 
@@ -17,6 +17,7 @@ interface MockState {
   userTags: Tag[]
   userTagLinks: Record<string, string[]>
   userSystems: BjjSystem[]
+  loggedDrills?: DrillLite[]
 }
 
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void }
@@ -62,6 +63,7 @@ export function createMockRepo(opts: { kv?: KV; now?: () => Date; seed?: boolean
       return CATALOG.map(c => ({
         id: null, code: c.code, name: displayName(c.code, c.name), category: c.category, belt: c.belt, ruleset: c.ruleset,
         tagIds: [...systemTagIdsFor(c.code), ...(s.userTagLinks[c.code] ?? [])],
+        isNew: isNewTechnique(c.code),
       }))
     },
     async listTags() { return [...systemTags(), ...load().userTags] },
@@ -133,8 +135,27 @@ export function createMockRepo(opts: { kv?: KV; now?: () => Date; seed?: boolean
       const sys: BjjSystem = { id, name, description: input.description?.trim() || null, isStarter: false, nodes, edges: nodes.slice(1).map((n, i) => ({ id: id + ':e' + i, fromNodeId: nodes[i].id, toNodeId: n.id, label: null })) }
       s.userSystems.push(sys); save(s); return sys
     },
+    async updateSystem(id, input: NewSystemInput) {
+      const s = load()
+      const i = s.userSystems.findIndex(x => x.id === id)
+      if (i < 0) throw new Error(starterSystems(nameOf).some(x => x.id === id) ? 'read_only' : 'not_found')
+      const name = cleanText(input.name, 80)
+      if (input.nodes.length < 2) throw new Error('need_two_nodes')
+      for (const n of input.nodes) if (n.techniqueCode) known(n.techniqueCode)
+      const stamp = Date.now().toString(36)
+      const nodes = input.nodes.map((n, k) => ({ id: id + ':n' + stamp + k, techniqueCode: n.techniqueCode, label: cleanText(n.label, 80) }))
+      const sys: BjjSystem = { id, name, description: input.description?.trim() || null, isStarter: false, nodes, edges: nodes.slice(1).map((n, k) => ({ id: id + ':e' + stamp + k, fromNodeId: nodes[k].id, toNodeId: n.id, label: null })) }
+      s.userSystems[i] = sys; save(s); return sys
+    },
     async deleteSystem(id) { const s = load(); s.userSystems = s.userSystems.filter(x => x.id !== id); save(s) },
-    async listDrills(): Promise<DrillLite[]> { return opts.seed === false ? [] : mockDrills(now()) },
+    async listDrills(): Promise<DrillLite[]> { return [...(load().loggedDrills ?? []), ...(opts.seed === false ? [] : mockDrills(now()))] },
+    async logDrill(code) {
+      known(code)
+      const s = load()
+      const c = CATALOG.find(x => x.code === code)!
+      const d: DrillLite = { techniqueName: c.name, category: c.category, drilledAt: now().toISOString() }
+      s.loggedDrills = [d, ...(s.loggedDrills ?? [])]; save(s); return d
+    },
     async listCompetency(): Promise<CompetencyLite[]> { return opts.seed === false ? [] : MOCK_COMPETENCY },
     async getPublicTechnique(code): Promise<PublicTechnique | null> {
       const c = CATALOG.find(x => x.code === code)

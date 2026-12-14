@@ -6,7 +6,9 @@ export function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
-const GI_LABEL: Record<string, string> = { gi: 'Gi', 'no-gi': 'No-gi', both: 'Gi or no-gi' }
+// Labels follow Quinn v2 exactly.
+const GI_LABEL: Record<string, string> = { gi: 'Gi', 'no-gi': 'No-gi', both: 'Both' }
+const BELT_LABEL: Record<string, string> = { white: 'White', blue: 'Blue', purple: 'Purple', brown: 'Brown', black: 'Black', all: 'All belts' }
 
 export function systemTags(): Tag[] {
   const out: Tag[] = []
@@ -15,7 +17,7 @@ export function systemTags(): Tag[] {
   for (const p of POSITIONS) add('position', 'position', p, capitalize(p))
   for (const t of TYPES) add('type', 'type', t, capitalize(t))
   for (const g of ['gi', 'no-gi', 'both']) add('game', 'gi', g, GI_LABEL[g])
-  for (const b of BELTS) add('game', 'belt', b, capitalize(b) + ' belt')
+  for (const b of BELTS) add('game', 'belt', b, BELT_LABEL[b])
   return out
 }
 
