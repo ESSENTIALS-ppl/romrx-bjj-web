@@ -3,13 +3,14 @@
 import { useState } from 'react'
 import type { Tag, TechniqueRepo, TechniqueSummary } from '../../lib/bjjTechnique'
 import { COPY } from './copy'
-import { btnGhost, card, chip } from './helpers'
+import { btnDanger, btnGhost, card, chip } from './helpers'
 
 export function MyTagsSection({ repo, technique: t, tags, onChanged }: { repo: TechniqueRepo; technique: TechniqueSummary; tags: Tag[]; onChanged: () => void }) {
   const mine = tags.filter(x => !x.isSystem)
   const [on, setOn] = useState<string[]>(t.tagIds.filter(id => mine.some(m => m.id === id)))
   const [label, setLabel] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmId, setConfirmId] = useState<string | null>(null)
   const apply = async (ids: string[]) => { setOn(ids); await repo.setMyTechniqueTags(t.code, ids); onChanged() }
   const add = async () => {
     const clean = label.trim(); if (!clean || busy) return
@@ -26,9 +27,18 @@ export function MyTagsSection({ repo, technique: t, tags, onChanged }: { repo: T
             <span key={m.id} className="inline-flex items-center gap-0.5">
               <button type="button" aria-pressed={sel} className={chip(sel)} onClick={() => apply(sel ? on.filter(x => x !== m.id) : [...on, m.id])}>{m.label}</button>
               <button type="button" aria-label={COPY.PLACEHOLDER_DELETE_TAG + ': ' + m.label} title={COPY.PLACEHOLDER_DELETE_TAG} className="text-charcoal-light text-base leading-none w-11 h-11 min-h-[44px] rounded-full hover:bg-surface" data-testid={'delete-tag-' + m.id}
-                onClick={async () => { await repo.deleteTag(m.id); setOn(o => o.filter(x => x !== m.id)); onChanged() }}>×</button>
+                onClick={() => setConfirmId(m.id)}>×</button>
             </span>
           ) })}
+        </div>
+      )}
+      {confirmId && (
+        <div role="alertdialog" aria-label={COPY.PLACEHOLDER_DELETE_TAG_CONFIRM} className="mt-2 bg-red-tier-bg rounded-lg p-2.5">
+          <p className="text-sm font-semibold text-red-tier">{COPY.PLACEHOLDER_DELETE_TAG_CONFIRM}</p>
+          <div className="flex gap-2 mt-2">
+            <button type="button" className={btnDanger} data-testid="delete-tag-yes" onClick={async () => { await repo.deleteTag(confirmId); setOn(o => o.filter(x => x !== confirmId)); setConfirmId(null); onChanged() }}>{COPY.DIARY_DELETE_YES}</button>
+            <button type="button" className={btnGhost} onClick={() => setConfirmId(null)}>{COPY.DIARY_DELETE_NO}</button>
+          </div>
         </div>
       )}
       <form className="flex gap-2 mt-2" onSubmit={e => { e.preventDefault(); add() }}>

@@ -60,7 +60,7 @@ function VideoCard({ v, onRemove }: { v: VideoLink; onRemove: () => void }) {
       </div>
       <div className="flex items-center justify-between mt-1.5">
         <span className="text-[11px] text-charcoal-light truncate">{v.url}</span>
-        <button type="button" onClick={onRemove} className="text-xs font-semibold text-charcoal-light underline shrink-0 ml-2 min-h-[36px]">{COPY.REMOVE_VIDEO}</button>
+        <button type="button" onClick={onRemove} className="text-xs font-semibold text-charcoal-light underline shrink-0 ml-2 min-h-[44px] min-w-[44px]">{COPY.REMOVE_VIDEO}</button>
       </div>
     </div>
   )

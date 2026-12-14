@@ -112,6 +112,7 @@ export function createMockRepo(opts: { kv?: KV; now?: () => Date; seed?: boolean
       e.updatedAt = now().toISOString()
       save(s); return { ...e }
     },
+    async deleteNote(code) { const s = load(); s.notes = s.notes.filter(n => n.techniqueCode !== code); save(s) },
     async deleteDiaryEntry(id) { const s = load(); s.diary = s.diary.filter(d => d.id !== id); save(s) },
     async listVideos(code) { return load().videos.filter(v => v.techniqueCode === code).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)) },
     async addVideo(code, url, title) {

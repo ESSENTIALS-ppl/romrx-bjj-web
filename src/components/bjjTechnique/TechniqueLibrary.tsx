@@ -42,7 +42,7 @@ export function TechniqueLibrary({ repo, onLogDrill, initialView }: { repo: Tech
       <TopAreasCard result={top} onLogDrill={() => document.getElementById('bjj-technique-list')?.scrollIntoView({ behavior: 'smooth' })} />
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display font-bold text-xl text-charcoal tracking-tight">{COPY.PLACEHOLDER_LIBRARY_TITLE}</h2>
-        <button type="button" className={btnGhost + ' text-xs px-3 min-h-[36px]'} onClick={() => setView({ kind: 'systems' })}>{COPY.PLACEHOLDER_SYSTEMS_ENTRY}</button>
+        <button type="button" className={btnGhost + ' text-xs px-3 min-h-[44px] min-w-[44px]'} onClick={() => setView({ kind: 'systems' })}>{COPY.PLACEHOLDER_SYSTEMS_ENTRY}</button>
       </div>
       <span id="bjj-technique-list" aria-hidden="true" />
       <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={COPY.SEARCH_PLACEHOLDER} aria-label={COPY.SEARCH_PLACEHOLDER}
@@ -56,7 +56,7 @@ export function TechniqueLibrary({ repo, onLogDrill, initialView }: { repo: Tech
             </div>
           </div>
         ))}
-        {(selected.length > 0 || query) && <button type="button" onClick={clear} className="text-xs font-semibold text-teal underline min-h-[32px]">{COPY.CLEAR_FILTERS}</button>}
+        {(selected.length > 0 || query) && <button type="button" onClick={clear} className="text-xs font-semibold text-teal underline min-h-[44px] min-w-[44px]">{COPY.CLEAR_FILTERS}</button>}
       </div>
       {list.length === 0 && <EmptyBox headline={COPY.NO_MATCH_HEADLINE} body={COPY.NO_MATCH_BODY} action={<button type="button" className={btnGhost} onClick={clear}>{COPY.CLEAR_FILTERS}</button>} />}
       <ul className="space-y-2">
@@ -68,7 +68,7 @@ export function TechniqueLibrary({ repo, onLogDrill, initialView }: { repo: Tech
             </div>
             <div className="flex flex-wrap gap-1 mt-2">{t.tagIds.map(id => tagLabel.get(id) && <span key={id} className="text-[10px] px-2 py-0.5 rounded-full bg-surface text-charcoal-light">{tagLabel.get(id)}</span>)}</div>
             <LegLockNote code={t.code} />
-            <button type="button" onClick={() => open(t.code)} className="mt-2 text-xs font-semibold text-teal min-h-[32px]">{COPY.VIEW_TECHNIQUE}</button>
+            <button type="button" onClick={() => open(t.code)} className="mt-2 text-xs font-semibold text-teal min-h-[44px] min-w-[44px]">{COPY.VIEW_TECHNIQUE}</button>
           </li>
         ))}
       </ul>

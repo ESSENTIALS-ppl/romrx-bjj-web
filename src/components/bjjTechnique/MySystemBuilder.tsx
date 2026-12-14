@@ -29,7 +29,7 @@ export function MySystemBuilder({ repo, techniques, onDone, editing }: { repo: T
         {chain.map((code, i) => (
           <li key={i} className="flex items-center justify-between gap-2 bg-surface rounded-lg px-3 py-2 text-sm">
             <span>{i + 1}. {nameOf(code)}</span>
-            <button type="button" className="text-xs text-charcoal-light underline min-h-[32px]" onClick={() => setChain(c => c.filter((_, j) => j !== i))}>{COPY.PLACEHOLDER_REMOVE_STEP}</button>
+            <button type="button" className="text-xs text-charcoal-light underline min-h-[44px] min-w-[44px]" onClick={() => setChain(c => c.filter((_, j) => j !== i))}>{COPY.PLACEHOLDER_REMOVE_STEP}</button>
           </li>
         ))}
       </ol>

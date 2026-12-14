@@ -125,6 +125,10 @@ export function createSupabaseRepo(sb: SupabaseClient): TechniqueRepo {
       fail(error)
       return toEntry(data as Row)
     },
+    async deleteNote(code) {
+      const { error } = await sb.from('bjj_technique_notes').delete().eq('technique_code', code)
+      fail(error)
+    },
     async deleteDiaryEntry(id) {
       const { error } = await sb.from('bjj_technique_diary_entries').delete().eq('id', id)
       fail(error)

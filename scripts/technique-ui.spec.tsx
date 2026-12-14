@@ -150,4 +150,12 @@ await test('flowchart places every node incl. guard-passed escape', async () => 
 await test('copy has no em or en dash, no coach', () => {
   for (const [k, v] of Object.entries(COPY)) { assert.ok(!/[\u2013\u2014]/.test(v), k); assert.ok(!/coach/i.test(v), k) }
 })
+
+await test('no [PLACEHOLDER] string remains in copy.ts and clear-note / delete-tag confirms use Kai v3', async () => {
+  const bad = Object.entries(COPY).filter(([, v]) => typeof v === 'string' && v.includes('[PLACEHOLDER]'))
+  assert.deepEqual(bad, [])
+  assert.equal(COPY.PLACEHOLDER_NOTE_CLEAR_CONFIRM, "Clear your notes on this technique? Your diary entries stay. This can't be undone.")
+  assert.equal(COPY.PLACEHOLDER_DELETE_TAG_CONFIRM, "Delete this tag? It comes off every technique it's on. Your techniques stay.")
+  assert.equal(COPY.PLACEHOLDER_MY_TAGS_PRIVATE, 'Only you see your tags. They never go in a share.')
+})
 console.log('technique-ui tests: ' + passed + ' passed')

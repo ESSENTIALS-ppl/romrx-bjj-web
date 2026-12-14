@@ -19,7 +19,7 @@ export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload,
   const s = systems.find(x => x.id === selId) ?? systems[0]
   return (
     <div className="space-y-4" data-testid="systems-view">
-      <button type="button" onClick={onBack} className="text-xs font-semibold text-teal min-h-[36px]">{COPY.PLACEHOLDER_BACK}</button>
+      <button type="button" onClick={onBack} className="text-xs font-semibold text-teal min-h-[44px] min-w-[44px]">{COPY.PLACEHOLDER_BACK}</button>
       <h2 className="font-display font-bold text-2xl text-charcoal tracking-tight">{COPY.PLACEHOLDER_SYSTEMS_TITLE}</h2>
       <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
         {systems.map(x => (
@@ -39,7 +39,7 @@ export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload,
             <button type="button" className={view === 'list' ? btnPrimary : btnGhost} aria-pressed={view === 'list'} onClick={() => setView('list')}>{COPY.VIEW_AS_LIST}</button>
             <button type="button" className={view === 'chart' ? btnPrimary : btnGhost} aria-pressed={view === 'chart'} onClick={() => setView('chart')}>{COPY.VIEW_AS_FLOWCHART}</button>
           </div>
-          {!s.isStarter && editingId !== s.id && <button type="button" className="mt-3 mr-4 text-xs font-semibold text-teal underline min-h-[36px]" onClick={() => setEditingId(s.id)} data-testid="edit-system">{COPY.PLACEHOLDER_EDIT_SYSTEM}</button>}
+          {!s.isStarter && editingId !== s.id && <button type="button" className="mt-3 mr-4 text-xs font-semibold text-teal underline min-h-[44px] min-w-[44px]" onClick={() => setEditingId(s.id)} data-testid="edit-system">{COPY.PLACEHOLDER_EDIT_SYSTEM}</button>}
           {!s.isStarter && editingId === s.id && <div className="mt-3"><MySystemBuilder key={s.id} repo={repo} techniques={techniques} editing={s} onDone={() => { setEditingId(null); reload() }} /></div>}
           {!s.isStarter && (confirmDel ? (
             <div role="alertdialog" aria-label={COPY.PLACEHOLDER_DELETE_SYSTEM_CONFIRM} className="mt-3 bg-red-tier-bg rounded-lg p-2.5">
@@ -49,7 +49,7 @@ export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload,
                 <button type="button" className={btnGhost} onClick={() => setConfirmDel(false)}>{COPY.DIARY_DELETE_NO}</button>
               </div>
             </div>
-          ) : <button type="button" className="mt-3 text-xs font-semibold text-charcoal-light underline min-h-[36px]" onClick={() => setConfirmDel(true)} data-testid="delete-system">{COPY.PLACEHOLDER_DELETE_SYSTEM}</button>)}
+          ) : <button type="button" className="mt-3 text-xs font-semibold text-charcoal-light underline min-h-[44px] min-w-[44px]" onClick={() => setConfirmDel(true)} data-testid="delete-system">{COPY.PLACEHOLDER_DELETE_SYSTEM}</button>)}
         </div>
       )}
       {s && (view === 'chart' ? <SystemChart system={s} onOpen={onOpen} /> : <SystemList system={s} onOpen={onOpen} />)}
@@ -111,7 +111,7 @@ export function SystemList({ system, onOpen }: { system: BjjSystem; onOpen: (cod
     const n = byId.get(id)
     if (!n) return null
     return n.techniqueCode
-      ? <><button type="button" className="font-semibold text-teal text-left" onClick={() => onOpen(n.techniqueCode!)}>{n.label}</button> {isNewEscape(n.techniqueCode) && <NewBadge />}</>
+      ? <><button type="button" className="font-semibold text-teal text-left min-h-[44px] inline-flex items-center" onClick={() => onOpen(n.techniqueCode!)}>{n.label}</button> {isNewEscape(n.techniqueCode) && <NewBadge />}</>
       : <span className="font-semibold">{n.label}</span>
   }
   return (

@@ -20,6 +20,8 @@ export interface TechniqueRepo {
 
   getNote(code: string): Promise<TechniqueNote | null>
   saveNote(code: string, body: string): Promise<TechniqueNote>
+  /** hard delete of the user's own note row, user-initiated only. Diary entries are untouched. */
+  deleteNote(code: string): Promise<void>
 
   /** newest first: entryDate desc, then createdAt desc. Unlimited entries. */
   listDiary(code: string): Promise<DiaryEntry[]>
