@@ -389,10 +389,11 @@ export function Chat() {
             value={input} onChange={e => setInput(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
             placeholder="Ask about your ROMRx assessment, plan, or a move"
+            aria-label="Ask about your ROMRx assessment, plan, or a move"
             rows={1} className="flex-1 px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-sm resize-none focus:outline-none focus:border-teal focus:bg-white transition-colors"
             style={{ minHeight: 44, maxHeight: 120 }}
           />
-          <button onClick={send} disabled={busy || !input.trim()} className="btn-primary px-4 flex items-center gap-1.5 shrink-0">
+          <button onClick={send} disabled={busy || !input.trim()} aria-label="Send" className="btn-primary px-4 min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 shrink-0">
             {busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
           </button>
         </div>
