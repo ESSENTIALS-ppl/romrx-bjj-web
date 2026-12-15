@@ -47,6 +47,22 @@
     p.waitlist-error{color:#8b1a1a;background:#fde8e8;border-radius:6px;padding:8px 12px;font-size:.85rem;font-weight:600;margin-top:12px;margin-bottom:12px}
   </style>
 <script src="/utm-forward.js" defer></script>
+  <style id="a11y-audit-20261215">
+    /* Front-end audit 2026-12-15: contrast, tap targets and focus only. No copy changes. */
+    .nav-logo, .footer-logo { color: #40c9c9; }
+    .nav-logo { display: inline-flex; align-items: center; min-height: 44px; }
+    .nav-links a { display: inline-flex; align-items: center; min-height: 44px; }
+    .footer-copy { color: rgba(255,255,255,0.7); }
+    .footer-copy a { display: inline-flex; align-items: center; min-height: 44px; }
+    .email-input { min-height: 44px; }
+    @media (max-width: 480px) {
+      .nav { padding: 0 12px; }
+      .nav-logo { font-size: 1rem; }
+      .nav-links { gap: 2px; }
+      .nav-links a { padding: 4px 8px; font-size: 0.8rem; line-height: 1.2; }
+    }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #FFB347; outline-offset: 2px; }
+  </style>
 </head>
 <body>
   <nav class="nav"><div class="nav-inner">
