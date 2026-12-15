@@ -169,7 +169,7 @@ export function SystemChart({ system, onOpen }: { system: BjjSystem; onOpen: (co
           return (
             <div key={n.id} className="absolute" style={{ left: (p.cx - p.w / 2) + '%', width: p.w + '%', top: p.top, height: p.h }}>
               {incoming && <span aria-hidden className="absolute left-1/2 -translate-x-1/2 -top-[9px] text-teal text-[10px] leading-none">&#9660;</span>}
-              {code ? <button type="button" className={cls} title={COPY.OPEN_TECHNIQUE} aria-label={COPY.OPEN_TECHNIQUE + ': ' + node.label} onClick={() => onOpen(code)}>{inner}</button> : <div className={cls}>{inner}</div>}
+              {code ? <button type="button" className={cls} title={COPY.OPEN_TECHNIQUE} aria-label={COPY.OPEN_TECHNIQUE + ': ' + (isNewEscape(code) ? COPY.Q_NEW_MARKER + ' ' : '') + node.label} onClick={() => onOpen(code)}>{inner}</button> : <div className={cls}>{inner}</div>}
             </div>
           )
         })}

@@ -1,5 +1,4 @@
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
-import { isTechniqueLibraryOn } from '../lib/bjjTechnique'
 import { useEffect, useMemo } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
@@ -125,8 +124,8 @@ export function Layout() {
     [isCoach, activeSport],
   )
 
-  // +BJJ technique library build only (flag ON): 2-row header at phone width so every nav label fits. Flag OFF: unchanged.
-  const fitNav = isTechniqueLibraryOn()
+  // 2-row header at phone width so every nav label fits. Always on (audit 2026-12-15), so a flag-OFF build keeps the fitted nav too.
+  const fitNav = true
   const theme = useMemo(() => getThemeClasses(activeSport.theme_accent), [activeSport.theme_accent])
 
   // Redirect coaches away from athlete-only pages
