@@ -15,7 +15,7 @@ begin
   end if;
 end $$;
 
-create table public.technique_eligibility_exclusions (
+create table if not exists public.technique_eligibility_exclusions (  -- v9: normally created by 20261214170150, applied first
   technique_id uuid primary key references public.techniques(id) on delete cascade,
   reason       text not null check (char_length(reason) between 1 and 200),
   created_at   timestamptz not null default now()
@@ -26,7 +26,8 @@ revoke all on public.technique_eligibility_exclusions from anon, authenticated;
 
 insert into public.technique_eligibility_exclusions (technique_id, reason)
 select id, 'bjj library-only escape row, no ROM thresholds' from public.techniques
-where sport = 'bjj' and code in ('WE1', 'WE2', 'WE3', 'WE4', 'WE5', 'WE6', 'WE7');
+where sport = 'bjj' and code in ('WE1', 'WE2', 'WE3', 'WE4', 'WE5', 'WE6', 'WE7')
+on conflict (technique_id) do nothing;
 
 do $$
 begin
