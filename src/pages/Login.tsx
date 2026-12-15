@@ -16,6 +16,8 @@ export function Login() {
   const [magicSent, setMagicSent] = useState(false)
   const [mode, setMode]           = useState<'password' | 'magic'>('password')
   const [cooldown, setCooldown]   = useState(0) // seconds remaining
+  // AuthConfirm sends /login?error=link_expired when a sign-in link is invalid, expired or already used.
+  const [linkExpired] = useState(() => new URLSearchParams(window.location.search).get('error') === 'link_expired')
 
   useEffect(() => {
     if (session) navigate('/dashboard/my-body', { replace: true })
@@ -91,6 +93,11 @@ export function Login() {
           <p className="text-charcoal-light text-sm mt-1">BJJ Athlete Dashboard</p>
         </div>
 
+        {linkExpired && (
+          <p data-testid="link-expired" className="text-xs text-red-tier bg-red-tier-bg rounded-lg px-3 py-2 mb-4 text-center">
+            That sign-in link has expired or was already used. Sign in below or send a new magic link.
+          </p>
+        )}
         <div className="bg-white rounded-2xl border border-teal-light p-6 shadow-sm">
           {/* Mode tabs */}
           <div className="flex gap-1 bg-surface rounded-xl p-1 mb-5">

@@ -44,8 +44,24 @@ export function tierLabel(tier: string | null, flag: string | null): string {
   return tier ?? '—'
 }
 
+// Readable joint names, for example hip_ir_l -> "Hip internal rotation (L)".
+const JOINT_NAMES: Record<string, string> = {
+  hip_er: 'Hip external rotation', hip_ir: 'Hip internal rotation', hip_abd: 'Hip abduction',
+  hip_flex: 'Hip flexion', hip_ext: 'Hip extension',
+  shoulder_er: 'Shoulder external rotation', shoulder_ir: 'Shoulder internal rotation',
+  shoulder_flex: 'Shoulder flexion', shoulder_ext: 'Shoulder extension',
+  ankle_df: 'Ankle dorsiflexion', knee_flex: 'Knee flexion',
+  cervical_rot: 'Cervical rotation', cervical_lat: 'Cervical lateral flexion',
+  cervical_flex: 'Cervical flexion', cervical_ext: 'Cervical extension', cervical_flex_ext: 'Cervical flexion and extension',
+  thoracic_rot: 'Thoracic rotation', lumbar_flex: 'Lumbar flexion', lumbar_ext: 'Lumbar extension',
+}
+
 export function formatJoint(key: string): string {
-  return key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+  const m = /^(.*)_(l|r)$/.exec(key)
+  const base = m ? m[1] : key
+  const side = m ? ' (' + m[2].toUpperCase() + ')' : ''
+  const name = JOINT_NAMES[base] ?? (base.charAt(0).toUpperCase() + base.slice(1).replace(/_/g, ' '))
+  return name + side
 }
 
 export function beltColor(belt: string): string {

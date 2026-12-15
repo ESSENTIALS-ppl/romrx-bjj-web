@@ -708,7 +708,7 @@ function AthleteSettings() {
                 <button
                   onClick={handleConnectCoach}
                   disabled={coachSearching || !coachEmail.trim()}
-                  className="btn-primary flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+                  className="btn-primary shrink-0 flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
                 >
                   {coachSearching ? <Loader2 size={14} className="animate-spin" /> : <UserCheck size={14} />}
                   Connect
