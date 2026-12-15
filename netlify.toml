@@ -271,3 +271,19 @@
   from   = "/game/*"
   to     = "/index.html"
   status = 200
+
+# +BJJ Technique Library SPA routes (only mounted when VITE_BJJ_TECHNIQUE_LIBRARY=on; flag off the SPA shows its normal fallback)
+[[redirects]]
+  from   = "/technique/*"
+  to     = "/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/demo/*"
+  to     = "/index.html"
+  status = 200
+
+# Per-technique link preview (og tags) for the public technique page. Static seed data, 0 network calls, fails open.
+[[edge_functions]]
+  path = "/technique/*"
+  function = "technique-og"

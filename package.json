@@ -12,7 +12,11 @@
     "test:hip": "node scripts/hip-scored.test.mjs",
     "test:minimums": "node scripts/minimums-rescale.test.mjs",
     "test:export": "node scripts/export-my-data.test.mjs",
-    "test:optin": "node scripts/reminder-opt-in.test.mjs"
+    "test:optin": "node scripts/reminder-opt-in.test.mjs",
+    "test:technique-ui": "node scripts/technique-ui.test.mjs",
+    "test:unit": "vitest run --dir src",
+    "test:scripts": "for f in scripts/*.test.mjs; do node $f || exit 1; done",
+    "test": "npm run test:unit && npm run test:scripts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.11",
@@ -36,7 +40,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^24.12.3",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
@@ -45,10 +51,12 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
+    "pg": "^8.23.1",
     "postcss": "^8.5.15",
     "tailwindcss": "^3.4.19",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
-    "vite": "^8.0.12"
+    "vite": "^8.0.12",
+    "vitest": "^5.1.2"
   }
 }

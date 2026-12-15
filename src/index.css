@@ -25,3 +25,17 @@
     @apply bg-white rounded-2xl border border-teal-light shadow-sm p-5;
   }
 }
+
+/* V4-L1: user text (diary, notes, tags, System names, share picker) wraps even when it is one long unbroken string. */
+.wrap-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+/* F-03 v6: flowchart node labels wrap only between words or after a hyphen already in the word. Never mid-word. */
+.chart-label {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}

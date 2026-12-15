@@ -11,6 +11,8 @@ import { EmptyState } from '../components/EmptyState'
 import { Spinner } from '../components/Spinner'
 import { TierBadge } from '../components/ui/TierBadge'
 import { TechniqueDetailSheet } from '../components/ui/TechniqueDetailSheet'
+import { getTechniqueRepo } from '../lib/bjjTechnique'
+import { TechniqueLibrary } from '../components/bjjTechnique/TechniqueLibrary'
 import { formatJoint, beltColor, cn } from '../lib/utils'
 import { supabase } from '../lib/supabase'
 import {
@@ -1586,7 +1588,8 @@ export function MyGame() {
   const { user } = useAuth()
   const { profile, eligibility, loading } = useProfile(user?.id)
 
-  const [tab, setTab]           = useState<Tab>('gameplan')
+  const [tab, setTab]           = useState<Tab>(() => (getTechniqueRepo() && new URLSearchParams(window.location.search).has('lv') ? 'library' : 'gameplan'))
+  const techRepo                = getTechniqueRepo()
   const [genMode, setGenMode]   = useState<GenMode>('ai')
   const [pathMode, setPathMode] = useState<PathMode | null>(null)
 
@@ -3191,7 +3194,9 @@ export function MyGame() {
       {tab === 'myplan' && <PositionPlanTab eligibility={eligibility} />}
 
       {/* ── TECHNIQUE LIBRARY ── */}
-      {tab === 'library' && (
+      {/* +BJJ Technique Library (flag VITE_BJJ_TECHNIQUE_LIBRARY=on): new library. Flag off: getTechniqueRepo() is null and the existing library below is unchanged. */}
+      {tab === 'library' && techRepo && <TechniqueLibrary repo={techRepo} />}
+      {tab === 'library' && !techRepo && (
         <div className="space-y-4">
           <SectionCard>
             <div className="space-y-3">
