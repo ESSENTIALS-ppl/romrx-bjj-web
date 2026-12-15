@@ -192,7 +192,7 @@ export function ResultsPreview() {
           </div>
           <p className="text-xs text-warm-white/40">Readiness colors compare your range of motion to what a position needs. They are not medical clearance and do not say whether a move is safe for you.</p>
           <div className="space-y-2">
-            {['My Protocol - Top 3 Priority Joints', 'My Game - Offense + Defense Flow', 'ROMBot - Ask about your ROM results'].map(item => (
+            {['My Protocol - your stiffest, most uneven joints, the ones that need the most work', 'My Game - Offense + Defense Flow', 'ROMBot - Ask about your ROM results'].map(item => (
               <div key={item} className="flex items-center gap-2">
                 <CheckCircle size={14} className="text-teal/40" />
                 <span className="text-sm text-warm-white/40 blur-sm select-none">{item}</span>

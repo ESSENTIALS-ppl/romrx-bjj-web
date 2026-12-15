@@ -170,7 +170,7 @@ export function MyBody() {
           <ResponsiveContainer width="100%" height={280}>
             <RadarChart data={radarData} margin={{ top: 4, right: 20, bottom: 4, left: 20 }}>
               <PolarGrid stroke="#cde0e0" />
-              <PolarAngleAxis dataKey="joint" tick={{ fontSize: 9, fill: '#5a7070', fontFamily: 'Inter' }} />
+              <PolarAngleAxis dataKey="joint" tick={{ fontSize: 10, fill: '#5a7070', fontFamily: 'Inter' }} />
               {[...RADAR_LABELS].reverse().map((label, ri) => {
                 const i = RADAR_LABELS.length - 1 - ri
                 return (
@@ -200,7 +200,7 @@ export function MyBody() {
           <div className="space-y-3 mt-2">
             {priorityJoints.length > 0 && (
               <div>
-                <p className="text-xs font-semibold text-charcoal-light uppercase tracking-wide mb-2">Priority joints</p>
+                <p className="text-xs font-semibold text-charcoal-light mb-2">Your stiffest, most uneven joints, the ones that need the most work</p>
                 <div className="flex flex-wrap gap-1.5">
                   {priorityJoints.map(j => (
                     <span key={j} className="text-xs bg-red-tier-bg text-red-tier px-2.5 py-1 rounded-full font-medium">

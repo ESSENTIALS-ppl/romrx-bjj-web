@@ -700,7 +700,7 @@ function AthleteSettings() {
                   onChange={e => setCoachEmail(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && handleConnectCoach()}
                   placeholder="coach@example.com"
-                  className="flex-1 rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
+                  className="flex-1 min-w-0 rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
                 />
                 <button
                   onClick={handleConnectCoach}
@@ -907,7 +907,7 @@ function AthleteSettings() {
         {/* ── FEEDBACK ── */}
         <Section title="Send Feedback" icon={<MessageSquarePlus size={14} />}>
           <p className="text-xs text-charcoal-light -mt-2">
-            Found a bug or have an idea? Let us know — your account is attached automatically.
+            Found a bug or have an idea? Let us know. Your account is attached automatically.
           </p>
           <FeedbackWidget />
         </Section>
