@@ -31,7 +31,7 @@ select is((select count(*)::int from pg_policies where schemaname='public' and t
 
 -- ===== 8. seed integrity: starters, links resolve
 select is((select count(*)::int from bjj_systems where user_id is null), 5, '5 starter Systems');
-select is((select count(*)::int from bjj_system_edges where user_id is null), 43, '43 starter links');
+select is((select count(*)::int from bjj_system_edges where user_id is null), 46, '46 starter links');
 select is((select count(*)::int from bjj_system_nodes n where n.user_id is null and not exists (select 1 from techniques t where t.code=n.technique_code and t.sport='bjj')), 0, 'every starter node resolves to an existing technique ');
 select is((select count(*)::int from bjj_system_edges e join bjj_system_nodes a on a.id=e.from_node_id join bjj_system_nodes b on b.id=e.to_node_id where e.user_id is null and (a.system_id<>e.system_id or b.system_id<>e.system_id)), 0, 'every starter link joins two nodes of the same System');
 select is((select count(*)::int from bjj_technique_tags l where l.user_id is null and not exists (select 1 from techniques t where t.code=l.technique_code)), 0, 'every seeded tag link resolves to a technique');
@@ -101,7 +101,7 @@ select throws_ok($$select 1 from bjj_technique_diary_entries$$, '42501', null, '
 select throws_ok($$select 1 from bjj_technique_videos$$, '42501', null, 'anon is denied on bjj_technique_videos');
 select is((select count(*)::int from bjj_tags where user_id is not null), 0, 'anon sees 0 private tags');
 select is((select count(*)::int from bjj_systems where user_id is not null), 0, 'anon sees 0 user Systems');
-select is((select count(*)::int from bjj_system_edges where user_id is null), 43, 'anon reads 43 starter links');
+select is((select count(*)::int from bjj_system_edges where user_id is null), 46, 'anon reads 46 starter links');
 select throws_ok($$insert into bjj_tags (slug, label, kind) values ('x', 'x', 'position')$$, '42501', null, 'anon cannot insert tags');
 
 -- ===== 5. diary edit keeps identity (trigger)
