@@ -152,7 +152,7 @@ test('API-09 Systems: 5 read-only starters, own System create and delete, links 
   let systems = await repo.listSystems()
   const starters = systems.filter(s => s.isStarter)
   expect(starters.length).toBe(5)
-  expect(starters.reduce((n, s) => n + s.edges.length, 0)).toBe(43)
+  expect(starters.reduce((n, s) => n + s.edges.length, 0)).toBe(46)
   const own = await repo.createSystem({ name: 'API chain', nodes: [{ techniqueCode: CODE, label: 'Old school sweep' }, { techniqueCode: 'WE1', label: 'Upa escape' }, { techniqueCode: null, label: 'Top position' }] })
   expect(own.isStarter).toBe(false)
   expect(own.nodes.length).toBe(3)

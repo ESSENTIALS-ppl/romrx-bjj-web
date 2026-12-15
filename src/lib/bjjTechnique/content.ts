@@ -347,8 +347,8 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
    },
    {
     "from": "open guard",
-    "ifThey": "If the sweep works and you need to get to your feet",
-    "code": "WS7",
+    "ifThey": "If they step back out of reach and you sit up",
+    "code": "WG6",
     "toCode": "WE7"
    },
    {
@@ -411,7 +411,7 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
     "from": "side control",
     "ifThey": "If you get your knees back between you and them",
     "code": "WE3",
-    "toCode": "WG7"
+    "toCode": "WG2"
    }
   ]
  },
@@ -447,26 +447,38 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
    },
    {
     "from": "mount",
-    "ifThey": "If they turn toward you to escape",
-    "code": "BX14",
-    "toCode": "WC6"
+    "ifThey": "If they hug the arm in to their chest to defend",
+    "code": "WX5",
+    "toCode": "BX8"
    },
    {
     "from": "mount",
-    "ifThey": "If they turn away from you and give their back",
+    "ifThey": "If they keep their hands low and their collar is open",
     "code": "WC3",
-    "toCode": "WX7"
+    "toCode": "WX6"
    },
    {
     "from": "mount",
-    "ifThey": "If they bridge, roll you over, and you end up underneath in side control",
+    "ifThey": "If you are the one underneath in their mount and they sit heavy on your chest",
     "code": "WC3",
-    "toCode": "WE3"
+    "toCode": "WE1"
    },
    {
-    "from": "side control",
+    "from": "mount",
+    "ifThey": "If you roll them over and they wrap their legs around you",
+    "code": "WE1",
+    "toCode": "BP1"
+   },
+   {
+    "from": "mount",
+    "ifThey": "If they post a hand or foot wide and the roll does not work",
+    "code": "WE1",
+    "toCode": "WE2"
+   },
+   {
+    "from": "mount",
     "ifThey": "If you get your knees back between you and them",
-    "code": "WE3",
+    "code": "WE2",
     "toCode": "WG2"
    }
   ]
@@ -521,21 +533,27 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
    },
    {
     "from": "side control",
-    "ifThey": "If they reverse you and you end up underneath in side control",
+    "ifThey": "If you are the one underneath in their side control and you turn away and block their hip with your elbow",
     "code": "WC1",
     "toCode": "WE4"
    },
    {
     "from": "side control",
-    "ifThey": "If you reach your knees and they stay low and close to you",
-    "code": "WE4",
-    "toCode": "WT3"
+    "ifThey": "If you are the one underneath in their side control and they press on your chest",
+    "code": "WC1",
+    "toCode": "WE3"
+   },
+   {
+    "from": "side control",
+    "ifThey": "If you get your knees back between you and them",
+    "code": "WE3",
+    "toCode": "WG2"
    }
   ]
  }
 ]
 
-export const STARTER_LINK_COUNT = 43
+export const STARTER_LINK_COUNT = 46
 
 /** NEW seed rows (Quinn v2 escapes). Use this, never a code pattern. */
 export const NEW_TECHNIQUE_CODES: ReadonlySet<string> = new Set(NEW_ESCAPES.map(e => e.code))

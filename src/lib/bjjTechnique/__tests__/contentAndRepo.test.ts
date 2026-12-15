@@ -20,7 +20,7 @@ describe('content (Quinn v2)', () => {
     expect(codes.size).toBe(139)
     for (const e of NEW_ESCAPES) expect(LIVE_CATALOG.some(l => l.code === e.code)).toBe(false)
   })
-  it('all 43 starter System links resolve to real techniques, no self links', () => {
+  it('all 46 starter System links resolve to real techniques, no self links', () => {
     let n = 0
     for (const s of STARTER_SYSTEMS) for (const st of s.steps) {
       n++
@@ -29,9 +29,9 @@ describe('content (Quinn v2)', () => {
       expect(st.code).not.toBe(st.toCode)
       expect(st.ifThey.startsWith('If ')).toBe(true)
     }
-    expect(n).toBe(43); expect(STARTER_LINK_COUNT).toBe(43); expect(STARTER_SYSTEMS.length).toBe(5)
+    expect(n).toBe(46); expect(STARTER_LINK_COUNT).toBe(46); expect(STARTER_SYSTEMS.length).toBe(5)
     for (const s of STARTER_SYSTEMS) expect(s.steps.some(st => st.toCode.startsWith('WE'))).toBe(true)
-    expect(STARTER_SYSTEMS.some(s => s.steps.some(st => st.code === 'WS7' && st.toCode === 'WE7'))).toBe(true)
+    expect(STARTER_SYSTEMS.some(s => s.steps.some(st => st.code === 'WG6' && st.toCode === 'WE7'))).toBe(true)
   })
   it('every technique has tags; leg locks show with the rules line', () => {
     for (const c of codes) expect(TAGS_BY_CODE[c], c).toBeDefined()
