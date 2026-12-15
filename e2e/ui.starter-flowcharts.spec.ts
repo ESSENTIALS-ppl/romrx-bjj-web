@@ -10,7 +10,7 @@ import { attachDiag } from './harness'
 import { COPY } from '../src/components/bjjTechnique/copy'
 
 const BLOCKED_LOG = '/workspace/process/bjj-technique-run-20261214/e2e/logs/blocked-prod-requests.log'
-const SHOTS = '/workspace/process/evidence/bjj-technique-20261214/screenshots/v8-starters/'
+const SHOTS = '/workspace/process/bjj-technique-run-20261214/e2e/screenshots/flowcharts/'
 
 const db = async <T = unknown>(sql: string, params: unknown[] = []): Promise<T[]> => {
   const c = new pg.Client({ connectionString: E.LOCAL_DB_URL }); await c.connect()

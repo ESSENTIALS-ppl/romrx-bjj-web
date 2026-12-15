@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 import { appendFileSync } from 'node:fs'
 import { USERS } from './env'
 const TAG = process.env.NAV_TAG || 'after'
-const OUT = '/workspace/process/evidence/bjj-technique-20261214/screenshots/nav-fit/'
+const OUT = '/workspace/process/bjj-technique-run-20261214/e2e/screenshots/nav-fit/'
 test('NAV nav bar pinned, every label fits at 390 and 1280, no overlap with Top areas', async ({ browser }) => {
   const ctx = await browser.newContext()
   await ctx.route(/cqzvqzwwevnflinxgnpp|\.supabase\.co/, r => { appendFileSync('/workspace/process/bjj-technique-run-20261214/e2e/logs/blocked-prod-requests.log', r.request().url().split('?')[0] + '\n'); return r.abort() })

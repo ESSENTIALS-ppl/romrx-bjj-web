@@ -8,7 +8,7 @@ import { attachDiag } from './harness'
 import { COPY } from '../src/components/bjjTechnique/copy'
 
 const BLOCKED_LOG = '/workspace/process/bjj-technique-run-20261214/e2e/logs/blocked-prod-requests.log'
-const SHOTS = '/workspace/process/evidence/bjj-technique-20261214/screenshots/v5-wrap/'
+const SHOTS = '/workspace/process/bjj-technique-run-20261214/e2e/screenshots/wrap/'
 const CODE = 'WS8'
 const SEARCH = 'Underhook Sweep'
 const LONG = 'https://example.test/' + 'a'.repeat(4000 - 'https://example.test/'.length)
