@@ -61,12 +61,26 @@ export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload,
 }
 
 const GAP_Y = 34
+const BASE_FONT = 10
+// Node border (1px each side) + button padding (px-0.5, 2px each side) + a little room for font differences.
+const NODE_CHROME = 8
+let measureCtx: CanvasRenderingContext2D | null = null
+// Widest piece of a label that must stay on one line: split at spaces and after hyphens.
+function longestPiecePx(label: string): number {
+  if (typeof document === 'undefined') return 0
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d')
+  if (!measureCtx) return 0
+  const family = getComputedStyle(document.body).fontFamily || 'sans-serif'
+  measureCtx.font = '600 ' + BASE_FONT + 'px ' + family
+  return Math.max(0, ...label.trim().split(/\s+/).flatMap(w => w.split(/(?<=-)/)).filter(Boolean).map(p => measureCtx!.measureText(p).width))
+}
 // Node text: 10px semibold. Rough width per character, used to size each row so labels wrap to as many lines as they need (no clamp, no ellipsis).
 const CHAR_W = 5.6, LINE_H = 13, PAD_Y = 14, BADGE_H = 16
-function linesFor(label: string, widthPx: number): number {
-  const per = Math.max(4, Math.floor((widthPx - 6) / CHAR_W))
+// Lines needed when text wraps only between words, or after a hyphen that is already in the word.
+function linesFor(label: string, widthPx: number, charW = CHAR_W): number {
+  const per = Math.max(1, Math.floor((widthPx - 6) / charW))
   let lines = 1, cur = 0
-  for (const word of label.split(/\s+/)) {
+  for (const word of label.split(/\s+/).flatMap(w => w.split(/(?<=-)/)).filter(Boolean)) {
     let w = word.length
     while (w > per) { if (cur > 0) { lines++; cur = 0 } lines += Math.floor((w - 1) / per); w = w - Math.floor((w - 1) / per) * per }
     if (cur === 0) cur = w
@@ -92,12 +106,20 @@ export function SystemChart({ system, onOpen }: { system: BjjSystem; onOpen: (co
   const nodeById = new Map(system.nodes.map(n => [n.id, n]))
   const widthPct = (row: number) => Math.min(64, (100 - (row - 1) * 1.5) / row)
   // Each level is as tall as its longest label needs (wrapped), so nothing is cut off at 390.
+  // Label text may break only between words or after an existing hyphen (chart-label class: no break-word, no anywhere, no hyphenation).
+  // If the longest such piece of a label is wider than its node, shrink that label's font just enough to fit it.
+  const labelFont = (id: string, row: number) => {
+    const wPx = (widthPct(row) / 100) * boxW - NODE_CHROME
+    const piece = longestPiecePx(nodeById.get(id)?.label ?? '')
+    return piece > wPx && wPx > 0 ? Math.floor((BASE_FONT * wPx / piece) * 10) / 10 : BASE_FONT
+  }
   const levelH = levels.map(ids => {
     const wPx = (widthPct(ids.length) / 100) * boxW
     return Math.max(...ids.map(id => {
       const n = nodeById.get(id)
       const code = n?.techniqueCode
-      return linesFor(n?.label ?? '', wPx) * LINE_H + PAD_Y + (code && isNewEscape(code) ? BADGE_H : 0)
+      const f = labelFont(id, ids.length)
+      return linesFor(n?.label ?? '', wPx, CHAR_W * f / BASE_FONT) * Math.ceil(LINE_H * f / BASE_FONT) + PAD_Y + (code && isNewEscape(code) ? BADGE_H : 0)
     }), 52)
   })
   const levelTop = levelH.map((_, i) => levelH.slice(0, i).reduce((x, h) => x + h + GAP_Y, 0))
@@ -128,7 +150,7 @@ export function SystemChart({ system, onOpen }: { system: BjjSystem; onOpen: (co
           const code = node.techniqueCode
           const inner = <>
             {code && isNewEscape(code) && <span className="mb-0.5"><NewBadge /></span>}
-            <span className="text-[10px] leading-[13px] font-semibold text-charcoal break-words w-full">{node.label}</span>
+            <span className="chart-label text-[10px] leading-[13px] font-semibold text-charcoal w-full" style={labelFont(n.id, levels[n.level].length) < BASE_FONT ? { fontSize: labelFont(n.id, levels[n.level].length) } : undefined}>{node.label}</span>
           </>
           const cls = cn('h-full w-full flex flex-col items-center justify-center text-center rounded-xl border px-0.5 py-1 bg-white shadow-sm', code && isNewEscape(code) ? 'border-gold' : 'border-teal/40')
           return (
