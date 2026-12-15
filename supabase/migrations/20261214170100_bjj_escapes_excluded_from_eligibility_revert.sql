@@ -157,7 +157,13 @@ BEGIN
 END;
 $function$;
 
-drop table public.technique_eligibility_exclusions;
+-- v9: the list belongs to 20261214170150 when its skip trigger is present; drop it here only if that trigger is absent
+do $$
+begin
+  if not exists (select 1 from pg_trigger where tgname = 'bjj_eligibility_skip_excluded' and tgrelid = 'public.technique_eligibility'::regclass) then
+    drop table if exists public.technique_eligibility_exclusions;
+  end if;
+end $$;
 
 do $$
 begin
