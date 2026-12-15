@@ -19,6 +19,7 @@ export default {
         gold:    { DEFAULT: '#FFB347', light: '#fff3cd' },
         charcoal:{ DEFAULT: '#36454F', light: '#5a7070' },
         surface: '#F4F7F7',
+        'warm-white': '#FAF9F6',
         green:   { tier: '#1a5e2a', 'tier-bg': '#d4edda' },
         yellow:  { tier: '#7c5e00', 'tier-bg': '#fff3cd' },
         red:     { tier: '#8b1a1a', 'tier-bg': '#fde8e8' },
