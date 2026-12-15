@@ -79,7 +79,7 @@ export function CoachSignup() {
                   value={name}
                   onChange={e => setName(e.target.value)}
                   placeholder="Your name"
-                  className="w-full px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-sm focus:outline-none focus:border-teal transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border border-teal-light bg-surface text-sm focus:outline-none focus:border-teal transition-colors"
                 />
               </div>
               <div className="space-y-1">
@@ -93,7 +93,7 @@ export function CoachSignup() {
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-sm focus:outline-none focus:border-teal transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border border-teal-light bg-surface text-sm focus:outline-none focus:border-teal transition-colors"
                 />
               </div>
               <input
@@ -137,13 +137,13 @@ export function CoachSignup() {
 
         <p className="text-center text-sm text-charcoal-light">
           Are you an athlete?{' '}
-          <a href={ownedBaseUrl('coach_signup_cta')} className="text-teal font-semibold hover:underline">
+          <a href={ownedBaseUrl('coach_signup_cta')} className="text-teal-dark font-semibold hover:underline">
             Athlete signup here
           </a>
         </p>
         <p className="text-center text-sm text-charcoal-light">
           Already have an account?{' '}
-          <Link to="/login" className="text-teal font-semibold hover:underline">
+          <Link to="/login" className="text-teal-dark font-semibold hover:underline">
             Sign in
           </Link>
         </p>
