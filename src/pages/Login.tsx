@@ -96,7 +96,7 @@ export function Login() {
           <div className="flex gap-1 bg-surface rounded-xl p-1 mb-5">
             <button
               onClick={() => { setMode('password'); setError('') }}
-              className={`flex-1 py-1.5 rounded-lg text-sm font-medium transition-all ${
+              className={`flex-1 py-1.5 min-h-[44px] rounded-lg text-sm font-medium transition-all ${
                 mode === 'password' ? 'bg-white text-teal shadow-sm' : 'text-charcoal-light hover:text-charcoal'
               }`}
             >
@@ -104,7 +104,7 @@ export function Login() {
             </button>
             <button
               onClick={() => { setMode('magic'); setError(''); setMagicSent(false) }}
-              className={`flex-1 py-1.5 rounded-lg text-sm font-medium transition-all ${
+              className={`flex-1 py-1.5 min-h-[44px] rounded-lg text-sm font-medium transition-all ${
                 mode === 'magic' ? 'bg-white text-teal shadow-sm' : 'text-charcoal-light hover:text-charcoal'
               }`}
             >
@@ -115,10 +115,11 @@ export function Login() {
           {mode === 'password' ? (
             <form onSubmit={handlePassword} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-charcoal-light uppercase tracking-wide mb-1.5">
+                <label htmlFor="login-email" className="block text-xs font-semibold text-charcoal-light uppercase tracking-wide mb-1.5">
                   Email
                 </label>
                 <input
+                  id="login-email"
                   type="email" value={email} onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com" required autoFocus
                   className="w-full px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-sm focus:outline-none focus:border-teal focus:bg-white transition-colors"
@@ -126,18 +127,20 @@ export function Login() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-charcoal-light uppercase tracking-wide mb-1.5">
+                <label htmlFor="login-password" className="block text-xs font-semibold text-charcoal-light uppercase tracking-wide mb-1.5">
                   Password
                 </label>
                 <div className="relative">
                   <input
+                    id="login-password"
                     type={showPw ? 'text' : 'password'}
                     value={password} onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••" required
                     className="w-full px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-sm focus:outline-none focus:border-teal focus:bg-white transition-colors pr-10"
                   />
                   <button type="button" onClick={() => setShowPw(s => !s)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-light hover:text-teal">
+                    aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-charcoal-light hover:text-teal">
                     {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
                 </div>
@@ -153,12 +156,12 @@ export function Login() {
               <div className="flex items-center justify-between">
                 <button type="button"
                   onClick={() => { setMode('magic'); setError(''); setMagicSent(false) }}
-                  className="text-xs text-teal underline">
+                  className="text-xs text-teal-dark underline py-3.5 -my-3.5">
                   Forgot password?
                 </button>
                 <button type="button"
                   onClick={() => { setMode('magic'); setError(''); setMagicSent(false) }}
-                  className="text-xs text-charcoal-light underline">
+                  className="text-xs text-charcoal-light underline py-3.5 -my-3.5">
                   Use magic link
                 </button>
               </div>
@@ -170,19 +173,20 @@ export function Login() {
               </div>
               <h2 className="font-display font-bold text-base text-charcoal mb-1">Check your email</h2>
               <p className="text-sm text-charcoal-light">If that email has an account, we sent a sign-in link.</p>
-              <p className="text-sm text-charcoal-light mt-2" data-testid="magic-new-here">New here? <a href={ownedBaseUrl('login_cta')} className="text-teal underline">Create an account</a>.</p>
+              <p className="text-sm text-charcoal-light mt-2" data-testid="magic-new-here">New here? <a href={ownedBaseUrl('login_cta')} className="text-teal-dark underline">Create an account</a>.</p>
               <button onClick={() => { setMagicSent(false); setMode('password') }}
-                className="mt-4 text-teal text-xs underline">
+                className="mt-4 text-teal-dark text-xs underline py-3.5 -my-3.5">
                 Use password instead
               </button>
             </div>
           ) : (
             <form onSubmit={handleMagic} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-charcoal-light uppercase tracking-wide mb-1.5">
+                <label htmlFor="login-email" className="block text-xs font-semibold text-charcoal-light uppercase tracking-wide mb-1.5">
                   Email
                 </label>
                 <input
+                  id="login-email"
                   type="email" value={email} onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com" required autoFocus
                   className="w-full px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-sm focus:outline-none focus:border-teal focus:bg-white transition-colors"
@@ -202,7 +206,7 @@ export function Login() {
         {!magicSent && (
           <p className="text-center text-xs text-charcoal-light mt-4">
             New athlete?{' '}
-            <a href={ownedBaseUrl('login_cta')} className="text-teal underline">Create an account</a>
+            <a href={ownedBaseUrl('login_cta')} className="text-teal-dark underline">Create an account</a>
           </p>
         )}
         <p className="text-center text-xs text-charcoal-light mt-3">Position Readiness Protocol™ by ROMRx</p>

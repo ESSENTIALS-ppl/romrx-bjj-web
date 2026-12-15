@@ -934,7 +934,7 @@ function RxItem({
             checked[i] ? 'border-teal/20 bg-teal/[0.03]' : 'border-teal-light bg-white'
           )}>
             <div className="flex items-start gap-3 px-3.5 py-3">
-              <button onClick={() => check(i)} className="mt-0.5 shrink-0 text-teal hover:scale-110 transition-transform">
+              <button onClick={() => check(i)} aria-label={rx.name} aria-pressed={!!checked[i]} className="mt-0.5 shrink-0 text-teal hover:scale-110 transition-transform p-3.5 -m-3.5">
                 {checked[i]
                   ? <CheckCircle2 size={17} fill="currentColor" strokeWidth={0} />
                   : <Circle size={17} />}
@@ -944,7 +944,7 @@ function RxItem({
                   <p className={cn('text-sm font-semibold leading-snug', checked[i] ? 'line-through text-charcoal-light' : 'text-charcoal')}>
                     {rx.name}
                   </p>
-                  <button onClick={() => toggle(i)} className="text-charcoal-light hover:text-teal transition-colors mt-0.5 shrink-0">
+                  <button onClick={() => toggle(i)} aria-label={rx.name} aria-expanded={openIdx === i} className="text-charcoal-light hover:text-teal transition-colors mt-0.5 shrink-0 p-4 -m-4">
                     {openIdx === i ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                   </button>
                 </div>

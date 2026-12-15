@@ -515,10 +515,11 @@ function AthleteSettings() {
         {/* ── PROFILE ── */}
         <Section title="Profile">
           <div>
-            <label className="text-xs text-charcoal-light font-semibold uppercase tracking-wide block mb-1">
+            <label htmlFor="settings-full-name" className="text-xs text-charcoal-light font-semibold uppercase tracking-wide block mb-1">
               Full Name
             </label>
             <input
+              id="settings-full-name"
               type="text"
               value={fullName}
               onChange={e => setFullName(e.target.value)}
@@ -607,10 +608,11 @@ function AthleteSettings() {
           </p>
 
           <div>
-            <label className="text-xs text-charcoal-light font-semibold uppercase tracking-wide block mb-1">
+            <label htmlFor="settings-gym-name" className="text-xs text-charcoal-light font-semibold uppercase tracking-wide block mb-1">
               Gym / Academy Name
             </label>
             <input
+              id="settings-gym-name"
               type="text"
               value={gymName}
               onChange={e => setGymName(e.target.value)}
@@ -690,17 +692,18 @@ function AthleteSettings() {
           {/* Connect by email */}
           {!currentCoach && !pendingCoach && (
             <div className="space-y-2">
-              <label className="text-xs text-charcoal-light font-semibold uppercase tracking-wide block">
+              <label htmlFor="settings-coach-email" className="text-xs text-charcoal-light font-semibold uppercase tracking-wide block">
                 Connect by Coach Email
               </label>
               <div className="flex gap-2">
                 <input
+                  id="settings-coach-email"
                   type="email"
                   value={coachEmail}
                   onChange={e => setCoachEmail(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && handleConnectCoach()}
                   placeholder="coach@example.com"
-                  className="flex-1 rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
+                  className="flex-1 min-w-0 rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
                 />
                 <button
                   onClick={handleConnectCoach}
@@ -1126,6 +1129,7 @@ function AthleteSettings() {
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
                 placeholder="New password"
+                aria-label="New password"
                 className="w-full rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
               />
               <input
@@ -1133,6 +1137,7 @@ function AthleteSettings() {
                 value={confirmPw}
                 onChange={e => setConfirmPw(e.target.value)}
                 placeholder="Confirm new password"
+                aria-label="Confirm new password"
                 className="w-full rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
               />
               {pwMsg && (

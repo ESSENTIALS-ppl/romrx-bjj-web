@@ -12,7 +12,7 @@ export function ShareView() {
 
   useEffect(() => {
     if (!slug) return
-    supabase.from('game_plans').select('name, description, techniques, path_mode').eq('share_slug', slug).eq('is_public', true).single()
+    supabase.from('game_plans').select('name, description, techniques, path_mode').eq('share_slug', slug).eq('is_public', true).maybeSingle()
       .then(({ data, error: err }) => {
         if (err || !data) { setError(true) } else { setPlan(data as typeof plan) }
         setLoading(false)
