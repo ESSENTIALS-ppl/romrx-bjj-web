@@ -22,7 +22,7 @@ export function ShareView() {
   if (loading) return <div className="min-h-screen flex items-center justify-center"><Spinner /></div>
   if (error || !plan) return (
     <div className="min-h-screen flex items-center justify-center text-charcoal-light">
-      <div className="text-center"><p className="font-bold text-lg mb-2">Plan not found</p><p className="text-sm">This link may have expired or been made private.</p><a href="https://romrxbjj.com" className="text-teal text-sm mt-4 inline-block">← ROMRxBJJ</a></div>
+      <div className="text-center"><p className="font-bold text-lg mb-2">Plan not found</p><p className="text-sm">This link may have expired or been made private.</p><a href="https://romrxbjj.com" className="text-teal-dark text-sm mt-4 inline-flex items-center min-h-[44px]">← ROMRxBJJ</a></div>
     </div>
   )
 

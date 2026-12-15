@@ -673,7 +673,7 @@ function RetestBanner({ assessedAt }: { assessedAt: string }) {
 function WhyStatement({ heading, body }: { heading: string; body: string }) {
   return (
     <div className="rounded-2xl border border-teal/40 p-5" style={{ backgroundColor: '#36454F' }}>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-teal mb-3">
+      <p className="text-[10px] font-bold uppercase tracking-widest text-[#40c9c9] mb-3">
         {heading}
       </p>
       <p className="text-sm text-white/90 leading-relaxed">
@@ -698,7 +698,8 @@ function TodayMovementCard({ rx, index }: { rx: Rx; index: number }) {
       <div className="flex items-start gap-3 px-3.5 py-3">
         <button
           onClick={() => setChecked(c => !c)}
-          className="mt-0.5 shrink-0 text-teal hover:scale-110 transition-transform"
+          aria-label={rx.name} aria-pressed={checked}
+          className="mt-0.5 shrink-0 text-teal hover:scale-110 transition-transform p-3.5 -m-3.5"
         >
           {checked
             ? <CheckCircle2 size={17} fill="currentColor" strokeWidth={0} />
@@ -714,7 +715,8 @@ function TodayMovementCard({ rx, index }: { rx: Rx; index: number }) {
             </div>
             <button
               onClick={() => setOpen(o => !o)}
-              className="text-charcoal-light hover:text-teal transition-colors mt-0.5 shrink-0"
+              aria-label={rx.name} aria-expanded={open}
+              className="text-charcoal-light hover:text-teal transition-colors mt-0.5 shrink-0 p-4 -m-4"
             >
               {open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
             </button>
