@@ -168,7 +168,7 @@ export function MyBody() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <SectionCard title="ROM Profile">
           <ResponsiveContainer width="100%" height={280}>
-            <RadarChart data={radarData} margin={{ top: 4, right: 20, bottom: 4, left: 20 }}>
+            <RadarChart data={radarData} margin={{ top: 4, right: 30, bottom: 4, left: 30 }}>
               <PolarGrid stroke="#cde0e0" />
               <PolarAngleAxis dataKey="joint" tick={{ fontSize: 10, fill: '#5a7070', fontFamily: 'Inter' }} />
               {[...RADAR_LABELS].reverse().map((label, ri) => {
