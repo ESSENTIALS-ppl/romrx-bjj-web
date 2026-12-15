@@ -5,7 +5,7 @@ import { LIVE_CATALOG } from '../catalog'
 import { createMockRepo } from '../mockRepo'
 import { filterByTagsAnd } from '../repo'
 import { techniqueDataMode, isTechniqueLibraryOn } from '../flag'
-import { systemTagIdsFor, systemTags } from '../systemContent'
+import { starterSystems, systemTagIdsFor, systemTags } from '../systemContent'
 import { isNewTechnique, noteTagFor } from '../content'
 import { VideoUrlError } from '../youtube'
 
@@ -20,18 +20,38 @@ describe('content (Quinn v2)', () => {
     expect(codes.size).toBe(139)
     for (const e of NEW_ESCAPES) expect(LIVE_CATALOG.some(l => l.code === e.code)).toBe(false)
   })
-  it('all 46 starter System links resolve to real techniques, no self links', () => {
+  it('all 48 starter System links (Quinn v5, 6 starters) resolve to real techniques or a start node, no self links', () => {
     let n = 0
     for (const s of STARTER_SYSTEMS) for (const st of s.steps) {
       n++
-      expect(codes.has(st.code), st.code).toBe(true)
+      if (st.code.startsWith('start:')) expect(st.code.length).toBeGreaterThan('start:'.length)
+      else expect(codes.has(st.code), st.code).toBe(true)
       expect(codes.has(st.toCode), st.toCode).toBe(true)
       expect(st.code).not.toBe(st.toCode)
       expect(st.ifThey.startsWith('If ')).toBe(true)
     }
-    expect(n).toBe(46); expect(STARTER_LINK_COUNT).toBe(46); expect(STARTER_SYSTEMS.length).toBe(5)
-    for (const s of STARTER_SYSTEMS) expect(s.steps.some(st => st.toCode.startsWith('WE'))).toBe(true)
+    expect(n).toBe(48); expect(STARTER_LINK_COUNT).toBe(48); expect(STARTER_SYSTEMS.length).toBe(6)
+    // Quinn v5: Systems 4 and 5 are top only and hold no escape rows, so no per-starter escape check.
     expect(STARTER_SYSTEMS.some(s => s.steps.some(st => st.code === 'WG6' && st.toCode === 'WE7'))).toBe(true)
+  })
+  it('Quinn v5: Escapes from Underneath has 3 start nodes with no technique code; other starters have none', () => {
+    const sys = starterSystems(c => c)
+    const esc = sys.find(x => x.id === 'starter-6')!
+    expect(esc.name).toBe('Escapes from Underneath')
+    expect(esc.description).toBe('Get out from under mount, side control or a back take. From mount you can come up on top or get back to your guard, from side control you can get back to your guard or up to your knees, and from the back you work until you are facing them.')
+    const starts = esc.nodes.filter(n => n.techniqueCode === null)
+    expect(starts.map(n => n.label)).toEqual(['Stuck under Mount', 'Stuck under Side Control', 'Back taken'])
+    expect(new Set(starts.map(n => n.id)).size).toBe(3)
+    const startIds = new Set(starts.map(n => n.id))
+    expect(esc.edges.filter(e => startIds.has(e.fromNodeId)).length).toBe(5)
+    expect(esc.edges.filter(e => startIds.has(e.toNodeId)).length).toBe(0)
+    expect(esc.edges.length).toBe(9)
+    for (const x of sys.filter(x => x.id !== 'starter-6')) expect(x.nodes.filter(n => n.techniqueCode === null).length, x.id).toBe(0)
+    expect(sys.reduce((n, x) => n + x.nodes.length, 0)).toBe(53)
+    for (const x of sys) for (const n of x.nodes) expect(n.techniqueCode ?? '').not.toMatch(/^start:/)
+    const mount = sys.find(x => x.id === 'starter-4')!
+    expect(mount.nodes.some(n => (n.techniqueCode ?? '').startsWith('WE'))).toBe(false)
+    expect(sys.find(x => x.id === 'starter-5')!.nodes.some(n => (n.techniqueCode ?? '').startsWith('WE'))).toBe(false)
   })
   it('every technique has tags; leg locks show with the rules line', () => {
     for (const c of codes) expect(TAGS_BY_CODE[c], c).toBeDefined()
@@ -127,9 +147,9 @@ describe('mock repo', () => {
     const repo = createMockRepo({ kv: memKV(), now: () => NOW, seed: false })
     const s = await repo.createSystem({ name: 'My chain', nodes: [{ techniqueCode: 'WG7', label: 'Half guard' }, { techniqueCode: 'WS8', label: 'Underhook sweep' }] })
     expect(s.edges.length).toBe(1)
-    expect((await repo.listSystems()).length).toBe(6)
+    expect((await repo.listSystems()).length).toBe(7)
     await repo.deleteSystem(s.id)
-    expect((await repo.listSystems()).filter(x => x.isStarter).length).toBe(5)
+    expect((await repo.listSystems()).filter(x => x.isStarter).length).toBe(6)
   })
   it('public technique page never carries user data', async () => {
     const repo = createMockRepo({ kv: memKV(), now: () => NOW })

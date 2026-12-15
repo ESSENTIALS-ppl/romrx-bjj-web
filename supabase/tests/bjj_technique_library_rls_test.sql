@@ -122,7 +122,7 @@ do $$ begin
     raise exception 'FAIL anon can select diary';
   exception when insufficient_privilege then null; end;
   if (select count(*) from public.bjj_systems where user_id is not null) <> 0 then raise exception 'FAIL anon sees user systems'; end if;
-  if (select count(*) from public.bjj_systems) <> 5 then raise exception 'FAIL anon sees 5 starter systems'; end if;
+  if (select count(*) from public.bjj_systems) <> 6 then raise exception 'FAIL anon sees 6 starter systems'; end if;
 end $$;
 
 -- ---- durability: removing a seeded technique keeps diary entries (SET NULL + snapshot)

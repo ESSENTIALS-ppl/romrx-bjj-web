@@ -63,7 +63,9 @@ export function SystemsView({ repo, systems, techniques, onOpen, onBack, reload,
 const GAP_Y = 34
 const BASE_FONT = 10
 // Node border (1px each side) + button padding (px-0.5, 2px each side) + a little room for font differences.
-const NODE_CHROME = 8
+const NODE_CHROME = 7
+// Compact node: border only (1px each side), plus a little room.
+const NODE_CHROME_COMPACT = 3
 let measureCtx: CanvasRenderingContext2D | null = null
 // Widest piece of a label that must stay on one line: split at spaces and after hyphens.
 function longestPiecePx(label: string): number {
@@ -105,27 +107,38 @@ export function SystemChart({ system, onOpen }: { system: BjjSystem; onOpen: (co
   const { nodes, levels } = layoutSystem(system.nodes.map(n => n.id), edges)
   const nodeById = new Map(system.nodes.map(n => [n.id, n]))
   const widthPct = (row: number) => Math.min(64, (100 - (row - 1) * 1.5) / row)
+  // Rows with many nodes get narrow boxes. If a label's longest piece (word, or part after an existing hyphen) would not fit
+  // at 10px, that row uses compact nodes: 0.4% gaps instead of 1.5%, and no side padding inside the node. 1280 never needs it.
+  const compactRow = levels.map(ids => {
+    const textW = (widthPct(ids.length) / 100) * boxW - NODE_CHROME
+    return ids.some(id => longestPiecePx(nodeById.get(id)?.label ?? '') > textW)
+  })
+  const widthPctAt = (level: number) => {
+    const row = levels[level].length
+    return compactRow[level] ? (100 - (row - 1) * 0.4) / row : widthPct(row)
+  }
+  const chromeAt = (level: number) => compactRow[level] ? NODE_CHROME_COMPACT : NODE_CHROME
   // Each level is as tall as its longest label needs (wrapped), so nothing is cut off at 390.
   // Label text may break only between words or after an existing hyphen (chart-label class: no break-word, no anywhere, no hyphenation).
   // If the longest such piece of a label is wider than its node, shrink that label's font just enough to fit it.
-  const labelFont = (id: string, row: number) => {
-    const wPx = (widthPct(row) / 100) * boxW - NODE_CHROME
+  const labelFont = (id: string, level: number) => {
+    const wPx = (widthPctAt(level) / 100) * boxW - chromeAt(level)
     const piece = longestPiecePx(nodeById.get(id)?.label ?? '')
     return piece > wPx && wPx > 0 ? Math.floor((BASE_FONT * wPx / piece) * 10) / 10 : BASE_FONT
   }
   const levelH = levels.map(ids => {
-    const wPx = (widthPct(ids.length) / 100) * boxW
+    const wPx = (widthPctAt(levels.indexOf(ids)) / 100) * boxW
     return Math.max(...ids.map(id => {
       const n = nodeById.get(id)
       const code = n?.techniqueCode
-      const f = labelFont(id, ids.length)
+      const f = labelFont(id, levels.indexOf(ids))
       return linesFor(n?.label ?? '', wPx, CHAR_W * f / BASE_FONT) * Math.ceil(LINE_H * f / BASE_FONT) + PAD_Y + (code && isNewEscape(code) ? BADGE_H : 0)
     }), 52)
   })
   const levelTop = levelH.map((_, i) => levelH.slice(0, i).reduce((x, h) => x + h + GAP_Y, 0))
   const pos = new Map(nodes.map(n => {
     const row = levels[n.level].length
-    return [n.id, { cx: ((n.index + 0.5) / row) * 100, w: widthPct(row), top: levelTop[n.level], h: levelH[n.level], level: n.level }] as const
+    return [n.id, { cx: ((n.index + 0.5) / row) * 100, w: widthPctAt(n.level), top: levelTop[n.level], h: levelH[n.level], level: n.level }] as const
   }))
   const height = levelTop.length ? levelTop[levelTop.length - 1] + levelH[levelH.length - 1] : 52
   return (
@@ -150,9 +163,9 @@ export function SystemChart({ system, onOpen }: { system: BjjSystem; onOpen: (co
           const code = node.techniqueCode
           const inner = <>
             {code && isNewEscape(code) && <span className="mb-0.5"><NewBadge /></span>}
-            <span className="chart-label text-[10px] leading-[13px] font-semibold text-charcoal w-full" style={labelFont(n.id, levels[n.level].length) < BASE_FONT ? { fontSize: labelFont(n.id, levels[n.level].length) } : undefined}>{node.label}</span>
+            <span className="chart-label text-[10px] leading-[13px] font-semibold text-charcoal w-full" style={labelFont(n.id, n.level) < BASE_FONT ? { fontSize: labelFont(n.id, n.level) } : undefined}>{node.label}</span>
           </>
-          const cls = cn('h-full w-full flex flex-col items-center justify-center text-center rounded-xl border px-0.5 py-1 bg-white shadow-sm', code && isNewEscape(code) ? 'border-gold' : 'border-teal/40')
+          const cls = cn('h-full w-full flex flex-col items-center justify-center text-center rounded-xl border py-1 bg-white shadow-sm', compactRow[n.level] ? 'px-0' : 'px-0.5', code && isNewEscape(code) ? 'border-gold' : 'border-teal/40')
           return (
             <div key={n.id} className="absolute" style={{ left: (p.cx - p.w / 2) + '%', width: p.w + '%', top: p.top, height: p.h }}>
               {incoming && <span aria-hidden className="absolute left-1/2 -translate-x-1/2 -top-[9px] text-teal text-[10px] leading-none">&#9660;</span>}

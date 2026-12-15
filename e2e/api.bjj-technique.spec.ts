@@ -37,7 +37,7 @@ test.beforeAll(async () => { await clean() })
 test('API-01 target is the local stack, never prod', async () => {
   expect(new URL(SUPA_URL).hostname).toBe('127.0.0.1')
   const r = await db<{ n: number }>("select count(*)::int n from public.bjj_systems where user_id is null")
-  expect(r[0].n).toBe(5)
+  expect(r[0].n).toBe(6)
 })
 
 test('API-02 diary add, edit (keeps entry_date, bumps updated_at), delete, newest first [E-01..E-03, E-08, E-38]', async () => {
@@ -146,13 +146,13 @@ test('API-08 tags: system tags read-only, private tag create, assign, AND filter
   expect((await repo.listTechniques()).find(t => t.code === CODE)).toBeTruthy() // technique stays
 })
 
-test('API-09 Systems: 5 read-only starters, own System create and delete, links resolve [E-23..E-25, E-34]', async () => {
+test('API-09 Systems: 6 read-only starters, own System create and delete, links resolve [E-23..E-25, E-34]', async () => {
   const { sb, jwt } = await signIn(USERS.A)
   const repo = createSupabaseRepo(sb)
   let systems = await repo.listSystems()
   const starters = systems.filter(s => s.isStarter)
-  expect(starters.length).toBe(5)
-  expect(starters.reduce((n, s) => n + s.edges.length, 0)).toBe(46)
+  expect(starters.length).toBe(6)
+  expect(starters.reduce((n, s) => n + s.edges.length, 0)).toBe(48)
   const own = await repo.createSystem({ name: 'API chain', nodes: [{ techniqueCode: CODE, label: 'Old school sweep' }, { techniqueCode: 'WE1', label: 'Upa escape' }, { techniqueCode: null, label: 'Top position' }] })
   expect(own.isStarter).toBe(false)
   expect(own.nodes.length).toBe(3)
@@ -161,7 +161,7 @@ test('API-09 Systems: 5 read-only starters, own System create and delete, links 
   expect(await del.json()).toEqual([])
   await repo.deleteSystem(starters[0].id)
   systems = await repo.listSystems()
-  expect(systems.filter(s => s.isStarter).length).toBe(5)
+  expect(systems.filter(s => s.isStarter).length).toBe(6)
   const ownId = own.id
   await repo.deleteSystem(ownId)
   expect((await repo.listSystems()).some(s => s.id === ownId)).toBe(false)
