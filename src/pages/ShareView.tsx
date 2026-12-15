@@ -12,7 +12,9 @@ export function ShareView() {
 
   useEffect(() => {
     if (!slug) return
-    supabase.from('game_plans').select('name, description, techniques, path_mode').eq('share_slug', slug).eq('is_public', true).maybeSingle()
+    // access audit 2026-12-15: read through get_shared_game_plan, which returns only these four fields for this one slug.
+    // The old direct table read needed a public row policy that exposed every column of every shared plan.
+    supabase.rpc('get_shared_game_plan', { p_slug: slug }).maybeSingle()
       .then(({ data, error: err }) => {
         if (err || !data) { setError(true) } else { setPlan(data as typeof plan) }
         setLoading(false)
