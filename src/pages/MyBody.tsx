@@ -197,6 +197,7 @@ export function MyBody() {
           </ResponsiveContainer>
         </SectionCard>
 
+        {(priorityJoints.length > 0 || assessment.rom_total != null || assessment.rom_percentile != null) && (
         <SectionCard title="Summary">
           <div className="space-y-3 mt-2">
             {priorityJoints.length > 0 && (
@@ -225,6 +226,7 @@ export function MyBody() {
             )}
           </div>
         </SectionCard>
+        )}
       </div>
 
       <SectionCard title="Joint Breakdown" subtitle="Worse side shown - % of your Base target">

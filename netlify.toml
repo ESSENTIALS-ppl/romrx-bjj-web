@@ -287,3 +287,9 @@
 [[edge_functions]]
   path = "/technique/*"
   function = "technique-og"
+
+# Web app manifest content type (audit 2026-12-15, was application/octet-stream)
+[[headers]]
+  for = "/site.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
