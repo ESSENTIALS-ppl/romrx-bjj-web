@@ -119,7 +119,7 @@ await test('top areas threshold edges', async () => {
 await test('starter systems are read-only', async () => {
   const repo = fresh(); const systems = await repo.listSystems()
   const starter = systems.find(s => s.isStarter)!
-  assert.ok(starter && systems.filter(s => s.isStarter).length === 5)
+  assert.ok(starter && systems.filter(s => s.isStarter).length === 6)
   await repo.deleteSystem(starter.id)
   assert.ok((await repo.listSystems()).some(s => s.id === starter.id), 'starter survives delete')
   const html = renderToStaticMarkup(<SystemsView repo={repo} systems={systems} techniques={await repo.listTechniques()} onOpen={() => {}} onBack={() => {}} reload={() => {}} selectedId={starter.id} mode="chart" onSelect={() => {}} onMode={() => {}} />)
@@ -142,7 +142,8 @@ await test('flowchart places every node incl. guard-passed escape', async () => 
   for (const s of systems.filter(x => x.isStarter)) {
     const { nodes } = layoutSystem(s.nodes.map(n => n.id), s.edges.map(e => ({ from: e.fromNodeId, to: e.toNodeId })))
     assert.equal(nodes.length, s.nodes.length, s.name)
-    assert.ok(s.nodes.some(n => n.techniqueCode && isNewEscape(n.techniqueCode)), s.name + ' has a NEW escape branch')
+    if (s.id === 'starter-4' || s.id === 'starter-5') assert.ok(!s.nodes.some(n => n.techniqueCode && isNewEscape(n.techniqueCode)), s.name + ' is top only (Quinn v5), no NEW escape branch')
+    else assert.ok(s.nodes.some(n => n.techniqueCode && isNewEscape(n.techniqueCode)), s.name + ' has a NEW escape branch')
   }
 })
 

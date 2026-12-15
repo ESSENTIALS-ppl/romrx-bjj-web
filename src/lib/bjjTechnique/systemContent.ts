@@ -38,7 +38,10 @@ export function starterSystems(nameOf: (code: string) => string): BjjSystem[] {
       name: s.name,
       description: s.goal,
       isStarter: true,
-      nodes: codes.map(c => ({ id: s.id + ':' + c, techniqueCode: c, label: displayName(c, nameOf(c)) })),
+      // Quinn v5: a "start:<label>" key is a position start node with no technique (techniqueCode null).
+      nodes: codes.map(c => c.startsWith('start:')
+        ? { id: s.id + ':' + c, techniqueCode: null, label: c.slice('start:'.length) }
+        : { id: s.id + ':' + c, techniqueCode: c, label: displayName(c, nameOf(c)) }),
       edges: s.steps.map((st, i) => ({ id: s.id + ':e' + (i + 1), fromNodeId: s.id + ':' + st.code, toNodeId: s.id + ':' + st.toCode, label: st.ifThey })),
     }
   })

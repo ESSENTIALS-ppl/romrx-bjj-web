@@ -848,13 +848,14 @@ from (values
 join public.techniques t on t.code = v.code and t.sport = 'bjj'
 join public.bjj_tags g on g.slug = v.slug and g.user_id is null;
 
--- ---------------------------------------------------------------- seed: 5 starter Systems, 50 nodes, 46 links (Quinn v3 links)
+-- ---------------------------------------------------------------- seed: 6 starter Systems, 53 nodes, 48 links (Quinn v5; 3 start nodes are position labels with no technique)
 insert into public.bjj_systems (starter_key, name, description, start_position) values
   ('starter-1', 'Closed Guard Attack Cycle', 'Chain the three classic closed guard attacks so a defense to one opens the next.', 'closed guard'),
   ('starter-2', 'Open Guard Chain: De La Riva to X Guard to Back', 'Use the De La Riva hook to threaten a sweep, then follow the opponent to X guard or to their back.', 'open guard'),
   ('starter-3', 'Half Guard Sweep and Back Take', 'Start from knee shield half guard, get the underhook, and go to a sweep, deep half or the back.', 'half guard'),
   ('starter-4', 'Mount Submission Flow', 'Hold mount and move between arm and collar attacks as the opponent defends.', 'mount'),
-  ('starter-5', 'Side Control to Knee on Belly and Turtle Flow', 'Use side control to reach knee on belly, north-south or the turtle top as the opponent moves.', 'side control');
+  ('starter-5', 'Side Control to Knee on Belly and Turtle Flow', 'Use side control to reach knee on belly, north-south or the turtle top as the opponent moves.', 'side control'),
+  ('starter-6', 'Escapes from Underneath', 'Get out from under mount, side control or a back take. From mount you can come up on top or get back to your guard, from side control you can get back to your guard or up to your knees, and from the back you work until you are facing them.', null);
 
 insert into public.bjj_system_nodes (system_id, technique_id, technique_code, label, sort)
 select s.id, t.id, v.code, coalesce(case t.code when 'BX13' then 'Armbar to Collar Choke Combo from KOB' when 'BX14' then 'Armbar to Cross Collar Combo from Mount' end, t.name), v.sort
@@ -894,10 +895,6 @@ from (values
   ('starter-4', 'BX14', 4),
   ('starter-4', 'BX8', 5),
   ('starter-4', 'WX6', 6),
-  ('starter-4', 'WE1', 7),
-  ('starter-4', 'BP1', 8),
-  ('starter-4', 'WE2', 9),
-  ('starter-4', 'WG2', 10),
   ('starter-5', 'WC1', 0),
   ('starter-5', 'WX2', 1),
   ('starter-5', 'WC4', 2),
@@ -906,66 +903,82 @@ from (values
   ('starter-5', 'BX10', 5),
   ('starter-5', 'BX12', 6),
   ('starter-5', 'BX3', 7),
-  ('starter-5', 'WE4', 8),
-  ('starter-5', 'WE3', 9),
-  ('starter-5', 'WG2', 10)
+  ('starter-6', 'WE1', 1),
+  ('starter-6', 'WE2', 2),
+  ('starter-6', 'BP1', 3),
+  ('starter-6', 'WG2', 4),
+  ('starter-6', 'WE3', 6),
+  ('starter-6', 'WE4', 7),
+  ('starter-6', 'WE5', 9)
 ) as v(starter_key, code, sort)
 join public.bjj_systems s on s.starter_key = v.starter_key
 join public.techniques t on t.code = v.code and t.sport = 'bjj';
 
+-- Quinn v5 start nodes: position labels with no technique (technique_id and technique_code null)
+insert into public.bjj_system_nodes (system_id, technique_id, technique_code, label, sort)
+select s.id, null, null, v.label, v.sort
+from (values
+  ('starter-6', 'Stuck under Mount', 0),
+  ('starter-6', 'Stuck under Side Control', 5),
+  ('starter-6', 'Back taken', 8)
+) as v(starter_key, label, sort)
+join public.bjj_systems s on s.starter_key = v.starter_key;
+
 insert into public.bjj_system_edges (system_id, from_node_id, to_node_id, label, sort)
 select s.id, a.id, b.id, v.label, v.sort
 from (values
-  ('starter-1', 'WG1', 'WX4', 'If they step in and keep their hands on your hips', 0),
-  ('starter-1', 'WX4', 'WX3', 'If they pull their arm back and sit up tall', 1),
-  ('starter-1', 'WX3', 'BX4', 'If they pull the trapped arm across and turn away from the choke', 2),
-  ('starter-1', 'BX4', 'WX4', 'If they pull their arm free and stay heavy on top', 3),
-  ('starter-1', 'BS1', 'BX5', 'If they post a hand on the mat to stop the sweep and lean forward', 4),
-  ('starter-1', 'BS1', 'BS3', 'If they sit back and drive their weight into you', 5),
-  ('starter-1', 'WX4', 'WE6', 'If they stand up, open your guard and pass it', 6),
-  ('starter-1', 'WE6', 'WG2', 'If you get your knees and legs back between you and them', 7),
-  ('starter-2', 'WG5', 'WS4', 'If they stay square and heavy on the hooked leg', 0),
-  ('starter-2', 'WG5', 'BS10', 'If they stay low and lean forward over you', 1),
-  ('starter-2', 'WG5', 'BS11', 'If they turn their hips away to clear the hook', 2),
-  ('starter-2', 'WS4', 'WG6', 'If they post the free leg back and stay standing', 3),
-  ('starter-2', 'WG6', 'WS7', 'If they stay standing with bent knees', 4),
-  ('starter-2', 'BS11', 'WC6', 'If their back is exposed after the turn', 5),
-  ('starter-2', 'WG5', 'WE6', 'If they pass your guard', 6),
-  ('starter-2', 'WE6', 'WG5', 'If you get your legs back between you and them and hook their leg', 7),
-  ('starter-2', 'WG6', 'WE7', 'If they step back out of reach and you sit up', 8),
-  ('starter-2', 'WE7', 'WP2', 'If you are up and they sit back into open guard', 9),
-  ('starter-3', 'WG7', 'WS8', 'If they lose the cross-face and you win the underhook', 0),
-  ('starter-3', 'WG7', 'BG2', 'If they press the knee shield down and flatten you out', 1),
-  ('starter-3', 'WS8', 'BS13', 'If they sprawl back and keep their hips low', 2),
-  ('starter-3', 'BG2', 'BS17', 'If their weight is heavy and their hips stay square over you', 3),
-  ('starter-3', 'BG2', 'BS18', 'If they turn their hips away and open their back', 4),
-  ('starter-3', 'BS18', 'WC6', 'If you come up behind them after the roll', 5),
-  ('starter-3', 'WG7', 'WE3', 'If they flatten you out and pass to side control', 6),
-  ('starter-3', 'WE3', 'WG2', 'If you get your knees back between you and them', 7),
-  ('starter-4', 'WC3', 'WX5', 'If they push at your chest or hips with straight arms', 0),
-  ('starter-4', 'WC3', 'BX9', 'If one of their arms is pinned flat to the mat', 1),
-  ('starter-4', 'WC3', 'BX7', 'If they cover their face and neck with crossed arms', 2),
-  ('starter-4', 'WX5', 'BX14', 'If they pull the arm back to defend', 3),
-  ('starter-4', 'WX5', 'BX8', 'If they hug the arm in to their chest to defend', 4),
-  ('starter-4', 'WC3', 'WX6', 'If they keep their hands low and their collar is open', 5),
-  ('starter-4', 'WC3', 'WE1', 'If you are the one underneath in their mount and they sit heavy on your chest', 6),
-  ('starter-4', 'WE1', 'BP1', 'If you roll them over and they wrap their legs around you', 7),
-  ('starter-4', 'WE1', 'WE2', 'If they post a hand or foot wide and the roll does not work', 8),
-  ('starter-4', 'WE2', 'WG2', 'If you get your knees back between you and them', 9),
-  ('starter-5', 'WC1', 'WX2', 'If they bring the near arm across to push you away', 0),
-  ('starter-5', 'WC1', 'WC4', 'If they push their elbow into your hip to make space', 1),
-  ('starter-5', 'WC1', 'WC2', 'If they turn their body toward you', 2),
-  ('starter-5', 'WC1', 'BX18', 'If they turn to their hands and knees', 3),
-  ('starter-5', 'WC4', 'BX10', 'If they push at your knee or hip with both hands', 4),
-  ('starter-5', 'BX10', 'BX12', 'If they pull the arm in to defend', 5),
-  ('starter-5', 'WC2', 'BX3', 'If they stay flat and cover their neck', 6),
-  ('starter-5', 'WC1', 'WE4', 'If you are the one underneath in their side control and you turn away and block their hip with your elbow', 7),
-  ('starter-5', 'WC1', 'WE3', 'If you are the one underneath in their side control and they press on your chest', 8),
-  ('starter-5', 'WE3', 'WG2', 'If you get your knees back between you and them', 9)
-) as v(starter_key, from_code, to_code, label, sort)
+  ('starter-1', 'WG1', 'WX4', 'If they step in and keep their hands on your hips', 0, null, null),
+  ('starter-1', 'WX4', 'WX3', 'If they pull their arm back and sit up tall', 1, null, null),
+  ('starter-1', 'WX3', 'BX4', 'If they pull the trapped arm across and turn away from the choke', 2, null, null),
+  ('starter-1', 'BX4', 'WX4', 'If they pull their arm free and stay heavy on top', 3, null, null),
+  ('starter-1', 'BS1', 'BX5', 'If they post a hand on the mat to stop the sweep and lean forward', 4, null, null),
+  ('starter-1', 'BS1', 'BS3', 'If they sit back and drive their weight into you', 5, null, null),
+  ('starter-1', 'WX4', 'WE6', 'If they stand up, open your guard and pass it', 6, null, null),
+  ('starter-1', 'WE6', 'WG2', 'If you get your knees and legs back between you and them', 7, null, null),
+  ('starter-2', 'WG5', 'WS4', 'If they stay square and heavy on the hooked leg', 0, null, null),
+  ('starter-2', 'WG5', 'BS10', 'If they stay low and lean forward over you', 1, null, null),
+  ('starter-2', 'WG5', 'BS11', 'If they turn their hips away to clear the hook', 2, null, null),
+  ('starter-2', 'WS4', 'WG6', 'If they post the free leg back and stay standing', 3, null, null),
+  ('starter-2', 'WG6', 'WS7', 'If they stay standing with bent knees', 4, null, null),
+  ('starter-2', 'BS11', 'WC6', 'If their back is exposed after the turn', 5, null, null),
+  ('starter-2', 'WG5', 'WE6', 'If they pass your guard', 6, null, null),
+  ('starter-2', 'WE6', 'WG5', 'If you get your legs back between you and them and hook their leg', 7, null, null),
+  ('starter-2', 'WG6', 'WE7', 'If they step back out of reach and you sit up', 8, null, null),
+  ('starter-2', 'WE7', 'WP2', 'If you are up and they sit back into open guard', 9, null, null),
+  ('starter-3', 'WG7', 'WS8', 'If they lose the cross-face and you win the underhook', 0, null, null),
+  ('starter-3', 'WG7', 'BG2', 'If they press the knee shield down and flatten you out', 1, null, null),
+  ('starter-3', 'WS8', 'BS13', 'If they sprawl back and keep their hips low', 2, null, null),
+  ('starter-3', 'BG2', 'BS17', 'If their weight is heavy and their hips stay square over you', 3, null, null),
+  ('starter-3', 'BG2', 'BS18', 'If they turn their hips away and open their back', 4, null, null),
+  ('starter-3', 'BS18', 'WC6', 'If you come up behind them after the roll', 5, null, null),
+  ('starter-3', 'WG7', 'WE3', 'If they flatten you out and pass to side control', 6, null, null),
+  ('starter-3', 'WE3', 'WG2', 'If you get your knees back between you and them', 7, null, null),
+  ('starter-4', 'WC3', 'WX5', 'If they push at your chest or hips with straight arms', 0, null, null),
+  ('starter-4', 'WC3', 'BX9', 'If one of their arms is pinned flat to the mat', 1, null, null),
+  ('starter-4', 'WC3', 'BX7', 'If they cover their face and neck with crossed arms', 2, null, null),
+  ('starter-4', 'WX5', 'BX14', 'If they pull the arm back to defend', 3, null, null),
+  ('starter-4', 'WX5', 'BX8', 'If they hug the arm in to their chest to defend', 4, null, null),
+  ('starter-4', 'WC3', 'WX6', 'If they keep their hands low and their collar is open', 5, null, null),
+  ('starter-5', 'WC1', 'WX2', 'If they bring the near arm across to push you away', 0, null, null),
+  ('starter-5', 'WC1', 'WC4', 'If they push their elbow into your hip to make space', 1, null, null),
+  ('starter-5', 'WC1', 'WC2', 'If they turn their body toward you', 2, null, null),
+  ('starter-5', 'WC1', 'BX18', 'If they turn to their hands and knees', 3, null, null),
+  ('starter-5', 'WC4', 'BX10', 'If they push at your knee or hip with both hands', 4, null, null),
+  ('starter-5', 'BX10', 'BX12', 'If they pull the arm in to defend', 5, null, null),
+  ('starter-5', 'WC2', 'BX3', 'If they stay flat and cover their neck', 6, null, null),
+  ('starter-6', null, 'WE1', 'If they sit heavy on your chest', 0, 'Stuck under Mount', null),
+  ('starter-6', null, 'WE2', 'If they post a hand or sit up and you cannot bridge and roll', 1, 'Stuck under Mount', null),
+  ('starter-6', 'WE1', 'BP1', 'If you roll them over and they wrap their legs around you', 2, null, null),
+  ('starter-6', 'WE1', 'WE2', 'If they post a hand or foot wide and the roll does not work', 3, null, null),
+  ('starter-6', 'WE2', 'WG2', 'If you get your knees back between you and them', 4, null, null),
+  ('starter-6', null, 'WE3', 'If they press on your chest', 5, 'Stuck under Side Control', null),
+  ('starter-6', null, 'WE4', 'If you turn away and block their hip with your elbow', 6, 'Stuck under Side Control', null),
+  ('starter-6', 'WE3', 'WG2', 'If you get your knees back between you and them', 7, null, null),
+  ('starter-6', null, 'WE5', 'If they hold you from behind', 8, 'Back taken', null)
+) as v(starter_key, from_code, to_code, label, sort, from_start, to_start)
 join public.bjj_systems s on s.starter_key = v.starter_key
-join public.bjj_system_nodes a on a.system_id = s.id and a.technique_code = v.from_code
-join public.bjj_system_nodes b on b.system_id = s.id and b.technique_code = v.to_code;
+join public.bjj_system_nodes a on a.system_id = s.id and (a.technique_code = v.from_code or (v.from_code is null and a.technique_code is null and a.label = v.from_start))
+join public.bjj_system_nodes b on b.system_id = s.id and (b.technique_code = v.to_code or (v.to_code is null and b.technique_code is null and b.label = v.to_start));
 
 -- seed sanity: stop the whole migration if any seed row failed to join
 do $$
@@ -973,8 +986,9 @@ begin
   if (select count(*) from public.techniques where code in ('WE1', 'WE2', 'WE3', 'WE4', 'WE5', 'WE6', 'WE7')) <> 7 then raise exception 'escape seed rows missing'; end if;
   if (select count(*) from public.bjj_tags where user_id is null) <> 28 then raise exception 'system tag count'; end if;
   if (select count(*) from public.bjj_technique_tags where user_id is null) <> 550 then raise exception 'technique tag link count'; end if;
-  if (select count(*) from public.bjj_system_nodes where user_id is null) <> 50 then raise exception 'starter node count'; end if;
-  if (select count(*) from public.bjj_system_edges where user_id is null) <> 46 then raise exception 'starter link count'; end if;
+  if (select count(*) from public.bjj_system_nodes where user_id is null) <> 53 then raise exception 'starter node count'; end if;
+  if (select count(*) from public.bjj_system_edges where user_id is null) <> 48 then raise exception 'starter link count'; end if;
+  if (select count(*) from public.bjj_system_nodes where user_id is null and technique_code is null) <> 3 then raise exception 'starter start node count'; end if;
 end $$;
 
 commit;

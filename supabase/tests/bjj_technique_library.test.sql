@@ -30,9 +30,14 @@ select is((select count(*)::int from pg_policies where schemaname='public' and t
 select is((select count(*)::int from pg_policies where schemaname='public' and tablename = any(array['bjj_technique_notes','bjj_technique_diary_entries','bjj_technique_videos']) and coalesce(qual, with_check) not like '%auth.uid()%'), 0, 'every personal-table policy is scoped by auth.uid()');
 
 -- ===== 8. seed integrity: starters, links resolve
-select is((select count(*)::int from bjj_systems where user_id is null), 5, '5 starter Systems');
-select is((select count(*)::int from bjj_system_edges where user_id is null), 46, '46 starter links');
-select is((select count(*)::int from bjj_system_nodes n where n.user_id is null and not exists (select 1 from techniques t where t.code=n.technique_code and t.sport='bjj')), 0, 'every starter node resolves to an existing technique ');
+select is((select count(*)::int from bjj_systems where user_id is null), 6, '6 starter Systems');
+select is((select count(*)::int from bjj_system_edges where user_id is null), 48, '48 starter links');
+select is((select count(*)::int from bjj_system_nodes n where n.user_id is null and n.technique_code is not null and not exists (select 1 from techniques t where t.code=n.technique_code and t.sport='bjj')), 0, 'every starter node with a code resolves to an existing technique ');
+select is((select count(*)::int from bjj_system_nodes where user_id is null and technique_code is null), 3, '3 starter start nodes are position labels with no technique (Quinn v5)');
+select is((select count(*)::int from bjj_system_nodes where user_id is null and technique_code is null and technique_id is not null), 0, 'start nodes carry no technique id');
+select is((select string_agg(label, ', ' order by sort) from bjj_system_nodes n where n.user_id is null and n.technique_code is null and n.system_id = (select id from bjj_systems where starter_key = 'starter-6')), 'Stuck under Mount, Stuck under Side Control, Back taken', 'Escapes from Underneath has 3 start points');
+select is((select count(*)::int from bjj_system_edges e join bjj_system_nodes a on a.id = e.from_node_id where e.user_id is null and a.technique_code is null), 5, '5 starter links leave a start node');
+select is((select count(*)::int from bjj_system_edges e join bjj_system_nodes b on b.id = e.to_node_id where e.user_id is null and b.technique_code is null), 0, 'no starter link leads into a start node');
 select is((select count(*)::int from bjj_system_edges e join bjj_system_nodes a on a.id=e.from_node_id join bjj_system_nodes b on b.id=e.to_node_id where e.user_id is null and (a.system_id<>e.system_id or b.system_id<>e.system_id)), 0, 'every starter link joins two nodes of the same System');
 select is((select count(*)::int from bjj_technique_tags l where l.user_id is null and not exists (select 1 from techniques t where t.code=l.technique_code)), 0, 'every seeded tag link resolves to a technique');
 select is((select count(*)::int from techniques where code in ('WE1','WE2','WE3','WE4','WE5','WE6','WE7') and sport='bjj'), 7, '7 escape seed rows present');
@@ -91,7 +96,7 @@ select is(pg_temp.aff($q$delete from bjj_system_edges where user_id is null$q$),
 select is(pg_temp.aff($q$update bjj_tags set label='x' where user_id is null$q$), 0, 'B updates 0 system tags');
 select is(pg_temp.aff($q$delete from bjj_technique_tags where user_id is null$q$), 0, 'B deletes 0 seeded tag links');
 select throws_ok($$insert into bjj_systems (user_id, starter_key, name) values (null, 'forged', 'forged')$$, '42501', null, 'B cannot insert a starter System');
-select is((select count(*)::int from bjj_systems where user_id is null), 5, 'B reads the 5 starter Systems');
+select is((select count(*)::int from bjj_systems where user_id is null), 6, 'B reads the 6 starter Systems');
 
 -- ===== 4. anon: no personal rows, starters readable
 reset role;
@@ -101,7 +106,7 @@ select throws_ok($$select 1 from bjj_technique_diary_entries$$, '42501', null, '
 select throws_ok($$select 1 from bjj_technique_videos$$, '42501', null, 'anon is denied on bjj_technique_videos');
 select is((select count(*)::int from bjj_tags where user_id is not null), 0, 'anon sees 0 private tags');
 select is((select count(*)::int from bjj_systems where user_id is not null), 0, 'anon sees 0 user Systems');
-select is((select count(*)::int from bjj_system_edges where user_id is null), 46, 'anon reads 46 starter links');
+select is((select count(*)::int from bjj_system_edges where user_id is null), 48, 'anon reads 48 starter links');
 select throws_ok($$insert into bjj_tags (slug, label, kind) values ('x', 'x', 'position')$$, '42501', null, 'anon cannot insert tags');
 
 -- ===== 5. diary edit keeps identity (trigger)

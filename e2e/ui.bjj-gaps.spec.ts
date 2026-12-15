@@ -207,7 +207,7 @@ test('UI-15 (E-52) edit my own System through the UI: create, rename, add a step
   await page.getByTestId('system-builder').getByRole('button', { name: COPY.CANCEL }).click()
   // starters: read-only in the UI (no edit, no delete), and unchanged in the DB after all of the above
   const names = (await db<{ name: string }>('select name from public.bjj_systems where user_id is null order by name')).map(r => r.name)
-  expect(names.length).toBe(5)
+  expect(names.length).toBe(6)
   for (const n of names) {
     await sv.getByRole('button', { name: n, exact: true }).click()
     await expect(sv.getByTestId('starter-badge')).toBeVisible()

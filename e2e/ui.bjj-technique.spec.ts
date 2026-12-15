@@ -227,7 +227,7 @@ test('UI-06 Systems: starters read-only, list fallback, build and delete my own 
   await sv.getByTestId('delete-system').click()
   await sv.getByRole('button', { name: COPY.DIARY_DELETE_YES, exact: true }).click()
   await expect.poll(async () => (await db<{ n: number }>('select count(*)::int n from public.bjj_systems where user_id = $1', [USERS.A.id]))[0].n).toBe(0)
-  expect((await db<{ n: number }>('select count(*)::int n from public.bjj_systems where user_id is null'))[0].n).toBe(5)
+  expect((await db<{ n: number }>('select count(*)::int n from public.bjj_systems where user_id is null'))[0].n).toBe(6)
   await ctx.close()
 })
 

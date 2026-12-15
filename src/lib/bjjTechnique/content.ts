@@ -231,7 +231,7 @@ export const DISPLAY_NAMES: Record<string, string> = {
 export const LEG_LOCK_CODES: readonly string[] = ["BP16","BG4","BC1","BX19","BX20","BX21"]
 export const LEG_LOCK_NOTE = 'Rules vary by ruleset and gym.'
 
-export interface StarterStep { from: string; ifThey: string; code: string; toCode: string }
+export interface StarterStep { from: string; ifThey: string; code: string; toCode: string } // Quinn v4: a "start:<label>" code is a position start node with no technique
 export interface StarterSystem { id: string; name: string; startPosition: string; goal: string; steps: StarterStep[] }
 
 export const STARTER_SYSTEMS: StarterSystem[] = [
@@ -456,30 +456,6 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
     "ifThey": "If they keep their hands low and their collar is open",
     "code": "WC3",
     "toCode": "WX6"
-   },
-   {
-    "from": "mount",
-    "ifThey": "If you are the one underneath in their mount and they sit heavy on your chest",
-    "code": "WC3",
-    "toCode": "WE1"
-   },
-   {
-    "from": "mount",
-    "ifThey": "If you roll them over and they wrap their legs around you",
-    "code": "WE1",
-    "toCode": "BP1"
-   },
-   {
-    "from": "mount",
-    "ifThey": "If they post a hand or foot wide and the roll does not work",
-    "code": "WE1",
-    "toCode": "WE2"
-   },
-   {
-    "from": "mount",
-    "ifThey": "If you get your knees back between you and them",
-    "code": "WE2",
-    "toCode": "WG2"
    }
   ]
  },
@@ -530,30 +506,74 @@ export const STARTER_SYSTEMS: StarterSystem[] = [
     "ifThey": "If they stay flat and cover their neck",
     "code": "WC2",
     "toCode": "BX3"
+   }
+  ]
+ },
+ {
+  "id": "starter-6",
+  "name": "Escapes from Underneath",
+  "startPosition": "Stuck under Mount, Stuck under Side Control, Back taken",
+  "goal": "Get out from under mount, side control or a back take. From mount you can come up on top or get back to your guard, from side control you can get back to your guard or up to your knees, and from the back you work until you are facing them.",
+  "steps": [
+   {
+    "from": "stuck under mount",
+    "ifThey": "If they sit heavy on your chest",
+    "code": "start:Stuck under Mount",
+    "toCode": "WE1"
    },
    {
-    "from": "side control",
-    "ifThey": "If you are the one underneath in their side control and you turn away and block their hip with your elbow",
-    "code": "WC1",
-    "toCode": "WE4"
+    "from": "stuck under mount",
+    "ifThey": "If they post a hand or sit up and you cannot bridge and roll",
+    "code": "start:Stuck under Mount",
+    "toCode": "WE2"
    },
    {
-    "from": "side control",
-    "ifThey": "If you are the one underneath in their side control and they press on your chest",
-    "code": "WC1",
+    "from": "mount",
+    "ifThey": "If you roll them over and they wrap their legs around you",
+    "code": "WE1",
+    "toCode": "BP1"
+   },
+   {
+    "from": "mount",
+    "ifThey": "If they post a hand or foot wide and the roll does not work",
+    "code": "WE1",
+    "toCode": "WE2"
+   },
+   {
+    "from": "mount",
+    "ifThey": "If you get your knees back between you and them",
+    "code": "WE2",
+    "toCode": "WG2"
+   },
+   {
+    "from": "stuck under side control",
+    "ifThey": "If they press on your chest",
+    "code": "start:Stuck under Side Control",
     "toCode": "WE3"
+   },
+   {
+    "from": "stuck under side control",
+    "ifThey": "If you turn away and block their hip with your elbow",
+    "code": "start:Stuck under Side Control",
+    "toCode": "WE4"
    },
    {
     "from": "side control",
     "ifThey": "If you get your knees back between you and them",
     "code": "WE3",
     "toCode": "WG2"
+   },
+   {
+    "from": "back taken",
+    "ifThey": "If they hold you from behind",
+    "code": "start:Back taken",
+    "toCode": "WE5"
    }
   ]
  }
 ]
 
-export const STARTER_LINK_COUNT = 46
+export const STARTER_LINK_COUNT = 48
 
 /** NEW seed rows (Quinn v2 escapes). Use this, never a code pattern. */
 export const NEW_TECHNIQUE_CODES: ReadonlySet<string> = new Set(NEW_ESCAPES.map(e => e.code))
