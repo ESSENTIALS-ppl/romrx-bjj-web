@@ -10,7 +10,7 @@ import { attachDiag } from './harness'
 import { COPY } from '../src/components/bjjTechnique/copy'
 
 const BLOCKED_LOG = '/workspace/process/bjj-technique-run-20261214/e2e/logs/blocked-prod-requests.log'
-const SHOTS = '/workspace/process/evidence/bjj-technique-20261214/screenshots/v6-starters/'
+const SHOTS = '/workspace/process/evidence/bjj-technique-20261214/screenshots/v7-starters/'
 
 const db = async <T = unknown>(sql: string, params: unknown[] = []): Promise<T[]> => {
   const c = new pg.Client({ connectionString: E.LOCAL_DB_URL }); await c.connect()
@@ -83,12 +83,47 @@ for (const width of [390, 1280]) {
         }
         const cr = el.getBoundingClientRect()
         const outside = boxes.filter(b => { const q = b.getBoundingClientRect(); return q.left < cr.left - 1 || q.right > cr.right + 1 || q.bottom > cr.bottom + 1 }).map(b => (b.textContent || '').trim())
-        return { nodes: boxes.length, paths: el.querySelectorAll('svg path').length, clipped, outside, labels: boxes.map(b => (b.textContent || '').trim()) }
+        // F-03 v6 P2: a line break inside a word. Read each character's line from its rect, rebuild the rendered lines,
+        // and check that every rendered line is made of whole words of the label (a break after a hyphen already in the word is allowed).
+        const midword: string[] = []
+        for (const b of boxes) {
+          const lab = ([...b.querySelectorAll('span')] as HTMLElement[]).filter(x => !x.children.length && (x.textContent || '').trim()).pop() || null
+          const tn = lab && [...lab.childNodes].find(c => c.nodeType === 3) as Text | undefined
+          if (!lab || !tn) { midword.push('no label text node: ' + (b.textContent || '').trim()); continue }
+          const text = tn.textContent || ''
+          const lines: string[] = []
+          let top: number | null = null, cur = ''
+          for (let k = 0; k < text.length; k++) {
+            const rg = document.createRange(); rg.setStart(tn, k); rg.setEnd(tn, k + 1)
+            const rc = rg.getBoundingClientRect()
+            if (top === null || Math.abs(rc.top - top) < 3) { cur += text[k]; if (top === null) top = rc.top }
+            else { lines.push(cur); cur = text[k]; top = rc.top }
+          }
+          lines.push(cur)
+          const words = text.trim().split(/\s+/)
+          // allowed line contents: any run of consecutive words, and any word split only after its own hyphens
+          const okPieces = new Set<string>()
+          for (const w of words) {
+            const parts = w.split(/(?<=-)/)
+            for (let i = 0; i < parts.length; i++) for (let j = i; j < parts.length; j++) okPieces.add(parts.slice(i, j + 1).join(''))
+          }
+          for (const raw of lines) {
+            const line = raw.trim()
+            if (!line) continue
+            const lw = line.split(/\s+/)
+            const whole = lw.every(x => okPieces.has(x)) && words.join(' ').includes(lw.join(' '))
+            if (!whole) midword.push(text.trim() + ' => ' + lines.map(l => l.trim()).join(' / '))
+          }
+          const cs = getComputedStyle(lab)
+          if (cs.overflowWrap === 'anywhere' || cs.overflowWrap === 'break-word' || cs.wordBreak === 'break-all' || (cs.hyphens !== 'none' && cs.hyphens !== 'manual')) midword.push('wrap style on ' + text.trim() + ': ' + cs.overflowWrap + ' ' + cs.wordBreak + ' ' + cs.hyphens)
+        }
+        return { nodes: boxes.length, paths: el.querySelectorAll('svg path').length, clipped, outside, midword, labels: boxes.map(b => (b.textContent || '').trim()) }
       })
       expect(m.nodes, r.key + ' chart nodes drawn').toBe(r.nodes)
       expect(m.paths, r.key + ' chart links drawn').toBe(r.edges)
       expect(m.clipped, r.key + ' clipped labels').toEqual([])
       expect(m.outside, r.key + ' nodes outside the chart').toEqual([])
+      expect(m.midword, r.key + ' mid-word breaks in node labels').toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
       if (r.key === 'starter-4') {
         expect(m.labels.some(l => /Rear Naked/.test(l)), 'WX7 not in Mount').toBe(false)

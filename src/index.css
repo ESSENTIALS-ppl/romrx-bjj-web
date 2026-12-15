@@ -32,3 +32,10 @@
   word-break: break-word;
   min-width: 0;
 }
+
+/* F-03 v6: flowchart node labels wrap only between words or after a hyphen already in the word. Never mid-word. */
+.chart-label {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
