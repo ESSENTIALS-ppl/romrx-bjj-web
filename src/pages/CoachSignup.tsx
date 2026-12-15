@@ -54,7 +54,7 @@ export function CoachSignup() {
           <div className="w-12 h-12 bg-teal-light rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Users size={22} className="text-teal" />
           </div>
-          <p className="text-xs font-bold uppercase tracking-widest text-gold mb-2">Coming Spring 2027</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-amber-800 mb-2">Coming Spring 2027</p>
           <h1 className="font-display font-bold text-teal text-2xl">Coach tools coming Spring 2027</h1>
           <p className="text-sm text-charcoal-light mt-2">
             Not open during beta. Base and athlete sport packs come first. Leave your email and we will notify you at Spring 2027.
@@ -69,8 +69,9 @@ export function CoachSignup() {
           ) : (
             <form onSubmit={handleNotify} className="space-y-4" noValidate>
               <div className="space-y-1">
-                <label className="text-sm font-semibold text-charcoal">Name</label>
+                <label htmlFor="coach-waitlist-name" className="text-sm font-semibold text-charcoal">Name</label>
                 <input
+                  id="coach-waitlist-name"
                   type="text"
                   required
                   autoComplete="name"
@@ -82,8 +83,9 @@ export function CoachSignup() {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-sm font-semibold text-charcoal">Email</label>
+                <label htmlFor="coach-waitlist-email" className="text-sm font-semibold text-charcoal">Email</label>
                 <input
+                  id="coach-waitlist-email"
                   type="email"
                   required
                   autoComplete="email"
@@ -118,13 +120,13 @@ export function CoachSignup() {
               </button>
               <p className="text-center text-xs text-charcoal-light">
                 {WAITLIST_CONSENT_LEAD}
-                <a href={WAITLIST_CONSENT_LINK_URL} className="text-teal underline">{WAITLIST_CONSENT_LINK_TEXT}</a>.
+                <a href={WAITLIST_CONSENT_LINK_URL} className="text-teal-dark underline">{WAITLIST_CONSENT_LINK_TEXT}</a>.
               </p>
             </form>
           )}
           <p className="text-center text-xs text-charcoal-light">
             Or email{' '}
-            <a href="mailto:hello@romrx.io?subject=Coach%20Spring%202027%20notify" className="text-teal font-semibold hover:underline">
+            <a href="mailto:hello@romrx.io?subject=Coach%20Spring%202027%20notify" className="text-teal-dark font-semibold hover:underline">
               hello@romrx.io
             </a>
           </p>
