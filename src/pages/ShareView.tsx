@@ -24,7 +24,7 @@ export function ShareView() {
   if (loading) return <div className="min-h-screen flex items-center justify-center"><Spinner /></div>
   if (error || !plan) return (
     <div className="min-h-screen flex items-center justify-center text-charcoal-light">
-      <div className="text-center"><p className="font-bold text-lg mb-2">Plan not found</p><p className="text-sm">This link may have expired or been made private.</p><a href="https://romrxbjj.com" className="text-teal-dark text-sm mt-4 inline-flex items-center min-h-[44px]">← ROMRxBJJ</a></div>
+      <div className="text-center"><p className="font-bold text-lg mb-2">Plan not found</p><p className="text-sm">This link may have expired or been made private.</p><a href="https://romrxbjj.com" className="text-teal-dark text-sm mt-4 inline-flex items-center min-h-[44px]">← ROMRx +BJJ</a></div>
     </div>
   )
 
@@ -32,7 +32,7 @@ export function ShareView() {
     <div className="min-h-screen bg-warm-white py-8 px-4">
       <div className="max-w-lg mx-auto">
         <div className="flex items-center gap-2 mb-6">
-          <a href="https://romrxbjj.com" className="text-teal font-bold text-lg">ROMRxBJJ™</a>
+          <a href="https://romrxbjj.com" className="text-teal font-bold text-lg">ROMRx +BJJ™</a>
           <span className="text-charcoal-light text-sm">· Shared Game Plan</span>
         </div>
         <div className="bg-white rounded-2xl shadow-sm border border-teal-light/40 p-6 space-y-4">

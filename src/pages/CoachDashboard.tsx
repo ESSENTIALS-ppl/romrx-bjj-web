@@ -1009,7 +1009,7 @@ function RosterTab({ roster, setRoster, loading, session, coachId, drillCounts, 
         </div>
       )}
       <p className="text-xs text-charcoal-light text-center pt-2">
-        Athletes are informed that their full ROM data is visible to their connected coach per the ROMRxBJJ Terms of Service.
+        Athletes are informed that their full ROM data is visible to their connected coach per the ROMRx +BJJ Terms of Service.
       </p>
     </div>
   )
@@ -2502,7 +2502,7 @@ export function CoachDashboard({ defaultSection = 'team' }: { defaultSection?: T
         <RoadmapPreviewTab
           icon={GraduationCap}
           title="Your School"
-          description="Connect your gym to ROMRxBJJ. Bring your whole team onto one program, invite athletes in a few taps, and see your school's mobility and readiness at a glance."
+          description="Connect your gym to ROMRx +BJJ. Bring your whole team onto one program, invite athletes in a few taps, and see your school's mobility and readiness at a glance."
           phases={[
             {
               tag: 'Coming Soon',
