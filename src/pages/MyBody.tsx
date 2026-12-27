@@ -14,6 +14,7 @@ import { computePRS, readinessBand, scoredView } from '../lib/readiness'
 import { JOINT_SCORE_TARGETS, jointDisplayRowsForAssessment, formatMeasure, type JointDisplayRow } from '../lib/mobilityBands'
 import { isLumbarKey } from '../lib/lumbarFlag'
 import { BAND_FULL } from '../lib/mobilityBands'
+import { radarPercent, stifferSide } from '../lib/radarSide'
 
 // ── Position Readiness Score ──────────────────────────────────────────────────
 // computePRS lives in ../lib/readiness (hip flexion is not in the score).
@@ -33,20 +34,17 @@ const OPTIMAL: Record<string, number> = {
   'Cervical Lat': JOINT_SCORE_TARGETS.cervical_lat, 'Cervical Flex': JOINT_SCORE_TARGETS.cervical_flex, 'Cervical Ext': JOINT_SCORE_TARGETS.cervical_ext,
 }
 
-function norm(val: number, optimal: number) {
-  return Math.min(100, Math.round((val / optimal) * 100))
-}
 
 const JOINTS = [
-  { key: 'Hip ER',       get: (a: Assessment) => norm(Math.max(a.hip_er_l ?? 0, a.hip_er_r ?? 0), OPTIMAL['Hip ER']) },
-  { key: 'Hip IR',       get: (a: Assessment) => norm(Math.max(a.hip_ir_l ?? 0, a.hip_ir_r ?? 0), OPTIMAL['Hip IR']) },
-  { key: 'Hip Abd',      get: (a: Assessment) => norm(Math.max(a.hip_abd_l ?? 0, a.hip_abd_r ?? 0), OPTIMAL['Hip Abd']) },
-  { key: 'Shoulder ER',  get: (a: Assessment) => norm(Math.max(a.shoulder_er_l ?? 0, a.shoulder_er_r ?? 0), OPTIMAL['Shoulder ER']) },
-  { key: 'Shoulder Flex',get: (a: Assessment) => norm(Math.max(a.shoulder_flex_l ?? 0, a.shoulder_flex_r ?? 0), OPTIMAL['Shoulder Flex']) },
-  { key: 'Ankle DF',     get: (a: Assessment) => norm(Math.max(a.ankle_df_l ?? 0, a.ankle_df_r ?? 0), OPTIMAL['Ankle DF']) },
-  { key: 'Cerv Lat',     get: (a: Assessment) => norm(Math.max(a.cervical_lat_l ?? 0, a.cervical_lat_r ?? 0), OPTIMAL['Cervical Lat']) },
-  { key: 'Cerv Flex',    get: (a: Assessment) => norm(a.cervical_flex ?? 0, OPTIMAL['Cervical Flex']) },
-  { key: 'Cerv Ext',     get: (a: Assessment) => norm(a.cervical_ext ?? 0, OPTIMAL['Cervical Ext']) },
+  { key: 'Hip ER',       get: (a: Assessment) => radarPercent(stifferSide(a.hip_er_l, a.hip_er_r), OPTIMAL['Hip ER']) },
+  { key: 'Hip IR',       get: (a: Assessment) => radarPercent(stifferSide(a.hip_ir_l, a.hip_ir_r), OPTIMAL['Hip IR']) },
+  { key: 'Hip Abd',      get: (a: Assessment) => radarPercent(stifferSide(a.hip_abd_l, a.hip_abd_r), OPTIMAL['Hip Abd']) },
+  { key: 'Shoulder ER',  get: (a: Assessment) => radarPercent(stifferSide(a.shoulder_er_l, a.shoulder_er_r), OPTIMAL['Shoulder ER']) },
+  { key: 'Shoulder Flex',get: (a: Assessment) => radarPercent(stifferSide(a.shoulder_flex_l, a.shoulder_flex_r), OPTIMAL['Shoulder Flex']) },
+  { key: 'Ankle DF',     get: (a: Assessment) => radarPercent(stifferSide(a.ankle_df_l, a.ankle_df_r), OPTIMAL['Ankle DF']) },
+  { key: 'Cerv Lat',     get: (a: Assessment) => radarPercent(stifferSide(a.cervical_lat_l, a.cervical_lat_r), OPTIMAL['Cervical Lat']) },
+  { key: 'Cerv Flex',    get: (a: Assessment) => radarPercent(a.cervical_flex ?? 0, OPTIMAL['Cervical Flex']) },
+  { key: 'Cerv Ext',     get: (a: Assessment) => radarPercent(a.cervical_ext ?? 0, OPTIMAL['Cervical Ext']) },
 ]
 
 function buildRadar(assessments: Assessment[]) {
