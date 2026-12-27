@@ -1108,7 +1108,7 @@ function BranchNodeCard({
       'rounded-2xl border border-dashed border-gray-200 bg-gray-50 p-3 flex items-center justify-center min-h-[60px]',
       isAlt && 'opacity-50'
     )}>
-      <p className="text-xs text-gray-400">{isAlt ? 'No alt set' : '—'}</p>
+      <p className="text-xs text-gray-400">{isAlt ? 'No alt set' : '-'}</p>
     </div>
   )
 
@@ -2148,7 +2148,7 @@ export function MyGame() {
               </div>
               <div id="loaded-flow-export">
                 <div className="flex items-center gap-3 pb-3 mb-1">
-                  <span className="font-bold text-sm text-teal">ROMRxBJJ™</span>
+                  <span className="font-bold text-sm text-teal">ROMRx +BJJ™</span>
                   <span className="text-charcoal-light text-xs">· {profile?.belt ?? 'white'} Belt · {loadedPlan.name}</span>
                 </div>
                 <VisualFlow
@@ -2434,7 +2434,7 @@ export function MyGame() {
                                 branches: branches.map(b => ({
                                   stepIndex: b.stepIndex,
                                   primary: b.primaryTech.name,
-                                  alt: b.altTech?.name ?? '—',
+                                  alt: b.altTech?.name ?? '-',
                                 })),
                                 context: {
                                   start: aiStart ?? '', finish: aiFinish ?? '', style: aiStyle ?? '',
@@ -2465,7 +2465,7 @@ export function MyGame() {
                       {/* Visual flow wrapped for export */}
                       <div id="ai-flow-export">
                         <div className="flex items-center gap-3 pb-3 mb-1">
-                          <span className="font-bold text-sm text-teal">ROMRxBJJ™</span>
+                          <span className="font-bold text-sm text-teal">ROMRx +BJJ™</span>
                           <span className="text-charcoal-light text-xs">· {profile?.belt ?? 'white'} Belt · {aiPlanName}</span>
                         </div>
                         <VisualFlow
@@ -2630,7 +2630,7 @@ export function MyGame() {
 
                       <div id="quick-flow-export">
                         <div className="flex items-center gap-3 pb-3 mb-1">
-                          <span className="font-bold text-sm text-teal">ROMRxBJJ™</span>
+                          <span className="font-bold text-sm text-teal">ROMRx +BJJ™</span>
                           <span className="text-charcoal-light text-xs">· {profile?.belt ?? 'white'} Belt · {pathMode === 'offense' ? 'Offense Flow' : 'Defense Flow'}</span>
                         </div>
                         <VisualFlow
@@ -3073,7 +3073,7 @@ export function MyGame() {
                         <>
                           <div id="comp-flow-export">
                             <div className="flex items-center gap-3 pb-3 mb-1">
-                              <span className="font-bold text-sm text-teal">ROMRxBJJ™</span>
+                              <span className="font-bold text-sm text-teal">ROMRx +BJJ™</span>
                               <span className="text-charcoal-light text-xs">· {profile?.belt ?? 'white'} Belt · {compPlanName}</span>
                             </div>
                             <VisualFlow
