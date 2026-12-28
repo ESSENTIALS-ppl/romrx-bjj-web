@@ -9,6 +9,17 @@ import {
 } from '../lib/preClassWarmup';
 import { cn } from '../lib/utils';
 
+const MOBILE_STEP_LABELS: Record<string, string> = {
+  hip_ir: 'Internal Rot.',
+  hip_er: 'External Rot.',
+  hip_abd: 'Abduction',
+  shoulder_er: 'External Rot.',
+  shoulder_flex: 'Flexion',
+  ankle_df: 'Dorsiflexion',
+  thoracic_rot: 'Rotation',
+  cervical_rot: 'Rotation',
+};
+
 interface PreClassWarmupProps {
   assessment: Record<string, unknown> | null | undefined;
 }
@@ -189,7 +200,7 @@ export function PreClassWarmup({ assessment }: PreClassWarmupProps) {
                         type="button"
                         onClick={() => goToStep(idx)}
                         className={cn(
-                          'text-left rounded-xl px-3 py-2 border transition-colors min-h-[44px]',
+                          'text-left rounded-xl px-2 sm:px-3 py-2 border transition-colors min-h-[44px] min-w-0',
                           idx === stepIdx
                             ? 'border-teal bg-teal/5'
                             : idx < stepIdx
@@ -200,7 +211,10 @@ export function PreClassWarmup({ assessment }: PreClassWarmupProps) {
                         <p className="text-[11px] font-semibold uppercase tracking-wide text-charcoal-light">
                           {idx + 1}. {s.jointLabel.split(' ')[0]}
                         </p>
-                        <p className="text-xs font-semibold text-charcoal truncate mt-0.5">{s.jointLabel}</p>
+                        <p className="text-xs font-semibold text-charcoal truncate mt-0.5">
+                          <span className="sm:hidden">{MOBILE_STEP_LABELS[s.jointKey] ?? s.jointLabel}</span>
+                          <span className="hidden sm:inline">{s.jointLabel}</span>
+                        </p>
                       </button>
                     ))}
                   </div>

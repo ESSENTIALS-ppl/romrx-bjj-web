@@ -94,7 +94,7 @@ export function MatLogTab({ entries, loading, onAdd, onDelete }: MatLogTabProps)
         <div>
           <h2 className="font-display font-bold text-lg text-charcoal tracking-tight">Log Mat Time</h2>
           <p className="text-sm text-charcoal-light mt-0.5">
-            Pick duration and ruleset, then tap Log Class.
+            Pick duration and format, then tap Log Class.
           </p>
         </div>
 

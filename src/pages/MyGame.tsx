@@ -1837,11 +1837,12 @@ export function MyGame() {
     setStuckItems(next)
   }, [user?.id, stuckItems])
 
-  const handleToggleStuckByCode = useCallback(async (code: string, name: string, category?: string) => {
+  const handleToggleStuckByCode = useCallback(async (code: string, name: string, category?: string, techniqueId?: string) => {
     const upper = code.toUpperCase()
     const match = eligibility.find((e) => (e.technique_code || e.techniques?.code || '').toUpperCase() === upper)
+    const existing = stuckItems.find((s) => s.techniqueCode.toUpperCase() === upper)
     const next = await syncToggleStuckSparring(user?.id, stuckItems, {
-      techniqueId: match?.technique_id,
+      techniqueId: techniqueId || match?.technique_id || existing?.techniqueId,
       techniqueCode: upper,
       techniqueName: name,
       category: category ?? match?.techniques?.category,
@@ -2379,7 +2380,7 @@ export function MyGame() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleToggleStuckByCode(item.techniqueCode, item.techniqueName, item.category)}
+                        onClick={() => handleToggleStuckByCode(item.techniqueCode, item.techniqueName, item.category, item.techniqueId)}
                         className="shrink-0 text-xs text-charcoal-light hover:text-charcoal min-h-[36px] px-2"
                       >
                         Clear

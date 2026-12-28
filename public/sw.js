@@ -3,9 +3,9 @@ const CACHE_NAME = 'romrx-bjj-offline-v1';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/manifest.webmanifest',
+  '/site.webmanifest',
   '/apple-touch-icon.png',
-  '/favicon.ico',
+  '/favicon.svg',
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   buildPreClassWarmup,
   formatTimerMMSS,
@@ -13,6 +13,8 @@ import {
   toggleStuckInList,
   loadLocalStuckItems,
   saveLocalStuckItems,
+  fetchStuckSparringFlags,
+  syncToggleStuckSparring,
 } from '../stuckSparring';
 import { computeMatLogStats, type MatSessionEntry } from '../matLog';
 import {
@@ -35,6 +37,7 @@ import {
   type PrivateLessonBriefPayload,
 } from '../privateLessonBrief';
 import type { TechniqueEligibility } from '../../hooks/useProfile';
+import { supabase } from '../supabase';
 
 function makeElig(code: string, name: string, tier: string, opts?: { flag?: string | null; limiting_joints?: string[] }): TechniqueEligibility {
   return {
@@ -148,6 +151,91 @@ describe('Feature 3: Stuck in Sparring Flag & Base ROM Bottleneck', () => {
     const second = toggleStuckInList(first.next, { techniqueId: 'u1', techniqueCode: 'WS8', techniqueName: 'Underhook Sweep' });
     expect(second.added).toBe(false);
     expect(second.next).toHaveLength(0);
+  });
+});
+
+describe('Feature 3: Stuck in Sparring hydration from joined techniques', () => {
+  const updated = '2026-12-28T18:00:00.000Z';
+  const joined = { code: 'xx1', name: 'Library Only Technique', category: 'Escapes' };
+  let response: { data: unknown[] | null; error: { message: string } | null };
+  let throws: boolean;
+  const select = vi.fn();
+  const upsert = vi.fn();
+
+  beforeEach(() => {
+    const storage = makeMemoryStorage();
+    (globalThis as unknown as { window: { localStorage: ReturnType<typeof makeMemoryStorage> } }).window = { localStorage: storage };
+    response = { data: [], error: null };
+    throws = false;
+    select.mockClear();
+    upsert.mockClear();
+    vi.spyOn(supabase, 'from').mockImplementation(((table: string) => {
+      expect(table).toBe('bjj_sparring_flags');
+      if (throws) throw new Error('offline');
+      const query = {
+        select: (columns: string) => { select(columns); return query; },
+        eq: () => query,
+        order: async () => response,
+        upsert: async (...args: unknown[]) => { upsert(...args); return { error: null }; },
+      };
+      return query;
+    }) as unknown as typeof supabase.from);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['object', joined],
+    ['array', [joined]],
+  ])('hydrates non-eligibility flags from a joined %s after reload', async (_shape, techniques) => {
+    response = { data: [{ technique_id: 'uuid-xx1', flagged: true, note: 'Work on framing', updated_at: updated, techniques }], error: null };
+    const items = await fetchStuckSparringFlags('user-1', []);
+    const expected = [{
+      techniqueId: 'uuid-xx1',
+      techniqueCode: 'XX1',
+      techniqueName: 'Library Only Technique',
+      category: 'Escapes',
+      flaggedAt: updated,
+      note: 'Work on framing',
+    }];
+    expect(select).toHaveBeenCalledWith('technique_id, flagged, note, updated_at, techniques(code, name, category)');
+    expect(items).toEqual(expected);
+    expect(loadLocalStuckItems('user-1')).toEqual(expected);
+  });
+
+  it('preserves eligibility lookup and handles missing joined techniques', async () => {
+    response = {
+      data: [
+        { technique_id: 'uuid-WG7', flagged: true, note: null, updated_at: updated, techniques: null },
+        { technique_id: 'uuid-empty', flagged: true, note: null, updated_at: updated, techniques: [] },
+        { technique_id: 'uuid-legacy', flagged: true, note: null, updated_at: updated },
+      ],
+      error: null,
+    };
+    const items = await fetchStuckSparringFlags('user-1', [makeElig('WG7', 'Half Guard', 'GREEN')]);
+    expect(items[0]).toMatchObject({ techniqueCode: 'WG7', techniqueName: 'Half Guard', category: 'Guards' });
+    expect(items[1]).toMatchObject({ techniqueCode: 'uuid-empty', techniqueName: 'uuid-empty' });
+    expect(items[2]).toMatchObject({ techniqueCode: 'uuid-legacy', techniqueName: 'uuid-legacy' });
+  });
+
+  it('keeps local flags when the remote query fails and syncs clearing a hydrated flag', async () => {
+    response = { data: [{ technique_id: 'uuid-xx1', flagged: true, note: null, updated_at: updated, techniques: joined }], error: null };
+    const items = await fetchStuckSparringFlags('user-1', []);
+    response = { data: null, error: { message: 'query failed' } };
+    expect(await fetchStuckSparringFlags('user-1', [])).toEqual(items);
+    response = { data: null, error: null };
+    expect(await fetchStuckSparringFlags('user-1', [])).toEqual(items);
+    throws = true;
+    expect(await fetchStuckSparringFlags('user-1', [])).toEqual(items);
+    expect(await fetchStuckSparringFlags(undefined, [])).toEqual([]);
+    throws = false;
+    expect(await syncToggleStuckSparring('user-1', items, items[0])).toEqual([]);
+    expect(upsert).toHaveBeenCalledWith(
+      { user_id: 'user-1', technique_id: 'uuid-xx1', flagged: false, note: null },
+      { onConflict: 'user_id,technique_id' },
+    );
   });
 });
 

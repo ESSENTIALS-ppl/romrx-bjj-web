@@ -186,7 +186,7 @@ export async function fetchStuckSparringFlags(
   try {
     const { data, error } = await supabase
       .from('bjj_sparring_flags')
-      .select('technique_id, flagged, note, updated_at')
+      .select('technique_id, flagged, note, updated_at, techniques(code, name, category)')
       .eq('user_id', userId)
       .eq('flagged', true)
       .order('updated_at', { ascending: false });
@@ -202,13 +202,20 @@ export async function fetchStuckSparringFlags(
       .map((row) => {
         const tid = String(row.technique_id ?? '');
         const hit = byId.get(tid);
-        const code = (hit?.technique_code || hit?.techniques?.code || '').toUpperCase();
-        const name = hit?.techniques?.name || code || tid;
+        const joinedRaw = Array.isArray(row.techniques) ? row.techniques[0] : row.techniques;
+        const joined = joinedRaw && typeof joinedRaw === 'object' && !Array.isArray(joinedRaw)
+          ? joinedRaw as Record<string, unknown>
+          : undefined;
+        const joinedCode = typeof joined?.code === 'string' ? joined.code : '';
+        const joinedName = typeof joined?.name === 'string' ? joined.name : '';
+        const joinedCategory = typeof joined?.category === 'string' ? joined.category : undefined;
+        const code = (hit?.technique_code || hit?.techniques?.code || joinedCode).toUpperCase();
+        const name = hit?.techniques?.name || joinedName || code || tid;
         return {
           techniqueId: tid,
           techniqueCode: code || tid,
           techniqueName: name,
-          category: hit?.techniques?.category,
+          category: hit?.techniques?.category || joinedCategory,
           flaggedAt: typeof row.updated_at === 'string' ? row.updated_at : new Date().toISOString(),
           note: typeof row.note === 'string' ? row.note : undefined,
         };

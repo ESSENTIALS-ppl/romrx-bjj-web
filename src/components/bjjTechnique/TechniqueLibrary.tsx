@@ -42,7 +42,7 @@ export function TechniqueLibrary({
   readiness?: ReadinessMap
   userId?: string
   stuckCodes?: ReadonlySet<string>
-  onToggleStuck?: (code: string, name: string, category?: string) => void
+  onToggleStuck?: (code: string, name: string, category?: string, techniqueId?: string) => void
 }) {
   const [sp, setSp] = useSearchParams()
   const loc = useLocation()
@@ -128,7 +128,7 @@ export function TechniqueLibrary({
   }
   if (view.kind === 'detail') {
     const t = techniques.find(x => x.code === view.code)
-    if (t) return <TechniqueDetail repo={repo} technique={t} tags={tags} systems={systems} readiness={readiness} isStuck={Boolean(stuckCodes?.has(t.code.toUpperCase()))} onToggleStuck={onToggleStuck ? () => onToggleStuck(t.code, t.name, t.category) : undefined} onBack={back} onOpen={open} onLogDrill={() => { reloadDrills(); onLogDrill?.() }} onTagsChanged={() => { reloadTags(); reloadTechniques() }} />
+    if (t) return <TechniqueDetail repo={repo} technique={t} tags={tags} systems={systems} readiness={readiness} isStuck={Boolean(stuckCodes?.has(t.code.toUpperCase()))} onToggleStuck={onToggleStuck ? () => onToggleStuck(t.code, t.name, t.category, t.id ?? undefined) : undefined} onBack={back} onOpen={open} onLogDrill={() => { reloadDrills(); onLogDrill?.() }} onTagsChanged={() => { reloadTags(); reloadTechniques() }} />
   }
   if (view.kind === 'systems') {
     const mode: 'list' | 'chart' = sp.get('lm') === 'list' ? 'list' : sp.get('lm') === 'chart' ? 'chart' : typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches ? 'list' : 'chart'
@@ -143,9 +143,9 @@ export function TechniqueLibrary({
         <h2 className="font-display font-bold text-xl text-charcoal tracking-tight">{COPY.PLACEHOLDER_LIBRARY_TITLE}</h2>
         <button type="button" className={btnGhost + ' text-xs px-3 min-h-[44px] min-w-[44px]'} onClick={openSystems}>{COPY.PLACEHOLDER_SYSTEMS_ENTRY}</button>
       </div>
-      <div className="flex gap-2">
+      <div className={stuckCodes && stuckCodes.size > 0 ? "flex flex-wrap sm:flex-nowrap gap-2" : "flex gap-2"}>
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={COPY.SEARCH_PLACEHOLDER} aria-label={COPY.SEARCH_PLACEHOLDER}
-          className="flex-1 min-w-0 rounded-xl border border-teal-light px-3 py-2.5 text-base sm:text-sm min-h-[44px] bg-white" />
+          className={(stuckCodes && stuckCodes.size > 0 ? "w-full sm:w-auto sm:flex-1 " : "flex-1 ") + "min-w-0 rounded-xl border border-teal-light px-3 py-2.5 text-base sm:text-sm min-h-[44px] bg-white"} />
         {stuckCodes && stuckCodes.size > 0 && (
           <button
             type="button"

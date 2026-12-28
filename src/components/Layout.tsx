@@ -119,6 +119,8 @@ export function Layout() {
     }
   }, [])
 
+  useEffect(() => { if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0) }, [location.pathname])
+
   const nav = useMemo(
     () => (isCoach ? buildCoachNav(activeSport) : buildAthleteNav(activeSport)),
     [isCoach, activeSport],

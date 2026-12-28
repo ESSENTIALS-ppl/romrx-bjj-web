@@ -113,7 +113,7 @@ const WARMUP_JOINTS: WarmupJointDef[] = [
     unit: 'deg',
     drillName: 'Quadruped Thread-the-Needle',
     matCue: 'Slide one arm under your chest, then open the ribcage toward the ceiling with smooth breaths.',
-    bjjCarryover: 'Unlocks upper-back turn for hip escapes, granby movement, and darce angles.',
+    bjjCarryover: "Unlocks upper-back turn for hip escapes, granby movement, and D'Arce angles.",
   },
   {
     key: 'cervical_rot',
