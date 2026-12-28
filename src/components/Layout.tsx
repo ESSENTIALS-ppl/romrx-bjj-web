@@ -15,8 +15,6 @@ import {
   GraduationCap,
   Trophy,
   Syringe,
-  Dumbbell,
-  ExternalLink,
   Menu,
   X,
 } from 'lucide-react'
@@ -28,7 +26,6 @@ interface NavItem {
   icon: LucideIcon
   label: string
   end?: boolean
-  external?: boolean
   comingSoon?: boolean
 }
 
@@ -37,20 +34,11 @@ const ATHLETE_ONLY_ROUTES = [
   '/dashboard/my-protocol',
 ]
 
-/** My Body lives only in ROMRx Base. */
-const BASE_MY_BODY: NavItem = {
-  to: 'https://romrx.io/app',
-  icon: Dumbbell,
-  label: 'My Body',
-  external: true,
-}
-
 function buildAthleteNav(sport: SportConfig): NavItem[] {
   const items: NavItem[] = []
   if (sport.game_label) {
     items.push({ to: '/dashboard/my-game', icon: Layers, label: sport.game_label })
   }
-  items.push(BASE_MY_BODY)
   if (sport.has_coach_portal) {
     items.push({ to: '/dashboard/my-coach', icon: UserCheck, label: 'My Coach', comingSoon: true })
   }
@@ -173,7 +161,7 @@ export function Layout() {
 
   const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2'
 
-  const renderLinks = (mobile: boolean) => nav.map(({ to, icon: Icon, label, end: isEnd, external, comingSoon }) => {
+  const renderLinks = (mobile: boolean) => nav.map(({ to, icon: Icon, label, end: isEnd, comingSoon }) => {
     const base = cn(
       'flex items-center whitespace-nowrap font-medium transition-colors shrink-0 min-h-[44px]',
       focusRing,
@@ -192,16 +180,8 @@ export function Layout() {
             {mobile ? 'Coming Soon' : 'Soon'}
           </span>
         )}
-        {external && <ExternalLink size={mobile ? 16 : 12} aria-hidden="true" className={cn('shrink-0', mobile && 'ml-auto')} />}
       </>
     )
-    if (external) {
-      return (
-        <a key={to} href={to} onClick={() => setMenuOpen(false)} className={cn(base, 'text-charcoal-light', theme.hover)}>
-          {content(false)}
-        </a>
-      )
-    }
     return (
       <NavLink
         key={to}

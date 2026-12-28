@@ -46,9 +46,9 @@ ok('signed-in header uses ROMRx +BJJ', () => {
   }
 });
 
-ok('My Body nav links to ROMRx Base', () => {
-  assert.match(layout, /to: 'https:\/\/romrx\.io\/app',[\s\S]*?label: 'My Body',[\s\S]*?external: true/);
-  assert.match(layout, /<a key=\{to\} href=\{to\}/);
+ok('signed-in nav has no My Body link', () => {
+  assert.doesNotMatch(layout, /My Body/);
+  assert.doesNotMatch(layout, /https:\/\/romrx\.io\/app/);
   assert.doesNotMatch(layout, /to: '\/dashboard\/my-body'/);
 });
 
