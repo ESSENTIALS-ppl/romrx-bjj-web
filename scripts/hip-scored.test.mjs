@@ -85,11 +85,9 @@ ok('lumbar is out of the overall (Base rule)', () => {
 });
 
 // Source checks (pages)
-const B = src('src/pages/MyBody.tsx'), R = src('src/pages/ResultsPreview.tsx'), S = src('src/pages/Settings.tsx'), A = src('src/pages/Assessment.tsx');
-ok('my body: rows come from Base joint rows and Base targets, measured joints only, no lumbar, hip flexion hidden before the cutover', () => {
-  assert.match(B, /jointDisplayRowsForAssessment\(hipView\(assessment\)\)\s*\.filter\(r => !isLumbarKey\(r\.key\)\)/);
-  assert.match(B, /if \(pct == null\) return null/);
-  assert.doesNotMatch(B, /NotScoredRow|HIP_FLEX_NOT_SCORED|withoutHipFlex/);
+const R = src('src/pages/ResultsPreview.tsx'), S = src('src/pages/Settings.tsx'), A = src('src/pages/Assessment.tsx');
+ok('legacy My Body is removed; shared scoring still reads the hip flexion cutover', () => {
+  assert.doesNotMatch(src('src/App.tsx'), /pages\/MyBody/);
   const hv = readFileSync(join(ROOT, 'src/lib/readiness.ts'), 'utf8');
   assert.match(hv, /hipFlexScoredFor\(a\)/);
   assert.doesNotMatch(hv, /HIP_FLEX_SCORED_AT\b/);
@@ -98,7 +96,7 @@ ok('the cutover is read from scoring_cutovers at runtime', () => {
   assert.match(src('src/lib/hipFlexCutover.ts'), /from\('scoring_cutovers'\)\.select\('effective_at'\)\.eq\('key', 'hip_flex_scored'\)/);
 });
 ok('one shared score and band: pages import from readiness, bands come from Base labels, no old tier names', () => {
-  for (const [name, s] of [['MyBody', B], ['ResultsPreview', R], ['Settings', S]]) {
+  for (const [name, s] of [['ResultsPreview', R], ['Settings', S]]) {
     assert.match(s, /import \{[^}]*computePRS[^}]*readinessBand[^}]*\} from '\.\.\/lib\/readiness'/, name);
     assert.match(s, /BAND_FULL\[3\]/, name);
     assert.doesNotMatch(s, /label: '(ELITE|STRONG|DEVELOPING|RESTRICTED|AT RISK|NEAR TARGET|BELOW TARGET|WELL BELOW TARGET)'/, name);

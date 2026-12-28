@@ -9,7 +9,7 @@
 // signed in there, romrx.io skips the form.
 //
 // The result is saved to the same `assessments` table this app reads (get_my_profile
-// returns the latest row for the user, any sport), so My Body, My Protocol and My Game
+// returns the latest row for the user, any sport), so My Protocol and My Game
 // pick it up on the next load.
 //
 // Pure module (no imports) so scripts/base-assessment-redirect.test.mjs can load it.
@@ -18,7 +18,7 @@ export const PACK_KEY = 'bjj'
 
 export const BASE_ASSESSMENT_PATH = `/onboarding/assessment?return_to=${PACK_KEY}`
 
-/** romrx.io sign-in, then the Base assessment, then back to romrxbjj.com/dashboard/my-body. */
+/** romrx.io sign-in, then the Base assessment, then back to romrxbjj.com/dashboard/my-body, which redirects to /dashboard/my-game. */
 export const BASE_ASSESSMENT_HREF = `https://romrx.io/app/login?next=${encodeURIComponent(BASE_ASSESSMENT_PATH)}`
 
 /** Same tab, so the return trip lands back in this app. */

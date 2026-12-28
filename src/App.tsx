@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { OnboardingRoute } from './components/OnboardingRoute'
 import { Layout } from './components/Layout'
@@ -9,15 +9,14 @@ import { AuthConfirm } from './pages/AuthConfirm'
 import { Signup } from './pages/Signup'
 import { BaseAssessmentRedirect } from './components/BaseAssessmentRedirect'
 // pages/Assessment.tsx is retired (unrouted, kept until the open hip PR #93 merges; see BaseAssessmentRedirect).
-import { MyBody } from './pages/MyBody'
 import { MyGame } from './pages/MyGame'
 import { MyProtocol } from './pages/MyProtocol'
 import { Chat } from './pages/Chat'
 import { Settings } from './pages/Settings'
 import { CoachDashboard } from './pages/CoachDashboard'
 import { CoachSignup } from './pages/CoachSignup'
-import { MyCoach } from './pages/MyCoach'
-import { MySchool } from './pages/MySchool'
+import { ComingSoon } from './components/ComingSoon'
+import { UserCheck, Building2 } from 'lucide-react'
 import { ResultsPreview } from './pages/ResultsPreview'
 import { PaymentSuccess } from './pages/PaymentSuccess'
 import { Unsubscribe } from './pages/Unsubscribe'
@@ -28,6 +27,12 @@ import { isTechniqueLibraryOn } from './lib/bjjTechnique/flag'
 
 // +BJJ Technique Library (flag VITE_BJJ_TECHNIQUE_LIBRARY=on). Flag off: these routes are not mounted.
 const TECH_LIB_ON = isTechniqueLibraryOn()
+
+// Old My Body bookmarks and the Base assessment return trip land on My Game.
+function LegacyBodyRedirect() {
+  const location = useLocation()
+  return <Navigate to={{ pathname: '/dashboard/my-game', search: location.search, hash: location.hash }} replace />
+}
 
 export default function App() {
   return (
@@ -64,9 +69,9 @@ export default function App() {
           {/* Bare /dashboard has no page of its own. Route it through the guard
               (unauthenticated -> /login, unpaid -> onboarding) and land paid
               users on the default section instead of rendering a blank page. */}
-          <Route path="/dashboard" element={<Navigate to="/dashboard/my-body" replace />} />
+          <Route path="/dashboard" element={<Navigate to="/dashboard/my-game" replace />} />
           <Route element={<Layout />}>
-            <Route path="/dashboard/my-body"     element={<MyBody />} />
+            <Route path="/dashboard/my-body"     element={<LegacyBodyRedirect />} />
             <Route path="/dashboard/my-game"     element={<MyGame />} />
             <Route path="/dashboard/my-protocol" element={<MyProtocol />} />
             <Route path="/dashboard/chat"        element={<Chat />} />
@@ -76,13 +81,13 @@ export default function App() {
             <Route path="/dashboard/coach-competitions" element={<CoachDashboard defaultSection="competitions" />} />
             <Route path="/dashboard/coach-injury"      element={<CoachDashboard defaultSection="injury" />} />
             <Route path="/dashboard/coach-school"      element={<CoachDashboard defaultSection="school" />} />
-            <Route path="/dashboard/my-coach"     element={<MyCoach />} />
-            <Route path="/dashboard/my-school"    element={<MySchool />} />
+            <Route path="/dashboard/my-coach"     element={<ComingSoon title="My Coach" icon={UserCheck} />} />
+            <Route path="/dashboard/my-school"    element={<ComingSoon title="My School" icon={Building2} />} />
           </Route>
         </Route>
 
-        {/* Legacy redirects: old /my-body etc. -> /dashboard/my-body */}
-        <Route path="/my-body"     element={<Navigate to="/dashboard/my-body"     replace />} />
+        {/* Legacy redirects: old short paths -> /dashboard/* */}
+        <Route path="/my-body"     element={<LegacyBodyRedirect />} />
         <Route path="/my-game"     element={<Navigate to="/dashboard/my-game"     replace />} />
         <Route path="/my-protocol" element={<Navigate to="/dashboard/my-protocol" replace />} />
         <Route path="/chat"        element={<Navigate to="/dashboard/chat"        replace />} />

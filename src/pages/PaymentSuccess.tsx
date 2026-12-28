@@ -46,7 +46,7 @@ export function PaymentSuccess() {
       if (data?.subscription_status && PAID.has(data.subscription_status)) {
         setStatus('ready')
         // Tiny delay so the success state is visible
-        setTimeout(() => navigate('/dashboard/my-body', { replace: true }), 600)
+        setTimeout(() => navigate('/dashboard/my-game', { replace: true }), 600)
         return
       }
 
@@ -101,7 +101,7 @@ export function PaymentSuccess() {
                 Check again
               </button>
               <button
-                onClick={() => navigate('/dashboard/my-body', { replace: true })}
+                onClick={() => navigate('/dashboard/my-game', { replace: true })}
                 className="w-full py-3 bg-transparent border border-warm-white/20 text-warm-white/70 rounded-xl font-semibold text-sm hover:bg-warm-white/5 transition-colors"
               >
                 Continue to dashboard

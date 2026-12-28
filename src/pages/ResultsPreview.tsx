@@ -71,7 +71,7 @@ export function ResultsPreview() {
       // incident 2026-06-10 — historically 'trialing' was seeded client-side,
       // which bypassed checkout entirely).
       if (userRow?.subscription_status === 'active' || userRow?.subscription_status === 'trialing') {
-        navigate('/dashboard/my-body', { replace: true })
+        navigate('/dashboard/my-game', { replace: true })
         return
       }
 

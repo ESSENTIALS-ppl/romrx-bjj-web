@@ -20,7 +20,7 @@ export function Login() {
   const [linkExpired] = useState(() => new URLSearchParams(window.location.search).get('error') === 'link_expired')
 
   useEffect(() => {
-    if (session) navigate('/dashboard/my-body', { replace: true })
+    if (session) navigate('/dashboard/my-game', { replace: true })
   }, [session, navigate])
 
   // Restore cooldown from localStorage on mount

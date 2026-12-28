@@ -56,8 +56,7 @@ ok('no page links to the old /onboarding/assessment any more', () => {
     .filter((p) => /(href=|navigate\()\s*\{?\s*["'`]\/onboarding\/assessment/.test(readFileSync(p, 'utf8')));
   assert.deepEqual(hits, []);
 });
-ok('entry points use the hand-off (MyBody, MyProtocol, ResultsPreview, Settings x3)', () => {
-  assert.match(src('src/pages/MyBody.tsx'), /action={<a href={BASE_ASSESSMENT_HREF} className="btn-primary text-sm">Get started<\/a>}/);
+ok('entry points use the hand-off (MyProtocol, ResultsPreview, Settings x3)', () => {
   assert.match(src('src/pages/MyProtocol.tsx'), /onClick={goToBaseAssessment}/);
   assert.match(src('src/pages/ResultsPreview.tsx'), /<button onClick={goToBaseAssessment} className="btn-primary">Take Assessment<\/button>/);
   assert.equal((src('src/pages/Settings.tsx').match(/href={BASE_ASSESSMENT_HREF}/g) || []).length, 3);

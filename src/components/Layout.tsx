@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
 import { useSport } from '../sports/SportProvider'
@@ -15,6 +15,10 @@ import {
   GraduationCap,
   Trophy,
   Syringe,
+  Dumbbell,
+  ExternalLink,
+  Menu,
+  X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { SportConfig } from '../sports/registry'
@@ -24,42 +28,34 @@ interface NavItem {
   icon: LucideIcon
   label: string
   end?: boolean
+  external?: boolean
+  comingSoon?: boolean
 }
 
 const ATHLETE_ONLY_ROUTES = [
-  '/dashboard/my-body',
   '/dashboard/my-game',
   '/dashboard/my-protocol',
 ]
 
-/**
- * Build the athlete nav based on the active sport's config.
- * - Section labels (My Body / My Game / My Protocol) come from sport_config.
- * - Game tab is hidden if game_label is null (e.g. General has no game).
- * - School tab is hidden if has_schools = false.
- */
+/** My Body lives only in ROMRx Base. */
+const BASE_MY_BODY: NavItem = {
+  to: 'https://romrx.io/app',
+  icon: Dumbbell,
+  label: 'My Body',
+  external: true,
+}
+
 function buildAthleteNav(sport: SportConfig): NavItem[] {
   const items: NavItem[] = []
-  // Hidden: My Body + My Protocol are ROMRx Base-only now. Full cleanup tracked in Notion post-migration.
-  // if (sport.body_label) {
-  //   items.push({ to: '/dashboard/my-body', icon: Dumbbell, label: sport.body_label })
-  // }
   if (sport.game_label) {
     items.push({ to: '/dashboard/my-game', icon: Layers, label: sport.game_label })
   }
-  // Hidden: My Body + My Protocol are ROMRx Base-only now. Full cleanup tracked in Notion post-migration.
-  // if (sport.protocol_label) {
-  //   items.push({
-  //     to: '/dashboard/my-protocol',
-  //     icon: ClipboardList,
-  //     label: sport.protocol_label,
-  //   })
-  // }
+  items.push(BASE_MY_BODY)
   if (sport.has_coach_portal) {
-    items.push({ to: '/dashboard/my-coach', icon: UserCheck, label: 'My Coach' })
+    items.push({ to: '/dashboard/my-coach', icon: UserCheck, label: 'My Coach', comingSoon: true })
   }
   if (sport.has_schools) {
-    items.push({ to: '/dashboard/my-school', icon: Building2, label: 'My School' })
+    items.push({ to: '/dashboard/my-school', icon: Building2, label: 'My School', comingSoon: true })
   }
   items.push({ to: '/dashboard/chat', icon: MessageSquare, label: 'ROMBot' })
   items.push({ to: '/dashboard/settings', icon: Settings, label: 'Settings' })
@@ -118,14 +114,15 @@ export function Layout() {
   const navigate = useNavigate()
   const location = useLocation()
   const isCoach = profile?.portal_role === 'coach'
+  const headerRef = useRef<HTMLElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const nav = useMemo(
     () => (isCoach ? buildCoachNav(activeSport) : buildAthleteNav(activeSport)),
     [isCoach, activeSport],
   )
 
-  // 2-row header at phone width so every nav label fits. Always on (audit 2026-12-15), so a flag-OFF build keeps the fitted nav too.
-  const fitNav = true
   const theme = useMemo(() => getThemeClasses(activeSport.theme_accent), [activeSport.theme_accent])
 
   // Redirect coaches away from athlete-only pages
@@ -136,45 +133,139 @@ export function Layout() {
     }
   }, [isCoach, location.pathname, navigate])
 
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    const onPointer = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const onResize = () => {
+      if (desktop.matches) setMenuOpen(false)
+    }
+    window.addEventListener('popstate', onPop)
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointer)
+    desktop.addEventListener('change', onResize)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointer)
+      desktop.removeEventListener('change', onResize)
+    }
+    function onPop() {
+      setMenuOpen(false)
+    }
+  }, [menuOpen])
+
   const handleSignOut = async () => {
+    setMenuOpen(false)
     await signOut()
     navigate('/')
   }
 
+  const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2'
+
+  const renderLinks = (mobile: boolean) => nav.map(({ to, icon: Icon, label, end: isEnd, external, comingSoon }) => {
+    const base = cn(
+      'flex items-center whitespace-nowrap font-medium transition-colors shrink-0 min-h-[44px]',
+      focusRing,
+      mobile ? 'w-full gap-3 px-4 py-2 rounded-xl text-base' : 'gap-1.5 px-3 py-1.5 rounded-full text-sm',
+    )
+    const content = (isActive: boolean) => (
+      <>
+        <Icon size={mobile ? 18 : 14} aria-hidden="true" className={mobile ? 'shrink-0' : 'hidden lg:block shrink-0'} />
+        <span>{label}</span>
+        {comingSoon && (
+          <span className={cn(
+            'inline-flex items-center rounded-full font-semibold whitespace-nowrap',
+            mobile ? 'ml-auto px-2.5 py-1 text-xs' : 'px-1.5 py-0.5 text-[11px] leading-none',
+            isActive ? 'bg-white text-charcoal' : 'bg-slate-100 text-charcoal',
+          )}>
+            {mobile ? 'Coming Soon' : 'Soon'}
+          </span>
+        )}
+        {external && <ExternalLink size={mobile ? 16 : 12} aria-hidden="true" className={cn('shrink-0', mobile && 'ml-auto')} />}
+      </>
+    )
+    if (external) {
+      return (
+        <a key={to} href={to} onClick={() => setMenuOpen(false)} className={cn(base, 'text-charcoal-light', theme.hover)}>
+          {content(false)}
+        </a>
+      )
+    }
+    return (
+      <NavLink
+        key={to}
+        to={to}
+        end={isEnd}
+        onClick={() => setMenuOpen(false)}
+        className={({ isActive }) => cn(base, isActive ? theme.activeBg : cn('text-charcoal-light', theme.hover))}
+      >
+        {({ isActive }) => content(isActive)}
+      </NavLink>
+    )
+  })
+
   return (
     <div className="min-h-screen flex flex-col bg-surface">
       {/* Top nav */}
-      <header className={cn('sticky top-0 z-10 bg-white border-b', theme.border)}>
-        <div className={cn('max-w-5xl mx-auto px-4 flex items-center h-14 gap-1', fitNav && 'h-auto flex-wrap py-1.5 sm:h-14 sm:flex-nowrap sm:py-0')}>
-          <span className={cn('font-display font-bold mr-4 text-base', theme.brand, fitNav && 'flex-1 sm:flex-none')}>
-            ROMRx · {activeSport.short_name}
+      <header ref={headerRef} className={cn('sticky top-0 bg-white border-b', menuOpen ? 'z-[60]' : 'z-10', theme.border)}>
+        <div className={cn(isCoach ? 'max-w-7xl' : 'max-w-5xl', 'mx-auto px-4 flex flex-nowrap items-center justify-between h-14 gap-3')}>
+          <span className={cn('font-display font-bold text-base whitespace-nowrap shrink-0', theme.brand)}>
+            ROMRx +BJJ
           </span>
-          <nav className={cn('flex gap-1 flex-1 overflow-x-auto scrollbar-none', fitNav && 'order-3 w-full basis-full flex-wrap overflow-visible sm:order-none sm:w-auto sm:basis-auto sm:flex-nowrap sm:overflow-x-auto')}>
-            {nav.map(({ to, icon: Icon, label, end: isEnd }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={isEnd}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors',
-                    fitNav && 'min-h-[44px] px-1.5 text-xs sm:px-3 sm:text-sm [&>svg]:hidden sm:[&>svg]:block',
-                    isActive ? theme.activeBg : cn('text-charcoal-light', theme.hover),
-                  )
-                }
-              >
-                <Icon size={14} />
-                {label}
-              </NavLink>
-            ))}
+          <nav aria-label="Main navigation" className="hidden md:flex flex-nowrap items-center justify-end gap-1 flex-1 min-w-0">
+            {renderLinks(false)}
           </nav>
           <button
+            type="button"
             onClick={handleSignOut}
-            className={cn('ml-2 p-2 rounded-full text-charcoal-light hover:bg-red-50 hover:text-red-600 transition-colors', fitNav && 'order-2 min-h-[44px] min-w-[44px] flex items-center justify-center sm:order-none')}
+            className={cn('hidden md:flex shrink-0 min-h-[44px] min-w-[44px] p-2 items-center justify-center rounded-full text-charcoal-light hover:bg-red-50 hover:text-red-600 transition-colors', focusRing)}
             title="Sign out"
+            aria-label="Sign out"
           >
-            <LogOut size={16} />
+            <LogOut size={16} aria-hidden="true" />
           </button>
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className={cn('md:hidden flex shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-charcoal hover:bg-surface transition-colors', focusRing)}
+          >
+            {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          </button>
+        </div>
+
+        <div
+          id="mobile-navigation"
+          hidden={!menuOpen}
+          className={cn('md:hidden absolute left-0 right-0 top-full bg-white border-b shadow-lg max-h-[calc(100dvh-57px)] overflow-y-auto', theme.border)}
+        >
+          <nav aria-label="Main navigation" className="px-3 py-3 flex flex-col gap-1">
+            {renderLinks(true)}
+            <div className={cn('mt-2 pt-2 border-t', theme.border)}>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className={cn('w-full min-h-[44px] flex items-center gap-3 px-4 py-2 rounded-xl text-base font-medium text-charcoal-light hover:bg-red-50 hover:text-red-600 transition-colors', focusRing)}
+              >
+                <LogOut size={18} aria-hidden="true" />
+                Sign out
+              </button>
+            </div>
+          </nav>
         </div>
       </header>
 
