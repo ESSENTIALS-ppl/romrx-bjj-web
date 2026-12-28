@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import { PageHeader } from '../components/PageHeader'
 import { Spinner } from '../components/Spinner'
 import { cn } from '../lib/utils'
+import { CANCELLATION_COPY } from '../lib/cancellation'
 import {
   User, Lock, CreditCard, Bell, HelpCircle, LogOut,
   Trash2, CheckCircle2, AlertTriangle, ExternalLink, MessageSquarePlus,
@@ -293,7 +294,7 @@ export function CoachSettings() {
           </button>
         </div>
         <p className="text-[11px] text-charcoal-light">
-          Billing is managed securely through Stripe. Cancellation takes effect at the end of your current period.
+          Billing is managed securely through Stripe. {CANCELLATION_COPY}
         </p>
       </Section>
 

@@ -24,5 +24,14 @@ export function getTechniqueRepo(): TechniqueRepo | null {
   return repo
 }
 
+let demoRepo: TechniqueRepo | null = null
+
+/** Public demo always uses local sample data, even when the signed-in library uses Supabase. */
+export function getTechniqueDemoRepo(): TechniqueRepo | null {
+  if (!isTechniqueLibraryOn(readEnv())) return null
+  if (!demoRepo) demoRepo = createMockRepo()
+  return demoRepo
+}
+
 /** test hook */
-export function __resetTechniqueRepo(): void { repo = null }
+export function __resetTechniqueRepo(): void { repo = null; demoRepo = null }

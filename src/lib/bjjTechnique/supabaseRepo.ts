@@ -9,6 +9,7 @@ import type { BjjSystem, CompetencyLite, CompetencyState, DiaryEntry, Tag, TagKi
 import { VideoUrlError, parseYouTubeUrl } from './youtube'
 import { systemLinksFor } from './share'
 import { displayName, isNewTechnique } from './content'
+import { normalizeJudoName } from '../judoNames'
 import { slugify } from './systemContent'
 
 type Row = Record<string, unknown>
@@ -38,7 +39,7 @@ export function createSupabaseRepo(sb: SupabaseClient): TechniqueRepo {
     return t
   }
   const toTag = (r: Row): Tag => ({ id: s(r.id), slug: s(r.slug), label: s(r.label), kind: s(r.kind) as TagKind, isSystem: r.user_id == null })
-  const toEntry = (r: Row): DiaryEntry => ({ id: s(r.id), techniqueCode: s(r.technique_code), techniqueName: s(r.technique_name), entryDate: s(r.entry_date), body: s(r.body), createdAt: s(r.created_at), updatedAt: s(r.updated_at) })
+  const toEntry = (r: Row): DiaryEntry => ({ id: s(r.id), techniqueCode: s(r.technique_code), techniqueName: normalizeJudoName(s(r.technique_name)), entryDate: s(r.entry_date), body: s(r.body), createdAt: s(r.created_at), updatedAt: s(r.updated_at) })
   const toVideo = (r: Row): VideoLink => ({ id: s(r.id), techniqueCode: s(r.technique_code), url: s(r.url), videoId: s(r.video_id), kind: s(r.kind) as VideoKind, title: r.title == null ? null : s(r.title), createdAt: s(r.created_at) })
 
   const loadSystems = async (): Promise<BjjSystem[]> => {
@@ -50,7 +51,7 @@ export function createSupabaseRepo(sb: SupabaseClient): TechniqueRepo {
     fail(e1); fail(e2); fail(e3)
     return (sys ?? []).map((x: Row) => ({
       id: s(x.id), name: s(x.name), description: x.description == null ? null : s(x.description), isStarter: x.user_id == null,
-      nodes: (nodes ?? []).filter((n: Row) => n.system_id === x.id).map((n: Row) => ({ id: s(n.id), techniqueCode: n.technique_code == null ? null : s(n.technique_code), label: s(n.label) })),
+      nodes: (nodes ?? []).filter((n: Row) => n.system_id === x.id).map((n: Row) => ({ id: s(n.id), techniqueCode: n.technique_code == null ? null : s(n.technique_code), label: normalizeJudoName(s(n.label)) })),
       edges: (edges ?? []).filter((e: Row) => e.system_id === x.id).map((e: Row) => ({ id: s(e.id), fromNodeId: s(e.from_node_id), toNodeId: s(e.to_node_id), label: e.label == null ? null : s(e.label) })),
     }))
   }
@@ -202,7 +203,7 @@ export function createSupabaseRepo(sb: SupabaseClient): TechniqueRepo {
     async listDrills() {
       const { data, error } = await sb.from('drill_sessions').select('technique_name, category, drilled_at').eq('sport', 'bjj').order('drilled_at', { ascending: false }).limit(1000)
       fail(error)
-      return ((data ?? []) as Row[]).map(r => ({ techniqueName: s(r.technique_name), category: s(r.category), drilledAt: s(r.drilled_at) }))
+      return ((data ?? []) as Row[]).map(r => ({ techniqueName: normalizeJudoName(s(r.technique_name)), category: s(r.category), drilledAt: s(r.drilled_at) }))
     },
     async logDrill(code, notes) {
       const user_id = await userId()

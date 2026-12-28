@@ -5,7 +5,8 @@ import { PageHeader } from '../components/PageHeader'
 import { SectionCard } from '../components/SectionCard'
 import { Spinner } from '../components/Spinner'
 import { EmptyState } from '../components/EmptyState'
-import { cn, beltColor } from '../lib/utils'
+import { cn, beltColor, formatJoint } from '../lib/utils'
+import { normalizeJudoName, BELT_REFERENCE_NOTE } from '../lib/judoNames'
 import { supabase } from '../lib/supabase'
 import {
   Users, Flame, FileText, Search, X, Printer,
@@ -113,6 +114,7 @@ function jointDotColor(gap: number): string {
   return 'bg-green-tier'
 }
 function formatJointName(j: string): string {
+  if (j.includes(':')) return formatJoint(j)
   return j.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 }
 function groupTechniques(techniques: TechniqueItem[]): Record<string, Record<string, TechniqueItem[]>> {
@@ -227,8 +229,8 @@ function ReadinessPill({ t }: { t: { green: number; yellow: number; red: number;
 }
 function BeltBadge({ belt }: { belt: string }) {
   return (
-    <span className={cn('text-[11px] px-2 py-0.5 rounded-full font-semibold capitalize', beltColor(belt.toLowerCase()))}>
-      {belt}
+    <span title={BELT_REFERENCE_NOTE} className={cn('text-[11px] px-2 py-0.5 rounded-full font-semibold capitalize', beltColor(belt.toLowerCase()))}>
+      {belt} belt (profile context)
     </span>
   )
 }
@@ -1064,7 +1066,7 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
             className={cn('w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-all',
               selectedCode ? 'border-teal bg-teal/5' : 'border-teal-light bg-white hover:border-teal/30')}>
             <span className={cn('text-sm', selectedCode ? 'text-charcoal font-semibold' : 'text-charcoal-light')}>
-              {selectedCode ? (selectedTech?.technique_name ?? selectedCode) : 'Choose a technique...'}
+              {selectedCode ? (normalizeJudoName(selectedTech?.technique_name ?? '') || selectedCode) : 'Choose a technique...'}
             </span>
             <ChevronDown size={14} className={cn('text-charcoal-light transition-transform shrink-0', dropdownOpen && 'rotate-180')} />
           </button>
@@ -1079,6 +1081,7 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
                     <div key={belt}>
                       <div className="px-4 py-2 bg-surface border-b border-teal-light/50 sticky top-0">
                         <span className={cn('text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full', beltColor(belt.toLowerCase()))}>{belt} Belt</span>
+                        <p className="text-[11px] text-charcoal-light mt-1">{BELT_REFERENCE_NOTE}</p>
                       </div>
                       {Object.entries(types).map(([typeName, items]) => (
                         <div key={typeName}>
@@ -1089,7 +1092,7 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
                             <button key={t.code} onClick={() => handleSelectCode(t.code)}
                               className={cn('w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-surface transition-colors border-b border-teal-light/30 last:border-0',
                                 selectedCode === t.code && 'bg-teal/5')}>
-                              <span className="text-sm text-charcoal leading-snug">{t.technique_name}</span>
+                              <span className="text-sm text-charcoal leading-snug">{normalizeJudoName(t.technique_name)}</span>
                             </button>
                           ))}
                         </div>
@@ -1110,7 +1113,7 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
           {/* Header */}
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-display font-bold text-charcoal text-base">{warmup.technique_name}</p>
+              <p className="font-display font-bold text-charcoal text-base">{normalizeJudoName(warmup.technique_name)}</p>
               <div className="flex flex-wrap gap-1.5 mt-1.5">
                 <BeltBadge belt={warmup.belt} />
                 {warmup.primary_joints.split(',').map(j => j.trim()).filter(Boolean).map(j => (
@@ -1164,8 +1167,8 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
             <button
               onClick={() => {
                 if (!warmup) return
-                onAddToJournal(warmup.code, warmup.technique_name, warmup.technique_type, sessionNotes)
-                setLoggedMsg(`Logged: ${warmup.technique_name}`)
+                onAddToJournal(warmup.code, normalizeJudoName(warmup.technique_name), warmup.technique_type, sessionNotes)
+                setLoggedMsg(`Logged: ${normalizeJudoName(warmup.technique_name)}`)
                 setSessionNotes('')
                 setTimeout(() => setLoggedMsg(''), 3000)
               }}
@@ -1299,7 +1302,7 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
             <button onClick={() => setDropOpen(o => !o)} className={cn('w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-all',
               selectedCode ? 'border-teal bg-teal/5' : 'border-teal-light bg-white hover:border-teal/30')}>
               <span className={cn('text-sm', selectedCode ? 'text-charcoal font-semibold' : 'text-charcoal-light')}>
-                {selectedCode ? (selectedTech?.technique_name ?? selectedCode) : 'Select a technique you taught...'}
+                {selectedCode ? (normalizeJudoName(selectedTech?.technique_name ?? '') || selectedCode) : 'Select a technique you taught...'}
               </span>
               <ChevronDown size={14} className={cn('text-charcoal-light shrink-0 transition-transform', dropOpen && 'rotate-180')} />
             </button>
@@ -1311,6 +1314,7 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
                     <div key={belt}>
                       <div className="px-4 py-2 bg-surface border-b border-teal-light/50 sticky top-0">
                         <span className={cn('text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full', beltColor(belt.toLowerCase()))}>{belt} Belt</span>
+                        <p className="text-[11px] text-charcoal-light mt-1">{BELT_REFERENCE_NOTE}</p>
                       </div>
                       {Object.entries(types).map(([typeName, items]) => (
                         <div key={typeName}>
@@ -1318,7 +1322,7 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
                           {items.map(t => (
                             <button key={t.code} onClick={() => { setSelectedCode(t.code); setDropOpen(false) }}
                               className={cn('w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-surface transition-colors border-b border-teal-light/30 last:border-0', selectedCode === t.code && 'bg-teal/5')}>
-                              <span className="text-sm text-charcoal">{t.technique_name}</span>
+                              <span className="text-sm text-charcoal">{normalizeJudoName(t.technique_name)}</span>
                             </button>
                           ))}
                         </div>
@@ -1368,7 +1372,7 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
             {entries.slice(0, 20).map(e => (
               <div key={e.id} className="flex items-start justify-between gap-3 text-xs py-2 border-b border-teal-light/40 last:border-0">
                 <div className="min-w-0">
-                  <p className="font-semibold text-charcoal truncate">{e.technique_name}</p>
+                  <p className="font-semibold text-charcoal truncate">{normalizeJudoName(e.technique_name)}</p>
                   {e.notes && <p className="text-charcoal-light mt-0.5 truncate">{e.notes}</p>}
                 </div>
                 <div className="shrink-0 flex flex-col items-end gap-1">

@@ -127,3 +127,16 @@ export function applyUnratedRule<T extends EligibilityLike>(
     return t === r.tier ? r : { ...r, tier: t as string }
   })
 }
+
+/** Count only techniques that actually have a rating. */
+export function countTechniqueRatings(rows: ReadonlyArray<{ tier: string | null | undefined }>): { rated: number; unrated: number } {
+  let unrated = 0
+  for (const row of rows) if (isUnratedTier(row.tier)) unrated++
+  return { rated: rows.length - unrated, unrated }
+}
+
+export function formatTechniqueRatingCounts(rows: ReadonlyArray<{ tier: string | null | undefined }>): string {
+  const { rated, unrated } = countTechniqueRatings(rows)
+  if (unrated > 0) return rated + ' rated, ' + unrated + ' unrated'
+  return rated + (rated === 1 ? ' technique rated' : ' techniques rated')
+}

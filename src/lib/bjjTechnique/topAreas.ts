@@ -2,6 +2,7 @@
 // Internal sort keys are never shown, named or saved. No score, no grade, no diagnosis.
 import type { CompetencyLite, CompetencyState, DrillLite, TechniqueSummary, TopArea, TopAreasResult } from './types'
 import { POSITIONS, TAGS_BY_CODE, capitalize } from './content'
+import { normalizeJudoName } from '../judoNames'
 
 const DAY = 86400000
 export const COMPETENCY_WORD: Record<Exclude<CompetencyState, 'none'>, string> = {
@@ -39,7 +40,7 @@ export function computeTopAreas(args: {
   const byName = new Map(args.techniques.map(t => [t.name, t.code]))
   const comp = new Map(args.competency.map(c => [c.techniqueCode, c.state]))
   const dated = args.drills
-    .map(d => ({ code: byName.get(d.techniqueName) ?? byName.get(d.techniqueName.replace(/\s*\u2192\s*/g, ' to ')) ?? null, t: Date.parse(d.drilledAt) }))
+    .map(d => ({ code: byName.get(normalizeJudoName(d.techniqueName)) ?? byName.get(normalizeJudoName(d.techniqueName).replace(/\s*\u2192\s*/g, ' to ')) ?? null, t: Date.parse(d.drilledAt) }))
     .filter((d): d is { code: string; t: number } => d.code !== null && Number.isFinite(d.t) && d.t <= now + DAY)
   if (args.drills.length === 0) return { status: 'empty' }
   const last30 = dated.filter(d => d.t >= now - 30 * DAY)

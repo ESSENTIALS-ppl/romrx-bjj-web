@@ -1,3 +1,4 @@
+import { normalizeJudoName } from '../judoNames'
 // GENERATED from QUINN-CONTENT-v2.md (sha256 211ac8ae...). Replaces v1.
 // Tags for all 132 live +BJJ techniques plus 7 NEW escapes (Quinn NEW-E1..NEW-E7 mapped to WE1..WE7).
 // WD1-WD8 (live, not in Quinn's table) are tagged type escape only; WS9 (live) from its name.
@@ -587,7 +588,7 @@ export function noteTagFor(code: string): string | null {
 }
 
 export function displayName(code: string, seedName: string): string {
-  return DISPLAY_NAMES[code] ?? seedName
+  return DISPLAY_NAMES[code] ?? normalizeJudoName(seedName)
 }
 
 export function capitalize(s: string): string {

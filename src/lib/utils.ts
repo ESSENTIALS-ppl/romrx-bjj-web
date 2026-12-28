@@ -61,6 +61,24 @@ const JOINT_NAMES: Record<string, string> = {
 }
 
 export function formatJoint(key: string): string {
+  const gate = /^\s*([a-z][a-z0-9_]*)\s*:\s*(.+?)\s*$/i.exec(key)
+  if (gate) {
+    const joint = gate[1].toLowerCase()
+    const detail = gate[2]
+    const label = formatJoint(joint)
+    const isCm = joint === 'ankle_df' || joint.startsWith('ankle_df_')
+    const value = (n: string) => isCm ? n + ' cm' : n + '°'
+    const measured = /^(-?\d+(?:\.\d+)?)\s*vs\s*(min|max)\s*(-?\d+(?:\.\d+)?)$/i.exec(detail)
+    if (measured) {
+      const target = value(measured[3])
+      return label + ': ' + value(measured[1]) + ' (target ' + (measured[2].toLowerCase() === 'min' ? target + '+' : 'up to ' + target) + ')'
+    }
+    const missing = /^(?:not_measured|skipped)(?:\s*\(\s*(?:min|max)\s*(-?\d+(?:\.\d+)?)\s*\))?$/i.exec(detail)
+    if (missing) {
+      return missing[1] != null ? label + ': Not measured (target ' + value(missing[1]) + '+)' : label + ': Not measured'
+    }
+    return label
+  }
   const m = /^(.*)_(l|r)$/.exec(key)
   const base = m ? m[1] : key
   const side = m ? ' (' + m[2].toUpperCase() + ')' : ''

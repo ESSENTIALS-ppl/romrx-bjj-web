@@ -1,11 +1,11 @@
 // /demo/techniques: public PREVIEW of the +BJJ Technique Library with sample data.
-// Renders ONLY when VITE_BJJ_TECHNIQUE_LIBRARY=on AND the data mode is mock. Otherwise redirects home.
+// Renders when VITE_BJJ_TECHNIQUE_LIBRARY=on, using local sample data in every data mode.
 // No auth, no Supabase calls, nothing saved to any account (localStorage on this device only).
 // Query: ?reset=1 clears the sample data; ?view=detail&code=WS8 | ?view=systems&system=starter-1;
 //        ?drills=many|one|few|none|tie switches the Top areas sample.
 import { useMemo, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
-import { getTechniqueRepo, MOCK_STORAGE_KEY, type DrillLite, type TechniqueRepo, type CompetencyLite } from '../lib/bjjTechnique'
+import { getTechniqueDemoRepo, MOCK_STORAGE_KEY, type DrillLite, type TechniqueRepo, type CompetencyLite } from '../lib/bjjTechnique'
 import { TechniqueLibrary } from '../components/bjjTechnique/TechniqueLibrary'
 
 const NAMES: Record<string, string> = {
@@ -30,16 +30,19 @@ function drillsFor(preset: string | null): { drills: DrillLite[]; competency: Co
 
 export function TechniqueDemo() {
   const [q] = useSearchParams()
-  const base = getTechniqueRepo()
+  const base = getTechniqueDemoRepo()
   // ?reset=1 wipes the sample data once per visit (not on every history step).
-  useState(() => { if (q.get('reset') === '1' && typeof window !== 'undefined') window.localStorage.removeItem(MOCK_STORAGE_KEY); return true })
+  useState(() => { if (q.get('reset') === '1' && typeof window !== 'undefined') {
+    try { window.localStorage.removeItem(MOCK_STORAGE_KEY) } catch { /* storage unavailable */ }
+  }
+  return true })
   const preset = q.get('drills')
   const repo = useMemo<TechniqueRepo | null>(() => {
     if (!base || base.mode !== 'mock') return null
     const p = drillsFor(preset)
     return p ? { ...base, mode: base.mode, listDrills: async () => p.drills, listCompetency: async () => p.competency } : base
   }, [base, preset])
-  if (!repo) return <Navigate to="/" replace />
+  if (!repo) return <Navigate to="/login" replace />
   // Old preset links (?view=detail&code=WS8, ?view=systems&system=starter-1) become the URL state the library reads (lv, lc, ls).
   if (q.get('view') && !q.get('lv')) {
     const n = new URLSearchParams(q)

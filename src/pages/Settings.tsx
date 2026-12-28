@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { MessageSquarePlus } from 'lucide-react'
 import { beltColor, cn } from '../lib/utils'
+import { CANCELLATION_COPY } from '../lib/cancellation'
 import { FeedbackWidget } from '../components/FeedbackWidget'
 import {
   requestAccountDeletion, deletionErrorCopy, DELETION_BUTTON_LABEL, DELETION_SUCCESS_COPY,
@@ -553,6 +554,9 @@ function AthleteSettings() {
                 </button>
               ))}
             </div>
+            <p className="text-xs text-charcoal-light mt-2">
+              Your belt is profile context only. It does not determine which techniques are legal in competition. Check your academy and competition rules.
+            </p>
             {currentCoach && (
               <p className="text-xs text-charcoal-light mt-2">
                 Your coach manages your belt. {currentCoach.full_name ?? currentCoach.email} can promote you from the team dashboard.
@@ -747,13 +751,14 @@ function AthleteSettings() {
               <p className="text-sm text-charcoal-light">Plan</p>
               <span className="text-xs bg-teal-light text-teal font-semibold px-3 py-1 rounded-xl text-right max-w-[70%]">
                 {!profile?.subscription_tier || profile.subscription_tier === 'free'
-                  ? 'Free through March 1, 2027. Then $60/yr from March 1, 2027, renews yearly until you cancel. Canceling ends your access right away.'
+                  ? 'Free through March 1, 2027. Then $60/yr from March 1, 2027, renews yearly until you cancel.'
                   : profile.subscription_tier}
               </span>
             </div>
             {(profile?.sports_enabled ?? []).includes('bjj') && (
-              <p className="text-xs text-charcoal-light">ROMRx +BJJ add-on: $149/yr, renews yearly. Canceling Base also cancels it.</p>
+              <p className="text-xs text-charcoal-light">ROMRx +BJJ is a separate product: $149/yr, renews yearly. Canceling ROMRx Base also cancels ROMRx +BJJ.</p>
             )}
+            <p className="text-xs text-charcoal-light" data-testid="cancellation-policy">{CANCELLATION_COPY}</p>
 
             <div className="flex items-center justify-between">
               <p className="text-sm text-charcoal-light">Status</p>

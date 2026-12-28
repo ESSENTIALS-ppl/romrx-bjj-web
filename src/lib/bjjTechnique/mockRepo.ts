@@ -7,6 +7,7 @@ import { slugify, starterSystems, systemTagIdsFor, systemTags } from './systemCo
 import { VideoUrlError, parseYouTubeUrl } from './youtube'
 import { systemLinksFor } from './share'
 import { displayName, isNewTechnique } from './content'
+import { normalizeJudoName } from '../judoNames'
 
 export const MOCK_STORAGE_KEY = 'romrx.bjjTechnique.mock.v1'
 
@@ -95,7 +96,7 @@ export function createMockRepo(opts: { kv?: KV; now?: () => Date; seed?: boolean
       const note: TechniqueNote = { techniqueCode: code, body: cleanText(body, NOTE_MAX), updatedAt: now().toISOString() }
       s.notes = [...s.notes.filter(n => n.techniqueCode !== code), note]; save(s); return note
     },
-    async listDiary(code) { return sortDiary(load().diary.filter(d => d.techniqueCode === code)) },
+    async listDiary(code) { return sortDiary(load().diary.filter(d => d.techniqueCode === code).map(d => ({ ...d, techniqueName: normalizeJudoName(d.techniqueName) }))) },
     async addDiaryEntry(code, input) {
       known(code)
       if (!isYmd(input.entryDate)) throw new Error('bad_date')
@@ -125,7 +126,7 @@ export function createMockRepo(opts: { kv?: KV; now?: () => Date; seed?: boolean
       s.videos.push(v); save(s); return v
     },
     async removeVideo(id) { const s = load(); s.videos = s.videos.filter(v => v.id !== id); save(s) },
-    async listSystems() { return allSystems(load()) },
+    async listSystems() { return allSystems(load()).map(sys => ({ ...sys, nodes: sys.nodes.map(n => ({ ...n, label: normalizeJudoName(n.label) })) })) },
     async createSystem(input: NewSystemInput) {
       const s = load()
       const name = cleanText(input.name, 80)
@@ -149,7 +150,7 @@ export function createMockRepo(opts: { kv?: KV; now?: () => Date; seed?: boolean
       s.userSystems[i] = sys; save(s); return sys
     },
     async deleteSystem(id) { const s = load(); s.userSystems = s.userSystems.filter(x => x.id !== id); save(s) },
-    async listDrills(): Promise<DrillLite[]> { return [...(load().loggedDrills ?? []), ...(opts.seed === false ? [] : mockDrills(now()))] },
+    async listDrills(): Promise<DrillLite[]> { return [...(load().loggedDrills ?? []), ...(opts.seed === false ? [] : mockDrills(now()))].map(d => ({ ...d, techniqueName: normalizeJudoName(d.techniqueName) })) },
     async logDrill(code) {
       known(code)
       const s = load()

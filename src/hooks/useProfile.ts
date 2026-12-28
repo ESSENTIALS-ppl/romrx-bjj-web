@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { normalizeJudoName } from '../lib/judoNames'
 import { latestPerTechnique } from '../lib/eligibility'
 import { applyUnratedRule, TECHNIQUE_MIN_COLUMNS, type TechniqueMinimums } from '../lib/techniqueUnrated'
 
@@ -141,6 +142,13 @@ export function useProfile(userId: string | undefined) {
       } else {
         eligibilityRows = applyUnratedRule(eligibilityRows, null, null)
       }
+
+      eligibilityRows = eligibilityRows.map(row => {
+        const t = row.techniques
+        if (!t || typeof t.name !== 'string') return row
+        const name = normalizeJudoName(t.name)
+        return name === t.name ? row : { ...row, techniques: { ...t, name } }
+      })
 
       setProfile(result.profile)
       setAssessment(result.assessment)

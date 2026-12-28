@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { Spinner } from '../components/Spinner'
 import { ownedBaseUrl } from '../lib/utils'
 import { isUnratedTier } from '../lib/techniqueUnrated'
+import { normalizeJudoName } from '../lib/judoNames'
 
 export function ShareView() {
   const { slug } = useParams<{ slug: string }>()
@@ -46,7 +47,7 @@ export function ShareView() {
               <div key={i} className="flex items-center gap-3 p-3 bg-surface rounded-xl">
                 <span className="w-6 h-6 rounded-full bg-teal/10 text-teal text-xs font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
                 <div>
-                  <p className="text-sm font-semibold text-charcoal">{t.name}</p>
+                  <p className="text-sm font-semibold text-charcoal">{normalizeJudoName(t.name)}</p>
                   <p className="text-xs text-charcoal-light">{t.category}</p>
                 </div>
                 <span className={`ml-auto text-xs font-bold px-2 py-0.5 rounded-full ${t.tier === 'GREEN' ? 'bg-green-100 text-green-700' : t.tier === 'YELLOW' ? 'bg-yellow-100 text-yellow-700' : isUnratedTier(t.tier) ? 'bg-slate-100 text-slate-700' : 'bg-red-100 text-red-700'}`}>{isUnratedTier(t.tier) ? 'Unrated' : t.tier}</span>

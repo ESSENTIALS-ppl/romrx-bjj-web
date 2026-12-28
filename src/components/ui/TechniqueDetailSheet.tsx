@@ -170,8 +170,9 @@ export function TechniqueDetailSheet({
             </div>
             <div className="flex flex-wrap gap-1.5">
               <span className="text-[11px] bg-surface text-charcoal-light px-2 py-0.5 rounded-full capitalize">{tech.category}</span>
-              <span className={cn('text-[11px] px-2 py-0.5 rounded-full capitalize font-medium', beltColor(tech.belt))}>{tech.belt}</span>
+              <span className={cn('text-[11px] px-2 py-0.5 rounded-full capitalize font-medium', beltColor(tech.belt))}>{tech.belt} belt reference</span>
             </div>
+            <p className="text-xs text-charcoal-light">Belt labels are reference context only. They do not indicate competition legality. Check your academy and competition rules.</p>
           </div>
 
           {/* 3–5. Instructional detail (null-safe: hidden entirely when no description) */}

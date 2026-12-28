@@ -10,6 +10,21 @@ import { cn } from '../lib/utils'
 import { useHipFlexCutover } from '../lib/hipFlexCutover'
 import { computePRS, readinessBand, PRS_BILATERAL } from '../lib/readiness'
 import { BAND_FULL, BAND_DESC } from '../lib/mobilityBands'
+import { resultsAccess, type ResultsAccess } from '../lib/resultsAccess'
+import type { Profile, SportEntitlement } from '../hooks/useProfile'
+import { ActiveBaseResults } from '../components/ActiveBaseResults'
+import { ResultsNav } from '../components/ResultsNav'
+
+async function loadResultsAccess(): Promise<ResultsAccess> {
+  try {
+    const { data, error } = await supabase.rpc('get_my_profile')
+    if (error || !data) return 'unknown'
+    const result = data as { profile: Profile | null; sport_entitlements?: SportEntitlement[] }
+    return resultsAccess(result.profile, result.sport_entitlements)
+  } catch {
+    return 'unknown'
+  }
+}
 
 const CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-checkout-session`
 
@@ -54,6 +69,8 @@ export function ResultsPreview() {
   const [loading, setLoading]       = useState(true)
   const [paying, setPaying]         = useState(false)
   const [error, setError]           = useState('')
+  const [access, setAccess]         = useState<ResultsAccess>('unknown')
+  const [attempt, setAttempt]       = useState(0)
 
   useEffect(() => {
     if (!user) return
@@ -75,6 +92,18 @@ export function ResultsPreview() {
         return
       }
 
+      // Read Base membership and sport entitlements through the same source as ProtectedRoute.
+      const currentAccess = await loadResultsAccess()
+      setAccess(currentAccess)
+      if (currentAccess === 'dashboard') {
+        navigate('/dashboard/my-game', { replace: true })
+        return
+      }
+      if (currentAccess === 'active-base' || currentAccess === 'unknown') {
+        setLoading(false)
+        return
+      }
+
       // Load latest assessment
       const { data } = await supabase
         .from('assessments')
@@ -87,13 +116,20 @@ export function ResultsPreview() {
       setAssessment(data ?? null)
       setLoading(false)
     })()
-  }, [user, navigate])
+  }, [user, navigate, attempt])
 
   const handleUnlock = async () => {
-    if (!session) return
+    if (!session || access !== 'checkout') return
     setPaying(true)
     setError('')
     try {
+      // Recheck before checkout so an active Base member is never charged again.
+      const currentAccess = await loadResultsAccess()
+      if (currentAccess !== 'checkout') {
+        setAccess(currentAccess)
+        if (currentAccess === 'dashboard') navigate('/dashboard/my-game', { replace: true })
+        return
+      }
       // Decision 3 (Jim, Dec 27 2026): Base-only checkout, no pack in the cart (see src/lib/baseCheckout.ts).
       // ROMRx Base and ROMRx +BJJ are separate products and separate charges.
       if (!user) return
@@ -112,6 +148,18 @@ export function ResultsPreview() {
   }
 
   if (loading) return <Spinner />
+
+  if (access === 'active-base') return <ActiveBaseResults />
+
+  if (access === 'unknown') return (
+    <div className="min-h-screen bg-charcoal">
+      <ResultsNav />
+      <main className="max-w-lg mx-auto px-4 py-10 text-center space-y-4">
+        <p role="alert" className="text-warm-white">We could not check your membership. Please try again.</p>
+        <button type="button" className="btn-primary min-h-[44px]" onClick={() => { setLoading(true); setAttempt(n => n + 1) }}>Try again</button>
+      </main>
+    </div>
+  )
 
   if (!assessment) return (
     <div className="min-h-screen bg-surface flex items-center justify-center px-4">

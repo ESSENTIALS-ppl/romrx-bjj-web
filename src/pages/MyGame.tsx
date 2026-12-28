@@ -14,10 +14,12 @@ import { TechniqueDetailSheet } from '../components/ui/TechniqueDetailSheet'
 import { getTechniqueRepo } from '../lib/bjjTechnique'
 import { TechniqueLibrary } from '../components/bjjTechnique/TechniqueLibrary'
 import { formatJoint, beltColor, cn } from '../lib/utils'
-import { isUnratedTier, UNRATED } from '../lib/techniqueUnrated'
+import { isUnratedTier, UNRATED, countTechniqueRatings, formatTechniqueRatingCounts } from '../lib/techniqueUnrated'
+import { MyGameColdStart, BELT_CONTEXT_NOTE } from '../components/MyGameColdStart'
 import { supabase } from '../lib/supabase'
+import { normalizeJudoName } from '../lib/judoNames'
 import {
-  Search, Layers, AlertTriangle, Swords, Shield,
+  Search, AlertTriangle, Swords, Shield,
   RefreshCw, ChevronDown, MapPin, Trophy, ArrowDown,
   Wand2, PenLine, CheckCircle2,
   Flame, Brain, Zap, Footprints, CircleDot,
@@ -159,7 +161,7 @@ function rowToSavedPlan(row: GamePlanRow): SavedPlan {
     description: row.description,
     createdAt: row.created_at,
     pathMode: row.path_mode,
-    techniques: row.techniques,
+    techniques: Array.isArray(row.techniques) ? row.techniques.map(t => t && typeof t.name === 'string' ? { ...t, name: normalizeJudoName(t.name) } : t) : row.techniques,
   }
 }
 
@@ -455,8 +457,8 @@ function FlowNode({
         <div className="px-4 py-3">
           <p className="text-sm font-semibold text-charcoal leading-snug">{step.tech.name}</p>
           <div className="flex gap-1.5 mt-2 flex-wrap items-center">
-            <span className={cn('text-[11px] px-2 py-0.5 rounded-full capitalize font-medium', beltColor(step.tech.belt))}>
-              {step.tech.belt}
+            <span title="Belt information is context only and does not indicate competition legality" className={cn('text-[11px] px-2 py-0.5 rounded-full capitalize font-medium', beltColor(step.tech.belt))}>
+              {step.tech.belt} belt reference
             </span>
             <TierBadge tier={effectiveTier} flag={step.tech.flag} size="sm" />
           </div>
@@ -519,7 +521,7 @@ function VisualFlow({
       .eq('game_plan_id', planId)
       .then(({ data }) => {
         const counts: Record<string, number> = {}
-        data?.forEach(d => { counts[d.technique_name] = (counts[d.technique_name] ?? 0) + 1 })
+        data?.forEach(d => { const name = normalizeJudoName(d.technique_name); counts[name] = (counts[name] ?? 0) + 1 })
         setDrillCounts(counts)
       })
   }, [planId])
@@ -632,7 +634,7 @@ function StepSelector({ category, eligible, selected, onSelect }: {
                 >
                   <div>
                     <p className="text-sm font-semibold text-charcoal leading-snug">{t.name}</p>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${beltColor(t.belt)}`}>{t.belt}</span>
+                    <span title="Belt information is context only and does not indicate competition legality" className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${beltColor(t.belt)}`}>{t.belt} belt reference</span>
                   </div>
                   <TierBadge tier={e.tier} flag={e.flag} size="sm" />
                 </button>
@@ -794,7 +796,7 @@ function TechCard({
       </div>
       <div className="flex flex-wrap gap-1.5">
         <span className="text-[11px] bg-surface text-charcoal-light px-2 py-0.5 rounded-full capitalize">{tech.category}</span>
-        <span className={`text-[11px] px-2 py-0.5 rounded-full capitalize font-medium ${beltColor(tech.belt)}`}>{tech.belt}</span>
+        <span title="Belt information is context only and does not indicate competition legality" className={`text-[11px] px-2 py-0.5 rounded-full capitalize font-medium ${beltColor(tech.belt)}`}>{tech.belt} belt reference</span>
       </div>
       {item.limiting_joints && item.limiting_joints.length > 0 && (
         <div className="pt-2 border-t border-teal-light/60">
@@ -1050,7 +1052,7 @@ function SavedPlanCard({
           {drillSessions.map(ds => (
             <div key={ds.id} className="flex items-start justify-between gap-2 text-xs bg-surface rounded-xl px-3 py-1.5">
               <div className="min-w-0">
-                <p className="font-medium text-charcoal truncate">{ds.technique_name}</p>
+                <p className="font-medium text-charcoal truncate">{normalizeJudoName(ds.technique_name)}</p>
                 {ds.notes && (
                   <p className="text-charcoal-light truncate mt-0.5">{ds.notes}</p>
                 )}
@@ -1399,7 +1401,7 @@ export function CoachPicksTab({ userId }: { userId: string | null }) {
             {pending.map(a => (
               <div key={a.id} className="bg-white rounded-2xl border border-teal-light p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-bold text-charcoal">{a.technique_name}</p>
+                  <p className="text-sm font-bold text-charcoal">{normalizeJudoName(a.technique_name)}</p>
                   <span className="text-[10px] bg-teal-light text-teal px-2 py-0.5 rounded-full font-semibold shrink-0">
                     {a.category}
                   </span>
@@ -1430,7 +1432,7 @@ export function CoachPicksTab({ userId }: { userId: string | null }) {
                 </button>
                 {showCompleted && completed.map(a => (
                   <div key={a.id} className="bg-surface rounded-2xl border border-teal-light p-4 space-y-1 opacity-60 mb-2">
-                    <p className="text-sm font-bold text-charcoal line-through">{a.technique_name}</p>
+                    <p className="text-sm font-bold text-charcoal line-through">{normalizeJudoName(a.technique_name)}</p>
                     <span className="text-[10px] bg-teal-light text-teal px-2 py-0.5 rounded-full font-semibold">
                       {a.category}
                     </span>
@@ -2004,12 +2006,9 @@ export function MyGame() {
 
   if (loading) return <Spinner />
 
-  if (eligibility.length === 0) return (
-    <EmptyState
-      icon={Layers}
-      title="No techniques rated yet"
-      description="Submit your ROM assessment to unlock your personalized game plan and flow generator."
-    />
+  const ratingCounts = countTechniqueRatings(eligibility)
+  if (ratingCounts.rated === 0) return (
+    <MyGameColdStart repo={techRepo} belt={profile?.belt} unrated={ratingCounts.unrated} />
   )
 
   const g = eligibility.filter(e => e.tier === 'GREEN' && !e.flag).length
@@ -2063,8 +2062,9 @@ export function MyGame() {
     <div className="space-y-5">
       <PageHeader
         title="My Game"
-        subtitle={`${eligibility.length} techniques rated · ${profile?.belt ?? 'white'} belt`}
+        subtitle={`${formatTechniqueRatingCounts(eligibility)} · ${profile?.belt ?? 'white'} belt`}
       />
+      <p className="text-xs text-charcoal-light" data-testid="belt-context">{BELT_CONTEXT_NOTE}</p>
       <p className="text-xs text-charcoal-light">Readiness colors compare your range of motion to what a position needs. They are not medical clearance and do not say whether a move is safe for you.</p>
 
       {/* Tier summary strip */}

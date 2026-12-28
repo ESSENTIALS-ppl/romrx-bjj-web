@@ -77,6 +77,7 @@ export function TechniqueLibrary({ repo, onLogDrill }: { repo: TechniqueRepo; on
         {groups.map(g => (
           <div key={g.id}>
             <p className="text-[11px] font-semibold text-charcoal-light uppercase tracking-wide mb-1">{g.label}</p>
+            {g.id === 'belt' && <p className="text-xs text-charcoal-light mb-1">Belt labels are reference context only, not competition legality. Check your academy and competition rules.</p>}
             <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
               {g.tags.map(t => <button key={t.id} type="button" aria-pressed={selected.includes(t.id)} onClick={() => toggle(t.id)} className={chip(selected.includes(t.id))}>{t.label}</button>)}
             </div>

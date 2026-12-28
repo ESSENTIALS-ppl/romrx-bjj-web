@@ -962,7 +962,7 @@
 {
 "id": "bd63893e-f648-40ee-a9b9-1220c1d97fe9",
 "code": "BT10",
-"name": "Circle Throw (Tomoenage)",
+"name": "Circle Throw (Tomoe Nage)",
 "category": "Throws",
 "hip_er_min": 32,
 "hip_ir_min": null,
@@ -1042,7 +1042,7 @@
 {
 "id": "83014121-1610-47f7-92ba-d12c41bfb632",
 "code": "BT3",
-"name": "Hip Wheel (Koshiguruma)",
+"name": "Hip Wheel (Koshi Guruma)",
 "category": "Throws",
 "hip_er_min": null,
 "hip_ir_min": 23,
@@ -1142,7 +1142,7 @@
 {
 "id": "5204cca3-296e-4331-bdfe-bc9205ccf941",
 "code": "BT8",
-"name": "Minor Inner Reap (Kouchigari)",
+"name": "Minor Inner Reap (Ko Uchi Gari)",
 "category": "Throws",
 "hip_er_min": 29,
 "hip_ir_min": null,
