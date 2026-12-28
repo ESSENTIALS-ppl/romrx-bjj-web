@@ -242,71 +242,83 @@
     .footer a { display: inline-flex; align-items: center; min-height: 44px; }
     a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #FFB347; outline-offset: 2px; }
   </style>
+  <link rel="stylesheet" href="/public-site.css">
+  <script src="/public-site.js" defer></script>
 </head>
-<body>
+<body class="pub-body">
 
-  <nav class="nav">
-    <a href="/" class="nav-logo">ROMRx +BJJ&#8482;</a>
-    <a href="/login" class="nav-sign-in">Sign In &rarr;</a>
-  </nav>
+  <header class="pub-header">
+    <div class="pub-header-inner">
+      <a href="/" class="pub-brand">ROMRx +BJJ</a>
+      <button type="button" class="pub-menu" aria-expanded="false" aria-controls="public-navigation" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <nav class="pub-links" id="public-navigation" aria-label="Main navigation">
+      <a href="/athletes">For Athletes</a>
+      <a href="/coaches">For Coaches</a>
+      <a href="/schools">For Schools</a>
+      <a href="/login" class="pub-signin">Sign In</a>
+      </nav>
+    </div>
+  </header>
 
-  <main class="hero">
-    <p class="hero-eyebrow">The Position Readiness Protocol&#8482;</p>
-    <h1>Position Readiness<br>for <span>Brazilian Jiu-Jitsu</span></h1>
-    <p class="hero-sub">A ROM-to-technique mapping tool for BJJ. Built for athletes who want to see how their range of motion lines up with their game.</p>
+  <main class="pub-main">
+    <p class="pub-status">The Position Readiness Protocol&#8482;</p>
+    <h1>Position Readiness<br class="pub-desktop-break"> for<br class="pub-mobile-break"> <span class="pub-nowrap">Brazilian Jiu-Jitsu</span></h1>
+    <p class="pub-lead">See how your range of motion lines up with your jiu-jitsu.</p>
+    <a href="https://romrx.io/bjj?utm_campaign=ROMRx_Base_Beta_2026&amp;utm_source=owned&amp;utm_medium=site&amp;utm_content=20260929_owned_romrxbjj_site_utm&amp;utm_term=hero_cta" class="pub-primary">Start your assessment</a>
 
     <div class="paths">
-
       <!-- Athletes -->
       <a href="https://romrx.io/bjj?utm_campaign=ROMRx_Base_Beta_2026&amp;utm_source=owned&amp;utm_medium=site&amp;utm_content=20260929_owned_romrxbjj_site_utm&amp;utm_term=hero_cta" class="path-card featured">
-        <span class="path-icon">&#x1F94B;</span>
-        <span class="path-badge">Most Popular</span>
+        <span class="path-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
         <div class="path-title">For Athletes</div>
         <p class="path-desc">See which techniques your results line up with, and which to build toward.</p>
         <ul class="path-features">
-          <li>130+ techniques rated GREEN, YELLOW, or RED</li>
+          <li>130+ techniques rated Ready, Developing, or At Risk</li>
           <li>Personalized Position Readiness protocol</li>
-          <li>ROMBot AI - helps with your scores and plan</li>
+          <li>ROMBot for questions about your plan</li>
         </ul>
-        <p style="font-size:0.78rem;opacity:0.7;margin-top:8px;line-height:1.4;">Not medical advice. ROMRx is a fitness and mobility tool, not medical diagnosis or treatment.</p>
-        <p style="font-size:0.78rem;opacity:0.7;margin-top:6px;line-height:1.4;">*ROMBot answers questions about ROMRx and your assessment and plan. It is not a general-purpose AI chatbot.</p>
-        <div class="path-cta">Start your assessment &rarr;</div>
-        <p style="font-size:0.78rem;opacity:0.7;margin-top:10px;line-height:1.4;">The BJJ Sport Pack is coming Spring 2027 for $149/year. Get ROMRx Base now to be ready on day one.</p>
+        <div class="path-actions">
+          <span class="pub-primary">Start with ROMRx Base</span>
+          <p class="path-price">ROMRx +BJJ: $149 a year, coming Spring 2027. A separate product from ROMRx Base.</p>
+        </div>
       </a>
 
       <!-- Coaches -->
       <div class="path-card">
-        <span class="path-icon">&#x1F4CB;</span>
-        <span class="path-badge coming">Coming Spring 2027</span>
+        <span class="path-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+        <span class="pub-status">Coming Spring 2027</span>
         <div class="path-title"><a href="/coaches" style="color:inherit;text-decoration:none;">For Coaches</a></div>
-        <p class="path-desc">See every athlete's ROM profile, asymmetry flags, and technique readiness - before they walk on the mat.</p>
+        <p class="path-desc">See each athlete's range of motion and technique readiness.</p>
         <ul class="path-features">
-          <li>Full roster with G/Y/R technique counts</li>
+          <li>Full roster with Ready, Developing, and At Risk counts</li>
           <li>Asymmetry alerts by athlete</li>
           <li>Simple 5 to 10 minute pre-class mobility routines</li>
           <li>Private-lesson summaries shared by students</li>
         </ul>
-        <div class="path-cta">Coming Spring 2027</div>
-        <div class="path-form">
+        <div class="path-actions">
+          <div class="path-form">
           <form class="email-form" data-waitlist-form>
             <input type="hidden" name="role" value="coach" />
             <input type="text" name="hp_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
             <input class="email-input" type="text" name="name" placeholder="Your name" aria-label="Your name" autocomplete="name" maxlength="100" required />
             <input class="email-input" type="email" name="email" placeholder="Your email" aria-label="Your email" autocomplete="email" maxlength="254" required />
-            <button class="btn-gold" type="submit">Notify me</button>
+            <button class="pub-secondary" type="submit">Notify me</button>
           </form>
           <p class="path-cta" data-waitlist-success hidden></p>
           <p class="waitlist-error" data-waitlist-error role="alert" hidden></p>
-          <p class="path-note" data-waitlist-consent data-link-style="color:#FFB347;text-decoration:underline;"></p>
+          <p class="path-note" data-waitlist-consent data-link-style="color:#40c9c9;text-decoration:underline;"></p>
+        </div>
         </div>
       </div>
 
       <!-- Schools -->
       <a href="/schools" class="path-card coming-soon" style="text-decoration:none;">
-        <span class="path-icon">&#x1F3EB;</span>
-        <span class="path-badge coming">In Development</span>
+        <span class="path-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10"/><path d="M18 5v17"/><path d="m4 6 8-4 8 4"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/></svg></span>
+        <span class="pub-status">In development</span>
         <div class="path-title">For Schools</div>
-        <p class="path-desc">Academy-level dashboards, multi-coach access, and school-wide ROM analytics for your entire program.</p>
+        <p class="path-desc">Dashboards and ROM analytics for your whole academy.</p>
         <ul class="path-features">
           <li>School-wide roster + analytics</li>
           <li>Multi-coach access</li>
@@ -314,16 +326,28 @@
           <li>Zero coach admin overhead</li>
           <li>Private-lesson summaries shared by students</li>
         </ul>
-        <div class="path-cta">Join Waitlist &rarr;</div>
+        <div class="path-actions">
+          <span class="pub-secondary">Join Waitlist</span>
+        </div>
       </a>
+    </div>
 
+    <div class="pub-notices">
+      <p>Not medical advice. ROMRx is a fitness and mobility tool, not medical diagnosis or treatment.</p>
+      <p>*ROMBot answers questions about ROMRx and your assessment and plan. It is not a general-purpose AI chatbot.</p>
     </div>
   </main>
 
-  <footer class="footer">
-    <div><a href="https://romrx.io/legal" style="color:inherit;">Legal</a> &middot; <a href="https://romrx.io/legal#do-not-sell" style="color:inherit;">Do Not Sell or Share My Personal Information</a> &middot; <a href="mailto:hello@romrx.io" style="color:inherit;">hello@romrx.io</a></div>
-    <div style="margin-top:10px;">&copy; 2026 ROMRx LLC &middot; Dublin, Ohio</div>
-    <div style="margin-top:6px;">ROMRx&#8482; and related marks are trademarks of ROMRx LLC. All rights reserved.</div>
+  <footer class="pub-footer">
+    <p class="pub-footer-brand">ROMRx +BJJ</p>
+    <p class="pub-tagline">Every way you move</p>
+    <div class="pub-footer-links">
+      <a href="https://romrx.io/legal">Legal</a>
+      <a href="https://romrx.io/legal#do-not-sell">Do Not Sell or Share My Personal Information</a>
+      <a href="mailto:hello@romrx.io">hello@romrx.io</a>
+    </div>
+    <p>&copy; 2026 ROMRx LLC &middot; Dublin, Ohio</p>
+    <p class="pub-fine">ROMRx&#8482; and related marks are trademarks of ROMRx LLC. All rights reserved.</p>
   </footer>
 
 <script src="/waitlist.js" defer></script>

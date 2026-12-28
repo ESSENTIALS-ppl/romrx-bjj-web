@@ -14,7 +14,8 @@ import {
   UserCheck, UserX, School, KeyRound, CheckCircle2, Bell,
 } from 'lucide-react'
 import { MessageSquarePlus } from 'lucide-react'
-import { beltColor, cn } from '../lib/utils'
+import { cn } from '../lib/utils'
+import { hasSportAccess } from '../lib/access'
 import { CANCELLATION_COPY } from '../lib/cancellation'
 import { FeedbackWidget } from '../components/FeedbackWidget'
 import {
@@ -26,6 +27,9 @@ import { BAND_FULL } from '../lib/mobilityBands'
 
 const BELTS = ['white', 'blue', 'purple', 'brown', 'black']
 const SIDES = ['right', 'left']
+const BELT_DOTS: Record<string, string> = {
+  white: '#ffffff', blue: '#2563eb', purple: '#7e22ce', brown: '#78350f', black: '#111827', yellow: '#facc15',
+}
 
 // ── PRS helpers: computePRS is shared in ../lib/readiness (hip flexion is not in the score) ──
 function getPRSTier(a: object) {
@@ -48,7 +52,7 @@ function Section({
     <div className="card space-y-4">
       <div className="flex items-center gap-2">
         {icon && <span className="text-charcoal-light">{icon}</span>}
-        <h2 className="text-xs font-bold text-charcoal uppercase tracking-widest">{title}</h2>
+        <h2 className="text-base font-semibold text-charcoal">{title}</h2>
       </div>
       {children}
     </div>
@@ -80,7 +84,7 @@ export function Settings() {
 function AthleteSettings() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { profile, assessment, loading } = useProfile(user?.id)
+  const { profile, assessment, loading, entitlements } = useProfile(user?.id)
 
   // ── Profile fields ──
   const [fullName, setFullName]         = useState('')
@@ -507,10 +511,12 @@ function AthleteSettings() {
   }
 
   const isActive = ['active', 'trialing'].includes(profile?.subscription_status ?? '')
+  // Display only: recognize active Base and pack access. Billing management still uses the subscription itself.
+  const displayActive = isActive || profile?.base_status === 'active' || hasSportAccess(profile ?? null, entitlements, 'bjj')
 
   return (
     <>
-      <div className="max-w-lg space-y-5 pb-16">
+      <div className="w-full max-w-[720px] mx-auto space-y-6 pb-16" data-testid="settings-content">
         <h1 className="font-display font-bold text-2xl text-charcoal">Settings</h1>
 
         {/* ── PROFILE ── */}
@@ -525,7 +531,7 @@ function AthleteSettings() {
               value={fullName}
               onChange={e => setFullName(e.target.value)}
               placeholder="Your name"
-              className="w-full rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
+              className="w-full min-h-[44px] rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-base sm:text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
             />
           </div>
 
@@ -540,16 +546,19 @@ function AthleteSettings() {
               {BELTS.map(b => (
                 <button
                   key={b}
+                  type="button"
+                  aria-pressed={belt === b}
                   onClick={() => { if (!currentCoach) setBelt(b) }}
                   disabled={!!currentCoach}
                   className={cn(
-                    'px-3 py-1.5 rounded-full text-xs font-bold uppercase transition-all',
-                    currentCoach ? 'opacity-50 cursor-not-allowed' : '',
+                    'inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-medium capitalize border transition-colors',
+                    currentCoach ? 'opacity-60 cursor-not-allowed' : '',
                     belt === b
-                      ? beltColor(b) + ' ring-2 ring-offset-1 ring-teal'
-                      : beltColor(b) + ' opacity-50 hover:opacity-80'
+                      ? 'bg-teal text-white border-teal'
+                      : 'bg-white text-charcoal border-slate-200 hover:border-teal/50'
                   )}
                 >
+                  <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full border border-slate-400 shrink-0" style={{ backgroundColor: BELT_DOTS[b] ?? '#ffffff' }} />
                   {b}
                 </button>
               ))}
@@ -574,7 +583,7 @@ function AthleteSettings() {
                   key={s}
                   onClick={() => setDominantSide(s)}
                   className={cn(
-                    'px-4 py-1.5 rounded-full text-xs font-semibold capitalize transition-colors',
+                    'min-h-[44px] px-4 py-1.5 rounded-xl text-sm font-semibold capitalize transition-colors',
                     dominantSide === s
                       ? 'bg-teal text-white'
                       : 'bg-surface text-charcoal-light border border-teal-light hover:bg-teal-light'
@@ -607,13 +616,9 @@ function AthleteSettings() {
 
         {/* ── GYM CONNECTION ── */}
         <Section title="My Gym" icon={<School size={14} />}>
-          <p className="text-xs text-charcoal-light -mt-2">
-            Enter your gym or academy name. This is independent of your coach.
-          </p>
-
           <div>
-            <label htmlFor="settings-gym-name" className="text-xs text-charcoal-light font-semibold uppercase tracking-wide block mb-1">
-              Gym / Academy Name
+            <label htmlFor="settings-gym-name" className="text-sm text-charcoal font-medium block mb-1">
+              Gym or academy name
             </label>
             <input
               id="settings-gym-name"
@@ -621,7 +626,7 @@ function AthleteSettings() {
               value={gymName}
               onChange={e => setGymName(e.target.value)}
               placeholder="e.g. Alliance BJJ Columbus"
-              className="w-full rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
+              className="w-full min-h-[44px] rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-base sm:text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
             />
           </div>
 
@@ -747,13 +752,13 @@ function AthleteSettings() {
         {/* ── SUBSCRIPTION ── */}
         <Section title="Subscription">
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-charcoal-light">Plan</p>
-              <span className="text-xs bg-teal-light text-teal font-semibold px-3 py-1 rounded-xl text-right max-w-[70%]">
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-charcoal">Plan</p>
+              <p className="text-sm text-charcoal-light leading-relaxed" data-testid="subscription-plan">
                 {!profile?.subscription_tier || profile.subscription_tier === 'free'
-                  ? 'Free through March 1, 2027. Then $60/yr from March 1, 2027, renews yearly until you cancel.'
+                  ? 'ROMRx Base: Free through March 1, 2027. Then $60/yr from March 1, 2027, renews yearly until you cancel.'
                   : profile.subscription_tier}
-              </span>
+              </p>
             </div>
             {(profile?.sports_enabled ?? []).includes('bjj') && (
               <p className="text-xs text-charcoal-light">ROMRx +BJJ is a separate product: $149/yr, renews yearly. Canceling ROMRx Base also cancels ROMRx +BJJ.</p>
@@ -762,13 +767,13 @@ function AthleteSettings() {
 
             <div className="flex items-center justify-between">
               <p className="text-sm text-charcoal-light">Status</p>
-              <span className={cn(
-                'text-xs font-semibold px-3 py-1 rounded-full capitalize',
-                isActive
+              <span data-testid="subscription-status" className={cn(
+                'text-xs font-semibold px-3 py-1 rounded-full',
+                displayActive
                   ? 'bg-green-tier-bg text-green-tier'
-                  : 'bg-red-tier-bg text-red-tier'
+                  : 'bg-slate-100 text-slate-700'
               )}>
-                {profile?.subscription_status ?? 'inactive'}
+                {displayActive ? 'Active' : 'Inactive'}
               </span>
             </div>
 
@@ -803,7 +808,7 @@ function AthleteSettings() {
         <Section title="Assessment History">
           <div className="flex items-center justify-between -mt-2 mb-1">
             <p className="text-xs text-charcoal-light">Your past ROM snapshots</p>
-            <a href={BASE_ASSESSMENT_HREF} className="text-xs font-semibold text-teal hover:underline">
+            <a href={BASE_ASSESSMENT_HREF} className="inline-flex items-center min-h-[44px] text-xs font-semibold text-teal-dark hover:underline">
               + New Assessment
             </a>
           </div>
@@ -1135,7 +1140,7 @@ function AthleteSettings() {
                 onChange={e => setNewPassword(e.target.value)}
                 placeholder="New password"
                 aria-label="New password"
-                className="w-full rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
+                className="w-full min-h-[44px] rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-base sm:text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
               />
               <input
                 type="password"
@@ -1143,7 +1148,7 @@ function AthleteSettings() {
                 onChange={e => setConfirmPw(e.target.value)}
                 placeholder="Confirm new password"
                 aria-label="Confirm new password"
-                className="w-full rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
+                className="w-full min-h-[44px] rounded-xl border border-teal-light bg-surface px-3 py-2.5 text-base sm:text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-teal"
               />
               {pwMsg && (
                 <p className={cn(

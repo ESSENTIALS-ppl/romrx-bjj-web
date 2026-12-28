@@ -14,16 +14,18 @@ export const chip = (on: boolean) => cn('shrink-0 inline-flex items-center justi
 // NEW seed rows come from the lib (content.ts NEW_TECHNIQUE_CODES), never a code pattern.
 export const isNewEscape = (code: string) => isNewTechnique(code)
 
-export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]): [T | null, () => void] {
+export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]): [T | null, () => void, boolean] {
   const [v, setV] = useState<T | null>(null)
   const [n, setN] = useState(0)
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
     let live = true
-    fn().then(x => { if (live) setV(x) })
+    setFailed(false)
+    Promise.resolve().then(fn).then(x => { if (live) setV(x) }, () => { if (live) setFailed(true) })
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, n])
-  return [v, () => setN(x => x + 1)]
+  return [v, () => setN(x => x + 1), failed]
 }
 export const todayYmd = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
 

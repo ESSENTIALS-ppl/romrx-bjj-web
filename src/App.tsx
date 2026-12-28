@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { OnboardingRoute } from './components/OnboardingRoute'
@@ -34,6 +35,14 @@ function LegacyBodyRedirect() {
   return <Navigate to={{ pathname: '/dashboard/my-game', search: location.search, hash: location.hash }} replace />
 }
 
+// Client-side visits to / load the static marketing homepage instead of rendering a blank page.
+function MarketingHomeRedirect() {
+  useEffect(() => {
+    window.location.replace('/marketing.html' + window.location.search + window.location.hash)
+  }, [])
+  return null
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -62,7 +71,7 @@ export default function App() {
         {TECH_LIB_ON && <Route path="/demo/techniques" element={<TechniqueDemo />} />}
 
         {/* / is handled by Netlify rewrite to marketing.html; this catches any edge case */}
-        <Route path="/" element={null} />
+        <Route path="/" element={<MarketingHomeRedirect />} />
 
         {/* Protected dashboard routes under /dashboard/* */}
         <Route element={<ProtectedRoute />}>

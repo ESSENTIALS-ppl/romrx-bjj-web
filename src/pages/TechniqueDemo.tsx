@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { getTechniqueDemoRepo, MOCK_STORAGE_KEY, type DrillLite, type TechniqueRepo, type CompetencyLite } from '../lib/bjjTechnique'
 import { TechniqueLibrary } from '../components/bjjTechnique/TechniqueLibrary'
+import { PublicFooter, PublicHeader } from '../components/PublicHeader'
 
 const NAMES: Record<string, string> = {
   WS8: 'Half Guard Sweep (Underhook Sweep)',
@@ -52,13 +53,15 @@ export function TechniqueDemo() {
     return <Navigate to={{ search: n.toString() }} replace />
   }
   return (
-    <div className="min-h-screen bg-surface">
-      <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 text-center" role="note" data-testid="demo-banner">
+    <div className="min-h-screen bg-surface flex flex-col">
+      <PublicHeader />
+      <div className="bg-white border-b border-slate-200 px-4 py-1.5 text-xs text-charcoal-light text-center" role="note" data-testid="demo-banner">
         Preview with sample data. Nothing here is saved to an account.
       </div>
-      <div className="px-4 py-5 max-w-[480px] md:max-w-3xl mx-auto">
+      <main className="flex-1 w-full px-4 py-5 max-w-5xl mx-auto">
         <TechniqueLibrary key={preset ?? 'many'} repo={repo} />
-      </div>
+      </main>
+      <PublicFooter />
     </div>
   )
 }

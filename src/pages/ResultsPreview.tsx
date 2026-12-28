@@ -233,9 +233,9 @@ export function ResultsPreview() {
           </div>
           <p className="text-xs font-bold text-teal uppercase tracking-wide mb-2">My Game - Technique Readiness</p>
           <div className="flex gap-2">
-            <span className="text-xs bg-teal/20 text-teal px-3 py-1 rounded-full font-bold">GREEN</span>
-            <span className="text-xs bg-yellow-tier-bg text-yellow-tier px-3 py-1 rounded-full font-bold">YELLOW</span>
-            <span className="text-xs bg-red-tier-bg text-red-tier px-3 py-1 rounded-full font-bold">RED</span>
+            <span className="text-xs tier-green px-3 py-1 rounded-full font-bold">Ready</span>
+            <span className="text-xs bg-yellow-tier-bg text-yellow-tier px-3 py-1 rounded-full font-bold">Developing</span>
+            <span className="text-xs bg-red-tier-bg text-red-tier px-3 py-1 rounded-full font-bold">At Risk</span>
           </div>
           <p className="text-xs text-warm-white/40">Readiness colors compare your range of motion to what a position needs. They are not medical clearance and do not say whether a move is safe for you.</p>
           <div className="space-y-2">

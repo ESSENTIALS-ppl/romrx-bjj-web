@@ -75,55 +75,60 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="ROMRx +BJJ" />
   <link rel="manifest" href="/site.webmanifest" />
+  <link rel="stylesheet" href="/public-site.css">
+  <script src="/public-site.js" defer></script>
 </head>
-<body>
-  <nav class="nav"><div class="nav-inner">
-    <a href="/" class="nav-logo">ROMRx +BJJ&#8482;</a>
-    <div class="nav-links">
+<body class="pub-body">
+  <header class="pub-header">
+    <div class="pub-header-inner">
+      <a href="/" class="pub-brand">ROMRx +BJJ</a>
+      <button type="button" class="pub-menu" aria-expanded="false" aria-controls="public-navigation" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <nav class="pub-links" id="public-navigation" aria-label="Main navigation">
       <a href="/athletes">For Athletes</a>
-      <a href="/coaches" class="current">For Coaches</a>
+      <a href="/coaches" aria-current="page">For Coaches</a>
       <a href="/schools">For Schools</a>
+      <a href="/login" class="pub-signin">Sign In</a>
+      </nav>
     </div>
-  </div></nav>
-  <section class="hero">
-    <div class="badge">Coming Spring 2027</div>
+  </header>
+  <main class="pub-main">
+    <div class="pub-status">Coming Spring 2027</div>
     <h1>Coach tools come Spring 2027</h1>
-    <p class="sub">Not open during beta. Athlete tools are live. Coach and school tools open Spring 2027. Get notified when the coach portal opens.</p>
-    <form class="email-form" data-waitlist-form>
+    <p class="pub-lead">Not open during beta. Athlete tools are live. Coach and school tools open Spring 2027. Get notified when the coach portal opens.</p>
+    <div class="pub-form-panel">
+      <form class="email-form" data-waitlist-form>
       <input type="hidden" name="role" value="coach" />
       <input type="text" name="hp_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
       <input class="email-input" type="text" name="name" placeholder="Your name" aria-label="Your name" autocomplete="name" maxlength="100" required />
       <input class="email-input" type="email" name="email" placeholder="Your email" aria-label="Your email" autocomplete="email" maxlength="254" required />
-      <button class="btn" type="submit">Notify me</button>
+      <button class="pub-primary" type="submit">Notify me</button>
     </form>
-    <p class="sub" data-waitlist-success hidden></p>
-    <p class="waitlist-error" data-waitlist-error role="alert" hidden></p>
-    <p class="note" data-waitlist-consent data-link-style="color:inherit;text-decoration:underline;"></p>
-  </section>
-  <section class="section">
-    <h2>What is coming</h2>
-    <p>Help adult white and blue belts see their progress and stay on the mat, with zero coach admin overhead. Students can choose to share a short summary with you before a private lesson. Pricing and account creation stay parked until Spring 2027.</p>
-    <ul style="margin:0 0 24px;padding-left:24px;text-align:left;">
-      <li>Help adult white and blue belts stay on the mat</li>
-      <li>Zero coach admin overhead</li>
-      <li>Private-lesson summaries shared by students</li>
-    </ul>
-    <form class="email-form" data-waitlist-form>
-      <input type="hidden" name="role" value="coach" />
-      <input type="text" name="hp_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
-      <input class="email-input" type="text" name="name" placeholder="Your name" aria-label="Your name" autocomplete="name" maxlength="100" required />
-      <input class="email-input" type="email" name="email" placeholder="Your email" aria-label="Your email" autocomplete="email" maxlength="254" required />
-      <button class="btn" type="submit">Notify me</button>
-    </form>
-    <p data-waitlist-success hidden></p>
-    <p class="waitlist-error" data-waitlist-error role="alert" hidden></p>
-    <p data-waitlist-consent data-link-style="text-decoration:underline;"></p>
-  </section>
-  <footer class="footer">
-    <div class="footer-logo">ROMRx +BJJ&#8482;</div>
-    <div class="footer-copy"><a href="https://romrx.io/legal" style="color:inherit;">Legal</a> &middot; <a href="https://romrx.io/legal#do-not-sell" style="color:inherit;">Do Not Sell or Share My Personal Information</a></div>
-    <div class="footer-copy" style="margin-top:10px;">&#169; 2026 ROMRx LLC &middot; Dublin, Ohio</div>
-    <div class="footer-copy" style="margin-top:6px;">ROMRx&#8482; and related marks are trademarks of ROMRx LLC. All rights reserved.</div>
+      <p data-waitlist-success hidden></p>
+      <p class="waitlist-error" data-waitlist-error role="alert" hidden></p>
+      <p class="note" data-waitlist-consent data-link-style="color:#40c9c9;text-decoration:underline;"></p>
+    </div>
+    <section class="pub-section">
+      <h2>What is coming</h2>
+      <p>Help adult white and blue belts see their progress and stay on the mat, with zero coach admin overhead. Students can choose to share a short summary with you before a private lesson. Pricing and account creation stay parked until Spring 2027.</p>
+      <ul class="pub-grid">
+        <li class="pub-card"><h3>Help adult white and blue belts stay on the mat</h3></li>
+        <li class="pub-card"><h3>Zero coach admin overhead</h3></li>
+        <li class="pub-card"><h3>Private-lesson summaries shared by students</h3></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="pub-footer">
+    <p class="pub-footer-brand">ROMRx +BJJ</p>
+    <p class="pub-tagline">Every way you move</p>
+    <div class="pub-footer-links">
+      <a href="https://romrx.io/legal">Legal</a>
+      <a href="https://romrx.io/legal#do-not-sell">Do Not Sell or Share My Personal Information</a>
+      <a href="mailto:hello@romrx.io">hello@romrx.io</a>
+    </div>
+    <p>&copy; 2026 ROMRx LLC &middot; Dublin, Ohio</p>
+    <p class="pub-fine">ROMRx&#8482; and related marks are trademarks of ROMRx LLC. All rights reserved.</p>
   </footer>
   <script src="/waitlist.js" defer></script>
 </body>

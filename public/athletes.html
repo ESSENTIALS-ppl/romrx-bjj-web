@@ -37,31 +37,46 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="ROMRx +BJJ" />
   <link rel="manifest" href="/site.webmanifest" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/public-site.css">
+  <script src="/public-site.js" defer></script>
 </head>
-<body>
-  <nav class="nav">
-    <strong>ROMRx +BJJ</strong>
-    <div>
-      <a href="/">Home</a>
-      <a href="https://romrx.io/legal">Legal</a> · <a href="https://romrx.io/legal#do-not-sell">Do Not Sell or Share My Personal Information</a>
-      <a href="https://romrx.io">ROMRx Base</a>
+<body class="pub-body">
+  <header class="pub-header">
+    <div class="pub-header-inner">
+      <a href="/" class="pub-brand">ROMRx +BJJ</a>
+      <button type="button" class="pub-menu" aria-expanded="false" aria-controls="public-navigation" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <nav class="pub-links" id="public-navigation" aria-label="Main navigation">
+      <a href="/athletes" aria-current="page">For Athletes</a>
+      <a href="/coaches">For Coaches</a>
+      <a href="/schools">For Schools</a>
+      <a href="/login" class="pub-signin">Sign In</a>
+      </nav>
     </div>
-  </nav>
-  <section class="hero">
+  </header>
+  <main class="pub-main">
     <h1>Your body is blocking techniques you do not know about</h1>
-    <p>Your ROM profile, 130+ technique ratings (GREEN / YELLOW / RED), asymmetry flags, and a personalized Position Readiness protocol. Not a medical exam.</p>
-    <a class="cta" href="https://romrx.io">Start with ROMRx Base</a>
-  </section>
-  <section class="grid">
-    <div class="card"><h3>Measure</h3><p>Self-guided joint ROM in minutes. Not a medical exam.</p></div>
-    <div class="card"><h3>Map</h3><p>See which techniques your results line up with right now.</p></div>
-    <div class="card"><h3>Train smarter</h3><p>Prioritize the joints that unlock your game.</p></div>
-  </section>
-  <footer>
-    <p>ROMRx +BJJ is a product of ROMRx LLC. Base required first; sport packs are optional add-ons.</p>
-    <p><a href="https://romrx.io/legal">Terms, Privacy &amp; Refunds</a> &middot; <a href="https://romrx.io/legal#do-not-sell">Do Not Sell or Share My Personal Information</a></p>
+    <p class="pub-lead">Your ROM profile, 130+ technique ratings (Ready, Developing, or At Risk), asymmetry flags, and a personalized Position Readiness protocol. Not a medical exam.</p>
+    <a class="pub-primary" href="https://romrx.io">Start with ROMRx Base</a>
+    <div class="pub-grid">
+      <div class="pub-card"><h2>Measure</h2><p>Self-guided joint ROM in minutes. Not a medical exam.</p></div>
+      <div class="pub-card"><h2>Map</h2><p>See which techniques your results line up with right now.</p></div>
+      <div class="pub-card"><h2>Train smarter</h2><p>Prioritize the joints that unlock your game.</p></div>
+    </div>
+    <p class="pub-notices">ROMRx +BJJ: $149 a year, coming Spring 2027. A separate product from ROMRx Base ($60/yr).</p>
+  </main>
+  <footer class="pub-footer">
+    <p class="pub-footer-brand">ROMRx +BJJ</p>
+    <p class="pub-tagline">Every way you move</p>
+    <div class="pub-footer-links">
+      <a href="https://romrx.io/legal">Legal</a>
+      <a href="https://romrx.io/legal#do-not-sell">Do Not Sell or Share My Personal Information</a>
+      <a href="mailto:hello@romrx.io">hello@romrx.io</a>
+    </div>
     <p>&copy; 2026 ROMRx LLC &middot; Dublin, Ohio</p>
-    <p>ROMRx&#8482; and related marks are trademarks of ROMRx LLC. All rights reserved.</p>
+    <p class="pub-fine">ROMRx&#8482; and related marks are trademarks of ROMRx LLC. All rights reserved.</p>
   </footer>
 </body>
 </html>

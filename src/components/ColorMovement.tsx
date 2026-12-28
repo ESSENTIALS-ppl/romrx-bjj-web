@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { readinessLabel } from '../lib/readinessLabels'
 import { supabase } from '../lib/supabase'
 
 // FG-19: how many techniques changed color between the user's two most recent assessments (my_color_movement rpc, signed-in user only).
@@ -48,9 +49,9 @@ export function ColorMovement() {
       <span className="text-xs text-charcoal-light">{day(m.earlier_at)} → {day(m.later_at)}</span>
       {shown.map(([k, from, to, fromCls, toCls]) => (
         <span key={k} className="inline-flex items-center gap-1 text-xs font-semibold" data-move={k}>
-          <span className={`px-2 py-0.5 rounded-full ${fromCls}`}>{from}</span>
+          <span className={`px-2 py-0.5 rounded-full ${fromCls}`}>{readinessLabel(from)}</span>
           <span aria-hidden="true">→</span>
-          <span className={`px-2 py-0.5 rounded-full ${toCls}`}>{to}</span>
+          <span className={`px-2 py-0.5 rounded-full ${toCls}`}>{readinessLabel(to)}</span>
           <span>{Number(m[k])}</span>
         </span>
       ))}

@@ -4,7 +4,6 @@ import { DIARY_MAX, charCount, formatEntryDate, isYmd, type DiaryEntry, type Tec
 import { cn } from '../../lib/utils'
 import { COPY, fill, fmtCount } from './copy'
 import { isEdited, btn, btnDanger, btnGhost, btnPrimary, card, todayYmd } from './helpers'
-import { EmptyBox } from './ui'
 
 // Live character counter: always visible once typing, red with the limit message when over. Text is never cleared.
 function Counter({ n, err }: { n: number; err: string | null }) {
@@ -45,13 +44,13 @@ export function DiarySection({ repo, code, entries, reload }: { repo: TechniqueR
   }
   const del = async (id: string) => { await repo.deleteDiaryEntry(id); setConfirmId(null); reload() }
   return (
-    <div className={card} data-testid="diary">
-      <div className="flex items-start justify-between gap-2">
-        <div>
+    <div className={entries && entries.length > 0 || adding ? card : 'bg-white rounded-2xl border border-teal-light px-4 py-2'} data-testid="diary">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
           <p className="text-sm font-semibold text-charcoal">{COPY.DIARY_TITLE}</p>
-          <p className="text-xs text-charcoal-light mt-0.5">{COPY.DIARY_PRIVACY}</p>
+          {(adding || (entries && entries.length > 0)) && <p className="text-xs text-charcoal-light mt-0.5">{COPY.DIARY_PRIVACY}</p>}
         </div>
-        {!adding && entries && entries.length > 0 && <button type="button" className={cn(btnGhost, 'px-3 min-h-[44px] min-w-[44px] text-xs shrink-0')} onClick={() => setAdding(true)}>{COPY.DIARY_ADD}</button>}
+        {!adding && entries && <button type="button" className={cn(btnGhost, 'px-3 min-h-[44px] min-w-[44px] text-xs shrink-0')} onClick={() => setAdding(true)}>+ {COPY.DIARY_ADD}</button>}
       </div>
       {saved && <p role="status" className="text-xs font-semibold text-green-tier bg-green-tier-bg rounded-lg px-2.5 py-1.5 mt-2">{COPY.DIARY_SAVED}</p>}
       {adding && (
@@ -67,10 +66,7 @@ export function DiarySection({ repo, code, entries, reload }: { repo: TechniqueR
           </div>
         </div>
       )}
-      {entries && entries.length === 0 && !adding && (
-        <div className="mt-3"><EmptyBox headline={COPY.DIARY_EMPTY_HEADLINE} body={COPY.DIARY_EMPTY_BODY} action={<button type="button" className={btnGhost} onClick={() => setAdding(true)}>{COPY.DIARY_ADD}</button>} /></div>
-      )}
-      <ol className="mt-3 space-y-2">
+      <ol className={entries && entries.length > 0 ? 'mt-3 space-y-2' : 'hidden'}>
         {(entries ?? []).map(e => (
           <li key={e.id} className="border border-teal-light rounded-xl p-3" data-testid="diary-entry">
             <p className="text-[11px] font-semibold text-teal">{formatEntryDate(e.entryDate)}{isEdited(e) && <span className="ml-2 font-normal text-charcoal-light" data-testid="edited">{COPY.PLACEHOLDER_EDITED}</span>}</p>

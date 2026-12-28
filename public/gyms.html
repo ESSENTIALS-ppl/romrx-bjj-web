@@ -112,37 +112,50 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="ROMRx +BJJ" />
   <link rel="manifest" href="/site.webmanifest" />
+  <link rel="stylesheet" href="/public-site.css">
+  <script src="/public-site.js" defer></script>
 </head>
-<body>
-  <a href="/" class="logo">ROMRx +BJJ&#8482;</a>
-
-  <div class="badge">Coming Soon</div>
-
-  <h1>Position Readiness<br>for <span>Entire Academies</span></h1>
-
-  <p>Academy dashboards, multi-coach management and team analytics are in development.</p>
-
-  <div class="features">
-    <span class="feature-chip">Full academy ROM roster</span>
-    <span class="feature-chip">Multi-coach management</span>
-    <span class="feature-chip">Gym-wide asymmetry analytics</span>
-    <span class="feature-chip">Class-level warmup planning</span>
-    <span class="feature-chip">Help adult white and blue belts stay on the mat</span>
-    <span class="feature-chip">Zero coach admin overhead</span>
-    <span class="feature-chip">Private-lesson summaries shared by students</span>
-    <span class="feature-chip">School branding + athlete portal</span>
-  </div>
-
-  <div class="back-link">
-    <a href="/">&larr; Back to ROMRxBJJ.com</a> &nbsp;&middot;&nbsp;
-    <a href="/coaches">For Coaches</a> &nbsp;&middot;&nbsp;
-    <a href="/athletes">For Athletes</a>
-  </div>
-
-  <footer class="site-footer">
-    <div><a href="https://romrx.io/legal">Legal</a> &middot; <a href="https://romrx.io/legal#do-not-sell">Do Not Sell or Share My Personal Information</a></div>
-    <div style="margin-top:10px;">&#169; 2026 ROMRx LLC &middot; Dublin, Ohio</div>
-    <div style="margin-top:6px;">ROMRx&#8482; and related marks are trademarks of ROMRx LLC. All rights reserved.</div>
+<body class="pub-body">
+  <header class="pub-header">
+    <div class="pub-header-inner">
+      <a href="/" class="pub-brand">ROMRx +BJJ</a>
+      <button type="button" class="pub-menu" aria-expanded="false" aria-controls="public-navigation" aria-label="Open navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <nav class="pub-links" id="public-navigation" aria-label="Main navigation">
+      <a href="/athletes">For Athletes</a>
+      <a href="/coaches">For Coaches</a>
+      <a href="/schools" aria-current="page">For Schools</a>
+      <a href="/login" class="pub-signin">Sign In</a>
+      </nav>
+    </div>
+  </header>
+  <main class="pub-main">
+    <div class="pub-status">Coming Soon</div>
+    <h1>Position Readiness<br>for <span>Entire Academies</span></h1>
+    <p class="pub-lead">Academy dashboards, multi-coach management and team analytics are in development.</p>
+    <div class="pub-actions"><a class="pub-primary" href="/schools">Join the school waitlist</a></div>
+    <ul class="pub-grid two">
+      <li class="pub-card">Full academy ROM roster</li>
+      <li class="pub-card">Multi-coach management</li>
+      <li class="pub-card">Gym-wide asymmetry analytics</li>
+      <li class="pub-card">Class-level warmup planning</li>
+      <li class="pub-card">Help adult white and blue belts stay on the mat</li>
+      <li class="pub-card">Zero coach admin overhead</li>
+      <li class="pub-card">Private-lesson summaries shared by students</li>
+      <li class="pub-card">School branding + athlete portal</li>
+    </ul>
+  </main>
+  <footer class="pub-footer">
+    <p class="pub-footer-brand">ROMRx +BJJ</p>
+    <p class="pub-tagline">Every way you move</p>
+    <div class="pub-footer-links">
+      <a href="https://romrx.io/legal">Legal</a>
+      <a href="https://romrx.io/legal#do-not-sell">Do Not Sell or Share My Personal Information</a>
+      <a href="mailto:hello@romrx.io">hello@romrx.io</a>
+    </div>
+    <p>&copy; 2026 ROMRx LLC &middot; Dublin, Ohio</p>
+    <p class="pub-fine">ROMRx&#8482; and related marks are trademarks of ROMRx LLC. All rights reserved.</p>
   </footer>
 </body>
 </html>

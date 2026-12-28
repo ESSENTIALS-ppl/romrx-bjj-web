@@ -1,10 +1,9 @@
 import { useState, useCallback, useEffect, useMemo } from 'react'
 import html2canvas from 'html2canvas'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
 import type { TechniqueEligibility } from '../hooks/useProfile'
-import { PageHeader } from '../components/PageHeader'
 import { ColorMovement } from '../components/ColorMovement'
 import { SectionCard } from '../components/SectionCard'
 import { EmptyState } from '../components/EmptyState'
@@ -12,9 +11,10 @@ import { Spinner } from '../components/Spinner'
 import { TierBadge } from '../components/ui/TierBadge'
 import { TechniqueDetailSheet } from '../components/ui/TechniqueDetailSheet'
 import { getTechniqueRepo } from '../lib/bjjTechnique'
-import { TechniqueLibrary } from '../components/bjjTechnique/TechniqueLibrary'
+import { TechniqueLibrary, viewFromParams } from '../components/bjjTechnique/TechniqueLibrary'
+import { readinessLabel, READINESS_DISCLAIMER } from '../lib/readinessLabels'
 import { formatJoint, beltColor, cn } from '../lib/utils'
-import { isUnratedTier, UNRATED, countTechniqueRatings, formatTechniqueRatingCounts } from '../lib/techniqueUnrated'
+import { isUnratedTier, UNRATED, countTechniqueRatings } from '../lib/techniqueUnrated'
 import { MyGameColdStart, BELT_CONTEXT_NOTE } from '../components/MyGameColdStart'
 import { supabase } from '../lib/supabase'
 import { normalizeJudoName } from '../lib/judoNames'
@@ -25,7 +25,7 @@ import {
   Flame, Brain, Zap, Footprints, CircleDot,
   Bookmark, Share2, Trash2, Check, Lock,
   ChevronLeft, Star, Dumbbell, X,
-  Printer, GitBranch, Medal, ChevronRight, MessageSquare,
+  Printer, GitBranch, Medal, ChevronRight, MessageSquare, Info, PersonStanding, ArrowUp, Target,
 } from 'lucide-react'
 
 // ── Send-to-ROMBot handoff ────────────────────────────────────────────────────
@@ -541,7 +541,7 @@ function VisualFlow({
             <span className="flex items-center gap-1.5 text-[11px] font-bold bg-red-500 text-white px-2.5 py-1 rounded-full">
               <Medal size={11} /> Competition
             </span>
-            <span className="text-[11px] text-charcoal-light">GREEN techniques only</span>
+            <span className="text-[11px] text-charcoal-light">Ready techniques only</span>
           </div>
         )}
         {steps.map((step, i) => (
@@ -618,7 +618,7 @@ function StepSelector({ category, eligible, selected, onSelect }: {
         <div className="absolute z-20 top-full left-0 right-0 mt-1 bg-white rounded-2xl border border-teal-light shadow-lg overflow-hidden max-h-60 overflow-y-auto">
           {eligible.length === 0 ? (
             <div className="px-4 py-3 text-xs text-charcoal-light">
-              No GREEN or YELLOW {category} available yet.
+              No Ready or Developing {category} available yet.
             </div>
           ) : (
             eligible.map(e => {
@@ -1038,9 +1038,9 @@ function SavedPlanCard({
 
       {/* Tier strip */}
       <div className="flex gap-1.5 flex-wrap">
-        {g > 0 && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full tier-green">{g} GREEN</span>}
-        {y > 0 && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full tier-yellow">{y} YELLOW</span>}
-        {r > 0 && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full tier-red">{r} RED</span>}
+        {g > 0 && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full tier-green">{g} Ready</span>}
+        {y > 0 && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full tier-yellow">{y} Developing</span>}
+        {r > 0 && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full tier-red">{r} At Risk</span>}
       </div>
 
       {/* Drill sessions */}
@@ -1534,54 +1534,72 @@ function OpponentSelector({
 }
 
 // ── F3: Position Plan Tab ─────────────────────────────────────────────────────
+function titleBelt(belt: string): string {
+  return belt.charAt(0).toUpperCase() + belt.slice(1)
+}
+
 function PositionPlanTab({ eligibility }: { eligibility: TechniqueEligibility[] }) {
+  const [expanded, setExpanded] = useState<string[]>([])
   const positions = [
-    { name: 'Standing', cats: ['Throws'], icon: '🥋', description: 'Takedowns & throws to get the fight to the ground' },
-    { name: 'Guard Passing', cats: ['Passes'], icon: '⬆️', description: 'Break and pass the guard from top' },
-    { name: 'Guard Playing', cats: ['Guards', 'Sweeps'], icon: '⬇️', description: 'Control, sweep, and attack from bottom' },
-    { name: 'Dominant Control', cats: ['Controls'], icon: '🔒', description: 'Hold and advance from dominant positions' },
-    { name: 'Submissions', cats: ['Submissions'], icon: '✅', description: 'Your available finishing attacks' },
+    { name: 'Standing', cats: ['Throws'], icon: PersonStanding, description: 'Takedowns & throws to get the fight to the ground' },
+    { name: 'Guard Passing', cats: ['Passes'], icon: ArrowUp, description: 'Break and pass the guard from top' },
+    { name: 'Guard Playing', cats: ['Guards', 'Sweeps'], icon: ArrowDown, description: 'Control, sweep, and attack from bottom' },
+    { name: 'Dominant Control', cats: ['Controls'], icon: Lock, description: 'Hold and advance from dominant positions' },
+    { name: 'Submissions', cats: ['Submissions'], icon: Target, description: 'Your available finishing attacks' },
   ]
   return (
     <div className="space-y-4">
-      <PageHeader title="My Full Game Plan" subtitle="Your available techniques by position, filtered to your ROM results" />
-      {positions.map(pos => {
-        const techs = eligibility.filter(e => {
-          const t = e.techniques as { category: string }
-          return pos.cats.some(c => t.category.toLowerCase() === c.toLowerCase()) && !e.flag && !isUnratedTier(e.tier)
-        }).sort((a, b) => (a.tier === 'GREEN' ? -1 : b.tier === 'GREEN' ? 1 : 0))
-        const green = techs.filter(e => e.tier === 'GREEN')
-        const yellow = techs.filter(e => e.tier === 'YELLOW')
-        if (techs.length === 0) return null
-        return (
-          <SectionCard key={pos.name} title={`${pos.icon} ${pos.name}`}>
-            <p className="text-xs text-charcoal-light mb-3">{pos.description}</p>
-            <div className="space-y-1">
-              {green.slice(0, 5).map(e => {
-                const t = e.techniques as { name: string; category: string }
-                return (
-                  <div key={e.id} className="flex items-center justify-between py-1.5 px-2 rounded-xl bg-green-50">
-                    <span className="text-sm font-medium text-charcoal">{t.name}</span>
-                    <span className="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">GREEN</span>
-                  </div>
-                )
-              })}
-              {yellow.slice(0, 3).map(e => {
-                const t = e.techniques as { name: string; category: string }
-                return (
-                  <div key={e.id} className="flex items-center justify-between py-1.5 px-2 rounded-xl bg-yellow-50">
-                    <span className="text-sm font-medium text-charcoal">{t.name}</span>
-                    <span className="text-xs font-bold text-yellow-600 bg-yellow-100 px-2 py-0.5 rounded-full">YELLOW</span>
-                  </div>
-                )
-              })}
-              {techs.length > 8 && (
-                <p className="text-xs text-charcoal-light text-center pt-1">+{techs.length - 8} more</p>
+      <div>
+        <h2 className="font-display font-bold text-xl text-charcoal tracking-tight">My Full Game Plan</h2>
+        <p className="text-sm text-charcoal-light mt-1">Your available techniques by position, filtered to your ROM results</p>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        {positions.map(pos => {
+          const techs = eligibility.filter(e => {
+            const t = e.techniques as { category: string }
+            return pos.cats.some(c => t.category.toLowerCase() === c.toLowerCase()) && !e.flag && !isUnratedTier(e.tier)
+          }).sort((a, b) => (a.tier === 'GREEN' ? -1 : b.tier === 'GREEN' ? 1 : 0))
+          const green = techs.filter(e => e.tier === 'GREEN')
+          const yellow = techs.filter(e => e.tier === 'YELLOW')
+          if (techs.length === 0) return null
+          const isOpen = expanded.includes(pos.name)
+          const initial = [...green.slice(0, 5), ...yellow.slice(0, 3)]
+          const all = [...green, ...yellow]
+          const shown = isOpen ? all : initial
+          const Icon = pos.icon
+          return (
+            <section key={pos.name} className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+              <div className="px-4 pt-4 pb-3">
+                <h3 className="flex items-center gap-2 text-base font-semibold text-charcoal">
+                  <Icon size={18} className="text-teal shrink-0" aria-hidden="true" />
+                  <span>{pos.name} <span className="font-normal text-charcoal-light">({techs.length})</span></span>
+                </h3>
+                <p className="text-xs text-charcoal-light mt-1">{pos.description}</p>
+              </div>
+              <div className="divide-y divide-slate-100 border-t border-slate-100">
+                {shown.map(e => {
+                  const t = e.techniques as { name: string; category: string }
+                  return (
+                    <div key={e.id} className="flex items-center justify-between gap-3 py-3 px-4 bg-white">
+                      <span className="min-w-0 text-sm font-medium text-charcoal leading-snug wrap-anywhere">{t.name}</span>
+                      <TierBadge tier={e.tier} flag={e.flag} size="sm" />
+                    </div>
+                  )
+                })}
+              </div>
+              {all.length > initial.length && (
+                <div className="border-t border-slate-100 px-4">
+                  <button type="button" aria-expanded={isOpen}
+                    onClick={() => setExpanded(v => isOpen ? v.filter(n => n !== pos.name) : [...v, pos.name])}
+                    className="min-h-[44px] w-full text-left text-xs font-semibold text-teal-dark">
+                    {isOpen ? 'Show fewer' : 'Show all ' + all.length + ' techniques'}
+                  </button>
+                </div>
               )}
-            </div>
-          </SectionCard>
-        )
-      })}
+            </section>
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -1590,7 +1608,8 @@ function PositionPlanTab({ eligibility }: { eligibility: TechniqueEligibility[] 
 export function MyGame() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { profile, eligibility, loading } = useProfile(user?.id)
+  const { profile, eligibility, loading, assessment } = useProfile(user?.id)
+  const [gameParams] = useSearchParams()
 
   const [tab, setTab]           = useState<Tab>(() => (getTechniqueRepo() && new URLSearchParams(window.location.search).has('lv') ? 'library' : 'gameplan'))
   const techRepo                = getTechniqueRepo()
@@ -1875,7 +1894,7 @@ export function MyGame() {
     }
     const opponentNote = aiOpponent ? ` Built to counter a ${opponentLabels[aiOpponent]} opponent.` : ''
 
-    const desc = `Based on your ROM profile (${g} GREEN, ${y} YELLOW techniques available), this game plan is built around ${startLabels[start]}, targeting ${finishLabels[finish]} with ${styleLabels[style]}.${hipNote}${opponentNote} Focus on drilling the GREEN-tier moves first and work toward the YELLOW techniques as your mobility improves.`
+    const desc = `Based on your ROM profile (${g} Ready, ${y} Developing techniques available), this game plan is built around ${startLabels[start]}, targeting ${finishLabels[finish]} with ${styleLabels[style]}.${hipNote}${opponentNote} Focus on drilling the Ready moves first and work toward the Developing techniques as your mobility improves.`
 
     setAiFlow(flow)
     setAiPlanName(planName)
@@ -1941,7 +1960,7 @@ export function MyGame() {
       leglock: 'leg lockers',
     }
 
-    const desc = `Competition plan built on GREEN-only techniques (${greenCount} available). This plan is built around your GREEN techniques. Built for ${formatShort[format]} format, ${durationLabels[duration]} matches, defending against ${threatLabels[threat]}.`
+    const desc = `Competition plan built on Ready-only techniques (${greenCount} available). This plan is built around your Ready techniques. Built for ${formatShort[format]} format, ${durationLabels[duration]} matches, defending against ${threatLabels[threat]}.`
 
     setCompFlow(flow)
     setCompPlanName(name)
@@ -2008,7 +2027,7 @@ export function MyGame() {
 
   const ratingCounts = countTechniqueRatings(eligibility)
   if (ratingCounts.rated === 0) return (
-    <MyGameColdStart repo={techRepo} belt={profile?.belt} unrated={ratingCounts.unrated} />
+    <MyGameColdStart repo={techRepo} belt={profile?.belt} unrated={ratingCounts.unrated} hasAssessment={!!assessment} />
   )
 
   const g = eligibility.filter(e => e.tier === 'GREEN' && !e.flag).length
@@ -2059,46 +2078,59 @@ export function MyGame() {
     : []
 
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title="My Game"
-        subtitle={`${formatTechniqueRatingCounts(eligibility)} · ${profile?.belt ?? 'white'} belt`}
-      />
-      <p className="text-xs text-charcoal-light" data-testid="belt-context">{BELT_CONTEXT_NOTE}</p>
-      <p className="text-xs text-charcoal-light">Readiness colors compare your range of motion to what a position needs. They are not medical clearance and do not say whether a move is safe for you.</p>
+    <div className="space-y-4">
+      {!(tab === 'library' && techRepo && viewFromParams(gameParams).kind !== 'list') && (
+        <>
+          <div>
+            <h1 className="font-display font-bold text-2xl text-charcoal tracking-tight">My Game</h1>
+            <p className="text-sm text-charcoal-light mt-0.5">
+              {ratingCounts.rated} {ratingCounts.rated === 1 ? 'technique' : 'techniques'} rated · {titleBelt(profile?.belt ?? 'white')} belt
+            </p>
+          </div>
 
-      {/* Tier summary strip */}
-      <div className="flex gap-2 flex-wrap">
-        {([['GREEN', g, 'tier-green'], ['YELLOW', y, 'tier-yellow'], ['RED', r, 'tier-red']] as const).map(([label, count, cls]) => (
-          <span key={label} className={`text-xs font-semibold px-3 py-1.5 rounded-full ${cls}`}>
-            {count} {label}
-          </span>
-        ))}
-        {u > 0 && (
-          <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700" data-testid="unrated-count">
-            {u} Unrated
-          </span>
-        )}
-      </div>
+          {/* Tier summary strip */}
+          <div className="relative flex items-center gap-1 no-print" data-testid="readiness-summary">
+            <div className="flex-1 min-w-0 grid grid-cols-4 divide-x divide-slate-200 bg-white border border-slate-200 rounded-xl overflow-hidden">
+              {([['GREEN', g], ['YELLOW', y], ['RED', r], ['UNRATED', u]] as const).map(([tier, count]) => (
+                <div key={tier} data-testid={tier === 'UNRATED' ? 'unrated-count' : undefined}
+                  className="min-w-0 flex flex-col sm:flex-row items-center justify-center sm:gap-1.5 px-1 py-1.5 sm:py-2.5 whitespace-nowrap">
+                  <span className={cn('text-sm font-bold leading-5', tier === 'GREEN' ? 'text-green-tier' : tier === 'YELLOW' ? 'text-yellow-tier' : tier === 'RED' ? 'text-red-tier' : 'text-slate-600')}>{count}</span>
+                  <span className="text-[11px] sm:text-xs leading-4 text-charcoal-light">{readinessLabel(tier)}</span>
+                </div>
+              ))}
+            </div>
+            <details className="shrink-0 group">
+              <summary aria-label="About readiness and belt labels" className="list-none [&::-webkit-details-marker]:hidden w-11 h-11 inline-flex items-center justify-center rounded-xl text-charcoal-light hover:bg-white cursor-pointer">
+                <Info size={18} aria-hidden="true" />
+              </summary>
+              <div className="absolute right-0 top-full mt-2 z-30 w-[min(320px,calc(100vw-32px))] rounded-xl bg-white border border-slate-200 shadow-lg p-4 space-y-2 text-xs leading-relaxed text-charcoal-light">
+                <p>{READINESS_DISCLAIMER}</p>
+                <p data-testid="belt-context">{BELT_CONTEXT_NOTE}</p>
+              </div>
+            </details>
+          </div>
 
-      <ColorMovement />
+          <ColorMovement />
 
-      {/* Page tabs */}
-      <div className="flex gap-1 bg-surface rounded-2xl p-1 no-print">
-        {([
-          ['gameplan',   'Game Plan'],
-          ['myflows',    'My Flows'],
-          ['library',    'Library'],
-          ['myplan',     'My Full Plan'],
-        ] as [Tab, string][]).map(([t, label]) => (
-          <button key={t} onClick={() => setTab(t)}
-            className={cn('flex-1 text-xs font-semibold py-2 rounded-xl transition-all',
-              tab === t ? 'bg-white text-charcoal shadow-sm' : 'text-charcoal-light hover:text-charcoal'
-            )}>{label}</button>
-        ))}
-      </div>
+          {/* Page tabs */}
+          <div className="flex border-b border-slate-200 no-print" role="tablist" aria-label="My Game">
+            {([
+              ['gameplan',   'Game Plan'],
+              ['myflows',    'My Flows'],
+              ['library',    'Library'],
+              ['myplan',     'My Full Plan'],
+            ] as [Tab, string][]).map(([t, label]) => (
+              <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+                className={cn('flex-1 sm:flex-none sm:px-5 min-h-[44px] -mb-px border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors',
+                  tab === t ? 'border-teal text-teal-dark' : 'border-transparent text-charcoal-light hover:text-charcoal hover:border-slate-300'
+                )}>{label}</button>
+            ))}
+          </div>
+        </>
+      )}
 
       {/* ── GAME PLAN ── */}
+{/* ── GAME PLAN ── */}
       {tab === 'gameplan' && (
         <div className="space-y-4">
 
@@ -2148,7 +2180,7 @@ export function MyGame() {
                       navigate(`/dashboard/chat?gameplan=2&flow=${token}`)
                     }}
                     className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal text-white text-sm font-semibold hover:bg-teal/90 transition-colors"
-                    title="Send this saved plan to ROMBot for coaching and refinement"
+                    title="Send this saved plan to ROMBot for review and refinement"
                   >
                     <MessageSquare size={14} /> Send to ROMBot
                   </button>
@@ -2173,8 +2205,9 @@ export function MyGame() {
 
           {!loadedPlan && (
             <>
+              <div className="flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4 no-print">
               {/* Generator mode toggle — 4 pills in 2x2 grid on small screens */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-surface rounded-2xl p-1 no-print">
+              <div className="grid grid-cols-4 gap-1 bg-slate-200/60 rounded-xl p-1 no-print lg:flex-1">
                 {([
                   ['ai',          'Guided Build',    Wand2],
                   ['quick',       'Quick Flow',      RefreshCw],
@@ -2193,13 +2226,13 @@ export function MyGame() {
                       if (mode === 'competition') resetCompWizard()
                     }}
                     className={cn(
-                      'flex items-center justify-center gap-1.5 py-2 rounded-xl text-sm font-semibold transition-all',
+                      'flex items-center justify-center gap-1.5 min-h-[44px] px-1 py-2 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap',
                       genMode === mode
-                        ? 'bg-white text-charcoal shadow-sm'
-                        : 'text-charcoal-light hover:text-charcoal'
+                        ? 'bg-teal text-white shadow-sm'
+                        : 'text-charcoal-light hover:text-charcoal hover:bg-white/60'
                     )}
                   >
-                    <Icon size={13} />
+                    <Icon size={13} className="hidden sm:block" aria-hidden="true" />
                     <span className="hidden sm:inline">{label}</span>
                     <span className="sm:hidden text-xs">{label.split(' ')[0]}</span>
                   </button>
@@ -2212,25 +2245,29 @@ export function MyGame() {
                   {/* GREEN only toggle */}
                   <button
                     onClick={() => setGreenOnly(o => !o)}
+                    aria-label="Ready only (lines up with your ROM results)"
+                    aria-pressed={greenOnly}
                     className={cn(
-                      'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border',
+                      'flex flex-1 sm:flex-none items-center justify-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border',
                       greenOnly
                         ? 'bg-teal text-white border-teal'
                         : 'bg-white text-charcoal-light border-teal-light hover:border-teal/50'
                     )}
                   >
-                    <span className={cn('w-2 h-2 rounded-full inline-block', greenOnly ? 'bg-white' : 'bg-teal')} />
-                    GREEN only (matches your ROM results)
+                    <span className={cn('w-2 h-2 shrink-0 rounded-full inline-block', greenOnly ? 'bg-white' : 'bg-teal')} />
+                    <span className="hidden sm:inline">Ready only (lines up with your ROM results)</span>
+                    <span className="sm:hidden">Ready only</span>
                   </button>
 
                   {/* Gi/No-Gi segmented control */}
-                  <div className="flex rounded-xl border border-teal-light overflow-hidden">
+                  <div className="flex shrink-0 rounded-xl border border-teal-light overflow-hidden">
                     {(['gi', 'both', 'nogi'] as const).map(g => (
                       <button
                         key={g}
                         onClick={() => setGiMode(g)}
+                        aria-pressed={giMode === g}
                         className={cn(
-                          'px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                          'min-h-[44px] min-w-[44px] px-3 py-1 text-xs font-semibold transition-colors',
                           giMode === g
                             ? 'bg-teal text-white'
                             : 'bg-white text-charcoal-light hover:bg-surface'
@@ -2243,36 +2280,23 @@ export function MyGame() {
                 </div>
               )}
 
+              </div>
+
               {/* ── AI BUILD ── */}
               {genMode === 'ai' && (
                 <div className="space-y-5">
                   {aiStep < 3 && (
                     <div className="space-y-4">
                       {/* Progress indicator */}
-                      <div className="flex items-center gap-2">
-                        {[0, 1, 2].map(s => (
-                          <div key={s} className="flex items-center gap-2">
-                            <div className={cn(
-                              'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold transition-all',
-                              s === aiStep ? 'bg-teal text-white' :
-                              s < aiStep  ? 'bg-teal/20 text-teal' :
-                                            'bg-surface text-charcoal-light'
-                            )}>
-                              {s < aiStep ? <Check size={10} /> : s + 1}
-                            </div>
-                            {s < 2 && <div className={cn('flex-1 h-0.5 w-8', s < aiStep ? 'bg-teal/30' : 'bg-surface')} />}
-                          </div>
-                        ))}
-                        <span className="text-xs text-charcoal-light ml-1">
-                          {aiStep === 0 ? 'Starting position' : aiStep === 1 ? 'Preferred finish' : 'Your style'}
-                        </span>
-                      </div>
+                      <p className="text-xs font-medium text-charcoal-light">
+                        Step {aiStep + 1} of 3{aiStep > 0 ? ' · ' + (aiStep === 1 ? 'Preferred finish' : 'Your style') : ''}
+                      </p>
 
                       {/* Step 1: Starting position */}
                       {aiStep === 0 && (
                         <div className="space-y-3">
                           <p className="text-sm font-semibold text-charcoal">Where do you usually start?</p>
-                          <div className="grid grid-cols-1 gap-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             {([
                               ['standing', 'Standing', 'I pull guard or fight for takedowns', Swords] as const,
                               ['ontop',    'On Top',   'I look to pass and control',           Shield] as const,
@@ -2306,7 +2330,7 @@ export function MyGame() {
                       {aiStep === 1 && (
                         <div className="space-y-3">
                           <div className="flex items-center gap-2">
-                            <button onClick={() => setAiStep(0)} className="text-charcoal-light hover:text-charcoal">
+                            <button type="button" aria-label="Previous step" onClick={() => setAiStep(0)} className="inline-flex items-center justify-center w-11 h-11 -ml-2 rounded-xl text-charcoal-light hover:text-charcoal hover:bg-white">
                               <ChevronLeft size={16} />
                             </button>
                             <p className="text-sm font-semibold text-charcoal">What is your go-to finish?</p>
@@ -2567,7 +2591,7 @@ export function MyGame() {
               {genMode === 'quick' && (
                 <div className="space-y-4">
                   <p className="text-xs text-charcoal-light text-center">
-                    Pick your starting position and ROMRx generates a flow using your GREEN and YELLOW techniques.
+                    Pick your starting position and ROMRx generates a flow using your Ready and Developing techniques.
                   </p>
 
                   <div className="grid grid-cols-2 gap-3 no-print">
@@ -2597,7 +2621,7 @@ export function MyGame() {
                       <div className="flex items-center justify-between no-print">
                         <div>
                           <p className="text-sm font-bold text-charcoal">{pathMode === 'offense' ? 'Offense' : 'Defense'} Flow</p>
-                          <p className="text-xs text-charcoal-light">GREEN + YELLOW only</p>
+                          <p className="text-xs text-charcoal-light">Ready + Developing only</p>
                         </div>
                         <div className="flex items-center gap-2">
                           {/* F5: Export Image (quick) */}
@@ -2756,7 +2780,7 @@ export function MyGame() {
                             {eligible.length === 0 ? (
                               <div className="rounded-2xl border border-yellow-200 bg-yellow-50 p-3 flex items-start gap-2.5">
                                 <AlertTriangle size={14} className="text-yellow-600 shrink-0 mt-0.5" />
-                                <p className="text-xs text-yellow-700">No GREEN or YELLOW {cat} available yet. Work on your ROM to unlock these techniques.</p>
+                                <p className="text-xs text-yellow-700">No Ready or Developing {cat} available yet. Work on your ROM to unlock these techniques.</p>
                               </div>
                             ) : (
                               <StepSelector
@@ -2867,7 +2891,7 @@ export function MyGame() {
                     <div>
                       <p className="text-sm font-bold text-red-700">Competition Mode</p>
                       <p className="text-xs text-red-600 mt-0.5 leading-relaxed">
-                        Only your GREEN-tier techniques will be used. This plan is built around your GREEN techniques.
+                        Only your Ready techniques will be used. This plan is built around your Ready techniques.
                       </p>
                     </div>
                   </div>
@@ -3023,7 +3047,7 @@ export function MyGame() {
                               <Medal size={10} /> Competition
                             </span>
                           </div>
-                          <p className="text-xs text-charcoal-light mt-0.5">GREEN-only competition plan</p>
+                          <p className="text-xs text-charcoal-light mt-0.5">Ready-only competition plan</p>
                         </div>
                         <div className="flex items-center gap-2">
                           {/* F5: Export Image (comp) */}
@@ -3072,9 +3096,9 @@ export function MyGame() {
                       {compFlow.length === 0 ? (
                         <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-4 text-center">
                           <AlertTriangle size={20} className="text-yellow-600 mx-auto mb-2" />
-                          <p className="text-sm font-semibold text-yellow-700">Not enough GREEN techniques</p>
+                          <p className="text-sm font-semibold text-yellow-700">Not enough Ready techniques</p>
                           <p className="text-xs text-yellow-600 mt-1">
-                            You need more GREEN-tier techniques to build a competition plan. Keep drilling and working on your ROM!
+                            You need more Ready techniques to build a competition plan. Keep drilling and working on your ROM!
                           </p>
                         </div>
                       ) : (
@@ -3177,8 +3201,10 @@ export function MyGame() {
           ) : savedPlans.length === 0 ? (
             <EmptyState
               icon={Bookmark}
-              title="No saved game plans yet"
-              description="Build one in the Game Plan tab."
+              title="No saved flows yet"
+              description="Build a flow in Game Plan and save it here."
+              className="bg-white rounded-2xl border border-slate-200"
+              action={<button type="button" className="btn-primary min-h-[44px]" onClick={() => setTab('gameplan')}>Go to Game Plan</button>}
             />
           ) : (
             <div className="space-y-3">
@@ -3203,7 +3229,7 @@ export function MyGame() {
 
       {/* ── TECHNIQUE LIBRARY ── */}
       {/* +BJJ Technique Library (flag VITE_BJJ_TECHNIQUE_LIBRARY=on): new library. Flag off: getTechniqueRepo() is null and the existing library below is unchanged. */}
-      {tab === 'library' && techRepo && <TechniqueLibrary repo={techRepo} />}
+      {tab === 'library' && techRepo && <TechniqueLibrary repo={techRepo} readiness={new Map(eligibility.map(e => [e.technique_code || e.techniques?.code, { tier: e.tier, flag: e.flag, limiting_joints: e.limiting_joints }]))} />}
       {tab === 'library' && !techRepo && (
         <div className="space-y-4">
           <SectionCard>
@@ -3229,7 +3255,7 @@ export function MyGame() {
                   <button key={t} onClick={() => setTierFilter(t)}
                     className={`text-xs px-3 py-1 rounded-full font-medium transition-colors ${
                       tierFilter === t ? 'bg-charcoal text-white' : 'bg-surface text-charcoal-light hover:bg-gray-100'
-                    }`}>{t === 'UNRATED' ? 'Unrated' : t}</button>
+                    }`}>{t === 'All' ? 'All' : readinessLabel(t)}</button>
                 ))}
               </div>
             </div>

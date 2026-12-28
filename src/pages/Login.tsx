@@ -86,10 +86,10 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex items-center justify-center px-4">
+    <main className="min-h-screen bg-surface flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="font-display font-bold text-teal text-3xl">ROMRx</h1>
+          <h1 className="font-display font-bold text-teal text-3xl">ROMRx +BJJ</h1>
           <p className="text-charcoal-light text-sm mt-1">BJJ Athlete Dashboard</p>
         </div>
 
@@ -129,7 +129,7 @@ export function Login() {
                   id="login-email"
                   type="email" value={email} onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com" required autoFocus
-                  className="w-full px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-sm focus:outline-none focus:border-teal focus:bg-white transition-colors"
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-base sm:text-sm focus:outline-none focus:border-teal focus:bg-white transition-colors"
                 />
               </div>
 
@@ -143,7 +143,7 @@ export function Login() {
                     type={showPw ? 'text' : 'password'}
                     value={password} onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••" required
-                    className="w-full px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-sm focus:outline-none focus:border-teal focus:bg-white transition-colors pr-10"
+                    className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-base sm:text-sm focus:outline-none focus:border-teal focus:bg-white transition-colors pr-10"
                   />
                   <button type="button" onClick={() => setShowPw(s => !s)}
                     aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw}
@@ -180,7 +180,7 @@ export function Login() {
               </div>
               <h2 className="font-display font-bold text-base text-charcoal mb-1">Check your email</h2>
               <p className="text-sm text-charcoal-light">If that email has an account, we sent a sign-in link.</p>
-              <p className="text-sm text-charcoal-light mt-2" data-testid="magic-new-here">New here? <a href={ownedBaseUrl('login_cta')} className="text-teal-dark underline">Create an account</a>.</p>
+              <p className="text-sm text-charcoal-light mt-2" data-testid="magic-new-here">New here? <a href={ownedBaseUrl('login_cta')} className="inline-flex items-center min-h-[44px] text-teal-dark underline">Create an account</a>.</p>
               <button onClick={() => { setMagicSent(false); setMode('password') }}
                 className="mt-4 text-teal-dark text-xs underline py-3.5 -my-3.5">
                 Use password instead
@@ -196,7 +196,7 @@ export function Login() {
                   id="login-email"
                   type="email" value={email} onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com" required autoFocus
-                  className="w-full px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-sm focus:outline-none focus:border-teal focus:bg-white transition-colors"
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-teal-light bg-surface text-base sm:text-sm focus:outline-none focus:border-teal focus:bg-white transition-colors"
                 />
               </div>
 
@@ -213,11 +213,11 @@ export function Login() {
         {!magicSent && (
           <p className="text-center text-xs text-charcoal-light mt-4">
             New athlete?{' '}
-            <a href={ownedBaseUrl('login_cta')} className="text-teal-dark underline">Create an account</a>
+            <a href={ownedBaseUrl('login_cta')} className="inline-flex items-center min-h-[44px] text-teal-dark underline">Create an account</a>
           </p>
         )}
         <p className="text-center text-xs text-charcoal-light mt-3">Position Readiness Protocol™ by ROMRx</p>
       </div>
-    </div>
+    </main>
   )
 }

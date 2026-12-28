@@ -4,7 +4,6 @@ import { youTubeEmbedUrl, VideoUrlError, type TechniqueRepo, type VideoLink } fr
 import { cn } from '../../lib/utils'
 import { COPY } from './copy'
 import { btnGhost, btnPrimary, card, useLoad, validateVideoInput, videoErrorText } from './helpers'
-import { EmptyBox } from './ui'
 
 export function VideoSection({ repo, code }: { repo: TechniqueRepo; code: string }) {
   const [videos, reload] = useLoad(() => repo.listVideos(code), [code])
@@ -19,13 +18,12 @@ export function VideoSection({ repo, code }: { repo: TechniqueRepo; code: string
     setUrl(''); setAdding(false); reload()
   }
   return (
-    <div className={card} data-testid="videos">
-      <p className="text-sm font-semibold text-charcoal mb-3">{COPY.PLACEHOLDER_VIDEOS_TITLE}</p>
-      {videos && videos.length === 0 && !adding && (
-        <EmptyBox headline={COPY.NO_VIDEOS_HEADLINE} body={COPY.NO_VIDEOS_BODY} action={<button type="button" className={btnGhost} onClick={() => setAdding(true)}>{COPY.ADD_VIDEO}</button>} />
-      )}
-      <div className="space-y-3">{(videos ?? []).map(v => <VideoCard key={v.id} v={v} onRemove={async () => { await repo.removeVideo(v.id); reload() }} />)}</div>
-      {videos && videos.length > 0 && !adding && <button type="button" className={cn(btnGhost, 'mt-3')} onClick={() => setAdding(true)}>{COPY.ADD_VIDEO}</button>}
+    <div className={videos && videos.length > 0 || adding ? card : 'bg-white rounded-2xl border border-teal-light px-4 py-2'} data-testid="videos">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-charcoal">{COPY.PLACEHOLDER_VIDEOS_TITLE}</p>
+        {videos && !adding && <button type="button" className={cn(btnGhost, 'px-3 text-xs shrink-0')} onClick={() => setAdding(true)}>+ {COPY.ADD_VIDEO}</button>}
+      </div>
+      <div className={videos && videos.length > 0 ? 'mt-3 space-y-3' : 'hidden'}>{(videos ?? []).map(v => <VideoCard key={v.id} v={v} onRemove={async () => { await repo.removeVideo(v.id); reload() }} />)}</div>
       {adding && (
         <div className="mt-3 space-y-2">
           <label htmlFor={'yt-url-' + code} className="text-xs font-semibold text-charcoal">{COPY.YT_FIELD_LABEL}</label>
