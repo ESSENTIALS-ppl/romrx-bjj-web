@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { latestPerTechnique } from '../lib/eligibility'
+import { applyUnratedRule, TECHNIQUE_MIN_COLUMNS, type TechniqueMinimums } from '../lib/techniqueUnrated'
 
 export interface Profile {
   id: string
@@ -122,6 +123,23 @@ export function useProfile(userId: string | undefined) {
         if (!teError && teRows && teRows.length > 0) {
           eligibilityRows = latestPerTechnique(teRows as unknown as (TechniqueEligibility & { computed_at: string | null })[])
         }
+      }
+
+      // Decision 2: a technique whose required joints were skipped in this assessment is Unrated,
+      // never GREEN, even if the stored tier was computed before that rule. Read-only lookup of the
+      // technique minimums (public read). If it fails, the stored tier decides.
+      if (result.assessment && eligibilityRows.length > 0) {
+        let minsById: Map<string, TechniqueMinimums> | null = null
+        const { data: minRows, error: minError } = await supabase
+          .from('techniques')
+          .select(TECHNIQUE_MIN_COLUMNS.join(', '))
+          .eq('sport', 'bjj')
+        if (!minError && minRows) {
+          minsById = new Map((minRows as unknown as TechniqueMinimums[]).map(m => [String(m.id), m]))
+        }
+        eligibilityRows = applyUnratedRule(eligibilityRows, result.assessment as unknown as Record<string, unknown>, minsById)
+      } else {
+        eligibilityRows = applyUnratedRule(eligibilityRows, null, null)
       }
 
       setProfile(result.profile)

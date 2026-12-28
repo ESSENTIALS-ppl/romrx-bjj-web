@@ -14,6 +14,7 @@ import { TechniqueDetailSheet } from '../components/ui/TechniqueDetailSheet'
 import { getTechniqueRepo } from '../lib/bjjTechnique'
 import { TechniqueLibrary } from '../components/bjjTechnique/TechniqueLibrary'
 import { formatJoint, beltColor, cn } from '../lib/utils'
+import { isUnratedTier, UNRATED } from '../lib/techniqueUnrated'
 import { supabase } from '../lib/supabase'
 import {
   Search, Layers, AlertTriangle, Swords, Shield,
@@ -424,7 +425,7 @@ function FlowNode({
     )
   }
 
-  const effectiveTier = step.tech.flag === 'DELAY_TECHNIQUE' ? 'RED' : step.tech.tier
+  const effectiveTier = isUnratedTier(step.tech.tier) ? UNRATED : step.tech.flag === 'DELAY_TECHNIQUE' ? 'RED' : step.tech.tier
   const isReady = (drillCount ?? 0) >= 5
   const hasDrills = (drillCount ?? 0) > 0
 
@@ -647,6 +648,7 @@ function StepSelector({ category, eligible, selected, onSelect }: {
 // ── Technique library card ────────────────────────────────────────────────────
 const CATEGORIES = ['All', 'Throws', 'Passes', 'Guards', 'Sweeps', 'Controls', 'Submissions', 'Submission defense']
 const TIERS = ['All', 'GREEN', 'YELLOW', 'RED'] as const
+const TIERS_WITH_UNRATED = ['All', 'GREEN', 'YELLOW', 'RED', 'UNRATED'] as const
 
 // ── Athlete self-tracked competency ─────────────────────────────────────────────
 // Ordered low → high. 'none' = not started (no pips filled).
@@ -788,7 +790,7 @@ function TechCard({
         <div className="min-w-0">
           <p className="text-sm font-semibold text-charcoal leading-snug mt-0.5 line-clamp-2">{tech.name}</p>
         </div>
-        <TierBadge tier={isDelay ? 'RED' : item.tier} flag={item.flag} size="sm" />
+        <TierBadge tier={isDelay && !isUnratedTier(item.tier) ? 'RED' : item.tier} flag={item.flag} size="sm" />
       </div>
       <div className="flex flex-wrap gap-1.5">
         <span className="text-[11px] bg-surface text-charcoal-light px-2 py-0.5 rounded-full capitalize">{tech.category}</span>
@@ -1112,7 +1114,7 @@ function BranchNodeCard({
     </div>
   )
 
-  const effectiveTier = tech.flag === 'DELAY_TECHNIQUE' ? 'RED' : tech.tier
+  const effectiveTier = isUnratedTier(tech.tier) ? UNRATED : tech.flag === 'DELAY_TECHNIQUE' ? 'RED' : tech.tier
 
   return (
     <div className={cn(
@@ -1544,7 +1546,7 @@ function PositionPlanTab({ eligibility }: { eligibility: TechniqueEligibility[] 
       {positions.map(pos => {
         const techs = eligibility.filter(e => {
           const t = e.techniques as { category: string }
-          return pos.cats.some(c => t.category.toLowerCase() === c.toLowerCase()) && !e.flag
+          return pos.cats.some(c => t.category.toLowerCase() === c.toLowerCase()) && !e.flag && !isUnratedTier(e.tier)
         }).sort((a, b) => (a.tier === 'GREEN' ? -1 : b.tier === 'GREEN' ? 1 : 0))
         const green = techs.filter(e => e.tier === 'GREEN')
         const yellow = techs.filter(e => e.tier === 'YELLOW')
@@ -1647,7 +1649,7 @@ export function MyGame() {
   // Library filters
   const [search, setSearch]         = useState('')
   const [catFilter, setCatFilter]   = useState('All')
-  const [tierFilter, setTierFilter] = useState<typeof TIERS[number]>('All')
+  const [tierFilter, setTierFilter] = useState<typeof TIERS_WITH_UNRATED[number]>('All')
   const [detailTech, setDetailTech] = useState<TechniqueEligibility | null>(null)
 
   // Athlete self-tracked competency (technique_id -> state)
@@ -2012,11 +2014,12 @@ export function MyGame() {
 
   const g = eligibility.filter(e => e.tier === 'GREEN' && !e.flag).length
   const y = eligibility.filter(e => e.tier === 'YELLOW' && !e.flag).length
-  const r = eligibility.filter(e => e.tier === 'RED' || e.flag === 'DELAY_TECHNIQUE').length
+  const r = eligibility.filter(e => !isUnratedTier(e.tier) && (e.tier === 'RED' || e.flag === 'DELAY_TECHNIQUE')).length
+  const u = eligibility.filter(e => isUnratedTier(e.tier)).length
 
   const filtered = eligibility.filter(item => {
     const tech = item.techniques as { name: string; category: string }
-    const effectiveTier = item.flag === 'DELAY_TECHNIQUE' ? 'RED' : item.tier
+    const effectiveTier = isUnratedTier(item.tier) ? UNRATED : item.flag === 'DELAY_TECHNIQUE' ? 'RED' : item.tier
     return (
       (tierFilter === 'All' || effectiveTier === tierFilter) &&
       (catFilter  === 'All' || tech.category.toLowerCase().includes(catFilter.toLowerCase())) &&
@@ -2071,6 +2074,11 @@ export function MyGame() {
             {count} {label}
           </span>
         ))}
+        {u > 0 && (
+          <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700" data-testid="unrated-count">
+            {u} Unrated
+          </span>
+        )}
       </div>
 
       <ColorMovement />
@@ -3217,11 +3225,11 @@ export function MyGame() {
                 ))}
               </div>
               <div className="flex gap-1.5 flex-wrap">
-                {TIERS.map(t => (
+                {(u > 0 ? TIERS_WITH_UNRATED : TIERS).map(t => (
                   <button key={t} onClick={() => setTierFilter(t)}
                     className={`text-xs px-3 py-1 rounded-full font-medium transition-colors ${
                       tierFilter === t ? 'bg-charcoal text-white' : 'bg-surface text-charcoal-light hover:bg-gray-100'
-                    }`}>{t}</button>
+                    }`}>{t === 'UNRATED' ? 'Unrated' : t}</button>
                 ))}
               </div>
             </div>

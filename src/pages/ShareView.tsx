@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { Spinner } from '../components/Spinner'
 import { ownedBaseUrl } from '../lib/utils'
+import { isUnratedTier } from '../lib/techniqueUnrated'
 
 export function ShareView() {
   const { slug } = useParams<{ slug: string }>()
@@ -48,7 +49,7 @@ export function ShareView() {
                   <p className="text-sm font-semibold text-charcoal">{t.name}</p>
                   <p className="text-xs text-charcoal-light">{t.category}</p>
                 </div>
-                <span className={`ml-auto text-xs font-bold px-2 py-0.5 rounded-full ${t.tier === 'GREEN' ? 'bg-green-100 text-green-700' : t.tier === 'YELLOW' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>{t.tier}</span>
+                <span className={`ml-auto text-xs font-bold px-2 py-0.5 rounded-full ${t.tier === 'GREEN' ? 'bg-green-100 text-green-700' : t.tier === 'YELLOW' ? 'bg-yellow-100 text-yellow-700' : isUnratedTier(t.tier) ? 'bg-slate-100 text-slate-700' : 'bg-red-100 text-red-700'}`}>{isUnratedTier(t.tier) ? 'Unrated' : t.tier}</span>
               </div>
             ))}
           </div>

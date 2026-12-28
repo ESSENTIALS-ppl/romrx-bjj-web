@@ -34,14 +34,18 @@ export function tierColor(tier: string | null): string {
     case 'GREEN':  return 'tier-green'
     case 'YELLOW': return 'tier-yellow'
     case 'RED':    return 'tier-red'
+    case 'UNRATED': return 'bg-slate-100 text-slate-700'
     default: return 'bg-gray-100 text-gray-600'
   }
 }
 
 // DELAY_TECHNIQUE is an internal flag — always surfaces as RED in the UI
 export function tierLabel(tier: string | null, flag: string | null): string {
+  // Decision 2: unrated (skipped required joints, or no tier) shows "Unrated", never a color tier.
+  if (tier != null && tier.trim().toUpperCase() === 'UNRATED') return 'Unrated'
+  if (tier == null || tier.trim() === '') return 'Unrated'
   if (flag === 'DELAY_TECHNIQUE') return 'RED'
-  return tier ?? '-'
+  return tier
 }
 
 // Readable joint names, for example hip_ir_l -> "Hip internal rotation (L)".

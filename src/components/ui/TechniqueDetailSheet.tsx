@@ -4,6 +4,7 @@ import type { TechniqueEligibility } from '../../hooks/useProfile'
 import { supabase } from '../../lib/supabase'
 import { beltColor, cn } from '../../lib/utils'
 import { TierBadge } from './TierBadge'
+import { isUnratedTier } from '../../lib/techniqueUnrated'
 
 export type TechniqueDescription = {
   when: string
@@ -165,7 +166,7 @@ export function TechniqueDetailSheet({
           <div className="space-y-2">
             <div className="flex items-start justify-between gap-3">
               <h2 className="text-xl font-display font-bold text-charcoal leading-tight">{tech.name}</h2>
-              <TierBadge tier={isDelay ? 'RED' : item.tier} flag={item.flag} size="md" />
+              <TierBadge tier={isDelay && !isUnratedTier(item.tier) ? 'RED' : item.tier} flag={item.flag} size="md" />
             </div>
             <div className="flex flex-wrap gap-1.5">
               <span className="text-[11px] bg-surface text-charcoal-light px-2 py-0.5 rounded-full capitalize">{tech.category}</span>
