@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { X, PlayCircle } from 'lucide-react'
+import { X, PlayCircle, Flag } from 'lucide-react'
 import type { TechniqueEligibility } from '../../hooks/useProfile'
 import { supabase } from '../../lib/supabase'
 import { beltColor, cn } from '../../lib/utils'
 import { TierBadge } from './TierBadge'
 import { isUnratedTier } from '../../lib/techniqueUnrated'
+import { analyzeRomBottleneck } from '../../lib/stuckSparring'
 
 export type TechniqueDescription = {
   when: string
@@ -65,9 +66,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export function TechniqueDetailSheet({
   item,
   onClose,
+  isStuck,
+  onToggleStuck,
 }: {
   item: TechniqueEligibility
   onClose: () => void
+  isStuck?: boolean
+  onToggleStuck?: () => void
 }) {
   const tech = item.techniques as { code: string; name: string; belt: string; category: string }
   const isDelay = item.flag === 'DELAY_TECHNIQUE'
@@ -123,6 +128,11 @@ export function TechniqueDetailSheet({
   }
 
   const desc = detail?.description ?? null
+  const bottleneck = analyzeRomBottleneck({
+    tier: item.tier,
+    flag: item.flag,
+    limiting_joints: item.limiting_joints,
+  })
 
   return (
     <div
@@ -173,6 +183,40 @@ export function TechniqueDetailSheet({
               <span className={cn('text-[11px] px-2 py-0.5 rounded-full capitalize font-medium', beltColor(tech.belt))}>{tech.belt} belt reference</span>
             </div>
             <p className="text-xs text-charcoal-light">Belt labels are reference context only. They do not indicate competition legality. Check your academy and competition rules.</p>
+            {onToggleStuck && (
+              <div className="pt-2 space-y-2.5">
+                <button
+                  type="button"
+                  aria-pressed={Boolean(isStuck)}
+                  onClick={onToggleStuck}
+                  data-testid="sheet-toggle-stuck-sparring"
+                  className={cn(
+                    'min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 border transition-colors',
+                    isStuck
+                      ? 'bg-amber-50 text-amber-900 border-amber-300'
+                      : 'bg-surface text-charcoal border-slate-200 hover:border-teal',
+                  )}
+                >
+                  <Flag size={14} aria-hidden="true" />
+                  {isStuck ? 'Flagged: Stuck in Sparring' : 'Stuck in Sparring'}
+                </button>
+                {isStuck && (
+                  <div
+                    className={cn(
+                      'rounded-xl p-3.5 border text-sm',
+                      bottleneck.status === 'rom_gap'
+                        ? 'bg-amber-50/70 border-amber-200 text-amber-950'
+                        : bottleneck.status === 'unrated'
+                          ? 'bg-slate-50 border-slate-200 text-charcoal'
+                          : 'bg-emerald-50/70 border-emerald-200 text-emerald-950',
+                    )}
+                  >
+                    <p className="font-semibold">{bottleneck.headline}</p>
+                    <p className="text-xs mt-1 leading-relaxed opacity-90">{bottleneck.detail}</p>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* 3–5. Instructional detail (null-safe: hidden entirely when no description) */}

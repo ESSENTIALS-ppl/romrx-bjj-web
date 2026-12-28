@@ -1,6 +1,6 @@
 // Technique detail: tags, leg-lock note, System links, note, diary, videos, share.
 import { useState } from 'react'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Flag } from 'lucide-react'
 import type { BjjSystem, Tag, TechniqueRepo, TechniqueSummary } from '../../lib/bjjTechnique'
 import { COPY } from './copy'
 import { btnGhost, btnPrimary, card, isNewEscape, useLoad } from './helpers'
@@ -14,11 +14,13 @@ import { MyTagsSection } from './MyTagsSection'
 import { DiarySection } from './DiarySection'
 import { VideoSection } from './VideoSection'
 import { ShareSheet } from './ShareSheet'
+import { analyzeRomBottleneck } from '../../lib/stuckSparring'
 
-export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onOpen, onLogDrill, onTagsChanged, readiness }: {
+export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onOpen, onLogDrill, onTagsChanged, readiness, isStuck, onToggleStuck }: {
   readiness?: ReadinessMap;
   repo: TechniqueRepo; technique: TechniqueSummary; tags: Tag[]; systems: BjjSystem[]
   onBack: () => void; onOpen: (code: string) => void; onLogDrill?: () => void; onTagsChanged?: () => void
+  isStuck?: boolean; onToggleStuck?: () => void
 }) {
   const [shareOpen, setShareOpen] = useState(false)
   const [logged, setLogged] = useState(false)
@@ -28,6 +30,11 @@ export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onO
   const [note] = useLoad(() => repo.getNote(t.code), [t.code, shareOpen])
   const [videos] = useLoad(() => repo.listVideos(t.code), [t.code, shareOpen])
   const rating = readiness?.get(t.code)
+  const bottleneck = readiness ? analyzeRomBottleneck({
+    tier: tierFor(readiness, t.code),
+    flag: rating?.flag ?? null,
+    limiting_joints: rating?.limiting_joints ?? null,
+  }) : null
   const links = systems.flatMap(s => {
     const byId = new Map(s.nodes.map(n => [n.id, n]))
     return s.edges.map(e => ({ s, e, from: byId.get(e.fromNodeId)!, to: byId.get(e.toNodeId)! }))
@@ -57,7 +64,37 @@ export function TechniqueDetail({ repo, technique: t, tags, systems, onBack, onO
         <div className="flex flex-wrap gap-2 mt-4">
           <button type="button" className={btnPrimary} onClick={() => setShareOpen(true)}>{COPY.SHARE}</button>
           <button type="button" className={btnGhost} onClick={logDrill} data-testid="log-drill">{COPY.LOG_A_DRILL}</button>
+          {onToggleStuck && (
+            <button
+              type="button"
+              aria-pressed={Boolean(isStuck)}
+              onClick={onToggleStuck}
+              data-testid="toggle-stuck-sparring"
+              className={isStuck
+                ? 'min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 border border-amber-300 transition-colors'
+                : btnGhost + ' inline-flex items-center gap-1.5'}
+            >
+              <Flag size={14} aria-hidden="true" />
+              {isStuck ? 'Flagged: Stuck in Sparring' : 'Stuck in Sparring'}
+            </button>
+          )}
         </div>
+        {isStuck && bottleneck && (
+          <div
+            data-testid="rom-bottleneck-panel"
+            className={
+              'mt-4 rounded-xl p-3.5 border text-sm ' +
+              (bottleneck.status === 'rom_gap'
+                ? 'bg-amber-50/70 border-amber-200 text-amber-950'
+                : bottleneck.status === 'unrated'
+                  ? 'bg-slate-50 border-slate-200 text-charcoal'
+                  : 'bg-emerald-50/70 border-emerald-200 text-emerald-950')
+            }
+          >
+            <p className="font-semibold">{bottleneck.headline}</p>
+            <p className="text-xs mt-1 leading-relaxed opacity-90">{bottleneck.detail}</p>
+          </div>
+        )}
         {logged && <p role="status" className="text-xs font-semibold text-green-tier mt-2">{COPY.PLACEHOLDER_DRILL_LOGGED}</p>}
       </div>
       <div className={card}>

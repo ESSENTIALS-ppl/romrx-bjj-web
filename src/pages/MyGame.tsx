@@ -18,6 +18,30 @@ import { isUnratedTier, UNRATED, countTechniqueRatings } from '../lib/techniqueU
 import { MyGameColdStart, BELT_CONTEXT_NOTE } from '../components/MyGameColdStart'
 import { supabase } from '../lib/supabase'
 import { normalizeJudoName } from '../lib/judoNames'
+import { PreClassWarmup } from '../components/PreClassWarmup'
+import { StarterSystemsSection } from '../components/StarterSystemsSection'
+import { MatLogTab } from '../components/MatLogTab'
+import { PrivateLessonBriefModal } from '../components/PrivateLessonBriefModal'
+import { buildPreClassWarmup } from '../lib/preClassWarmup'
+import { rankStarterSystems, type RankedStarterSystem } from '../lib/starterSystems'
+import {
+  analyzeRomBottleneck,
+  fetchStuckSparringFlags,
+  syncToggleStuckSparring,
+  type StuckSparringItem,
+} from '../lib/stuckSparring'
+import {
+  addMatLogEntry,
+  deleteMatLogEntry,
+  fetchMatLogEntries,
+  type MatRuleset,
+  type MatSessionEntry,
+} from '../lib/matLog'
+import {
+  PRIVATE_LESSON_BRIEF_PATH_MODE,
+  type PrivateLessonBriefPayload,
+} from '../lib/privateLessonBrief'
+import { loadOfflineSnapshot, saveOfflineSnapshot } from '../lib/offlineCache'
 import {
   Search, AlertTriangle, Swords, Shield,
   RefreshCw, ChevronDown, MapPin, Trophy, ArrowDown,
@@ -25,7 +49,7 @@ import {
   Flame, Brain, Zap, Footprints, CircleDot,
   Bookmark, Share2, Trash2, Check, Lock,
   ChevronLeft, Star, Dumbbell, X,
-  Printer, GitBranch, Medal, ChevronRight, MessageSquare, Info, PersonStanding, ArrowUp, Target,
+  Printer, GitBranch, Medal, ChevronRight, MessageSquare, Info, PersonStanding, ArrowUp, Target, Flag, FileText,
 } from 'lucide-react'
 
 // ── Send-to-ROMBot handoff ────────────────────────────────────────────────────
@@ -91,7 +115,7 @@ const ONBOTTOM_SEQ = ['Guards', 'Sweeps', 'Controls', 'Submissions'] as const
 
 type PathMode       = 'offense' | 'defense'
 type GenMode        = 'quick' | 'custom' | 'ai' | 'competition'
-type Tab            = 'gameplan' | 'myflows' | 'library' | 'myplan'
+type Tab            = 'gameplan' | 'myflows' | 'library' | 'matlog' | 'myplan'
 type AIStart        = 'standing' | 'ontop' | 'onbottom'
 type AIFinish       = 'chokes' | 'arm' | 'legs'
 type AIStyle        = 'explosive' | 'technical'
@@ -1538,7 +1562,17 @@ function titleBelt(belt: string): string {
   return belt.charAt(0).toUpperCase() + belt.slice(1)
 }
 
-function PositionPlanTab({ eligibility }: { eligibility: TechniqueEligibility[] }) {
+function PositionPlanTab({
+  eligibility,
+  assessment,
+  stuckCodes,
+  onToggleStuck,
+}: {
+  eligibility: TechniqueEligibility[]
+  assessment: Record<string, unknown> | null
+  stuckCodes: ReadonlySet<string>
+  onToggleStuck: (e: TechniqueEligibility) => void
+}) {
   const [expanded, setExpanded] = useState<string[]>([])
   const positions = [
     { name: 'Standing', cats: ['Throws'], icon: PersonStanding, description: 'Takedowns & throws to get the fight to the ground' },
@@ -1548,7 +1582,9 @@ function PositionPlanTab({ eligibility }: { eligibility: TechniqueEligibility[] 
     { name: 'Submissions', cats: ['Submissions'], icon: Target, description: 'Your available finishing attacks' },
   ]
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <PreClassWarmup assessment={assessment} />
+
       <div>
         <h2 className="font-display font-bold text-xl text-charcoal tracking-tight">My Full Game Plan</h2>
         <p className="text-sm text-charcoal-light mt-1">Your available techniques by position, filtered to your ROM results</p>
@@ -1578,11 +1614,38 @@ function PositionPlanTab({ eligibility }: { eligibility: TechniqueEligibility[] 
               </div>
               <div className="divide-y divide-slate-100 border-t border-slate-100">
                 {shown.map(e => {
-                  const t = e.techniques as { name: string; category: string }
+                  const t = e.techniques as { code?: string; name: string; category: string }
+                  const code = (e.technique_code || t.code || '').toUpperCase()
+                  const isStuck = stuckCodes.has(code)
+                  const bn = isStuck ? analyzeRomBottleneck({ tier: e.tier, flag: e.flag, limiting_joints: e.limiting_joints }) : null
                   return (
-                    <div key={e.id} className="flex items-center justify-between gap-3 py-3 px-4 bg-white">
-                      <span className="min-w-0 text-sm font-medium text-charcoal leading-snug wrap-anywhere">{t.name}</span>
-                      <TierBadge tier={e.tier} flag={e.flag} size="sm" />
+                    <div key={e.id} className="py-2.5 px-4 bg-white space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="min-w-0 text-sm font-medium text-charcoal leading-snug wrap-anywhere">{t.name}</span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <TierBadge tier={e.tier} flag={e.flag} size="sm" />
+                          <button
+                            type="button"
+                            aria-pressed={isStuck}
+                            aria-label={isStuck ? 'Unflag Stuck in Sparring' : 'Flag Stuck in Sparring'}
+                            onClick={() => onToggleStuck(e)}
+                            className={cn(
+                              'min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border transition-colors',
+                              isStuck
+                                ? 'bg-amber-50 border-amber-300 text-amber-800'
+                                : 'bg-white border-slate-200 text-charcoal-light hover:border-amber-300 hover:text-amber-800',
+                            )}
+                            title={isStuck ? 'Stuck in Sparring (tap to clear)' : 'Flag as Stuck in Sparring'}
+                          >
+                            <Flag size={13} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                      {bn && (
+                        <p className="text-xs text-charcoal-light leading-relaxed">
+                          <span className="font-semibold text-amber-900">{bn.headline}:</span> {bn.detail}
+                        </p>
+                      )}
                     </div>
                   )
                 })}
@@ -1704,23 +1767,146 @@ export function MyGame() {
         }
       }
 
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('game_plans')
         .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
 
-      setSavedPlans((data as GamePlanRow[] ?? []).map(rowToSavedPlan))
+      if (!error && data) {
+        const rows = (data as GamePlanRow[])
+          .filter(r => r.path_mode !== PRIVATE_LESSON_BRIEF_PATH_MODE)
+          .map(rowToSavedPlan)
+        setSavedPlans(rows)
+        saveOfflineSnapshot(user.id, 'saved_plans', rows)
+      } else {
+        const cached = loadOfflineSnapshot<SavedPlan[]>(user.id, 'saved_plans')
+        if (cached?.data) setSavedPlans(cached.data)
+      }
     } finally {
       setPlansLoading(false)
     }
   }, [user?.id])
 
   useEffect(() => {
-    if (tab === 'myflows') {
+    if (tab === 'myflows' || tab === 'gameplan') {
       loadPlans()
     }
   }, [tab, loadPlans])
+
+  // ── Wave 1 state: Stuck in Sparring, Mat Log, Private Lesson Brief ──────────
+  const [stuckItems, setStuckItems] = useState<StuckSparringItem[]>([])
+  const [matLogEntries, setMatLogEntries] = useState<MatSessionEntry[]>([])
+  const [matLogLoading, setMatLogLoading] = useState(false)
+  const [briefModalOpen, setBriefModalOpen] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    fetchStuckSparringFlags(user?.id, eligibility).then((items) => {
+      if (active) setStuckItems(items)
+    })
+    return () => { active = false }
+  }, [user?.id, eligibility])
+
+  useEffect(() => {
+    let active = true
+    setMatLogLoading(true)
+    fetchMatLogEntries(user?.id).then((rows) => {
+      if (active) {
+        setMatLogEntries(rows)
+        setMatLogLoading(false)
+      }
+    })
+    return () => { active = false }
+  }, [user?.id])
+
+  const stuckCodes = useMemo(
+    () => new Set(stuckItems.map((s) => s.techniqueCode.toUpperCase())),
+    [stuckItems],
+  )
+
+  const handleToggleStuckElig = useCallback(async (e: TechniqueEligibility) => {
+    const t = e.techniques as { code?: string; name: string; category?: string }
+    const code = (e.technique_code || t.code || '').toUpperCase()
+    const next = await syncToggleStuckSparring(user?.id, stuckItems, {
+      techniqueId: e.technique_id,
+      techniqueCode: code,
+      techniqueName: t.name,
+      category: t.category,
+    })
+    setStuckItems(next)
+  }, [user?.id, stuckItems])
+
+  const handleToggleStuckByCode = useCallback(async (code: string, name: string, category?: string) => {
+    const upper = code.toUpperCase()
+    const match = eligibility.find((e) => (e.technique_code || e.techniques?.code || '').toUpperCase() === upper)
+    const next = await syncToggleStuckSparring(user?.id, stuckItems, {
+      techniqueId: match?.technique_id,
+      techniqueCode: upper,
+      techniqueName: name,
+      category: category ?? match?.techniques?.category,
+    })
+    setStuckItems(next)
+  }, [user?.id, stuckItems, eligibility])
+
+  const handleAddMatLog = useCallback(async (input: { sessionDate: string; durationMinutes: number; ruleset: MatRuleset; notes?: string }) => {
+    const next = await addMatLogEntry(user?.id, matLogEntries, input)
+    setMatLogEntries(next)
+  }, [user?.id, matLogEntries])
+
+  const handleDeleteMatLog = useCallback(async (id: string) => {
+    const next = await deleteMatLogEntry(user?.id, matLogEntries, id)
+    setMatLogEntries(next)
+  }, [user?.id, matLogEntries])
+
+  const briefPayload = useMemo<PrivateLessonBriefPayload>(() => {
+    const warmupSteps = buildPreClassWarmup(assessment as unknown as Record<string, unknown> | null)
+    const rankedStarters = rankStarterSystems(eligibility)
+    const topPlan = savedPlans[0]
+    const topStarter = rankedStarters[0]
+
+    const aGameName = topPlan?.name ?? topStarter?.name
+    const aGameTechniques = topPlan
+      ? topPlan.techniques.slice(0, 6).map((t) => ({ name: t.name, tier: t.tier, category: t.category }))
+      : (topStarter?.matchedTechniques ?? []).slice(0, 6).map((e) => ({
+          name: e.techniques.name,
+          tier: e.tier,
+          category: e.techniques.category,
+        }))
+
+    const aGameReadyCount = aGameTechniques.filter((t) => t.tier === 'GREEN').length
+    const byCode = new Map(eligibility.map((e) => [(e.technique_code || e.techniques?.code || '').toUpperCase(), e]))
+    const stuckSpots = stuckItems.slice(0, 6).map((s) => {
+      const hit = byCode.get(s.techniqueCode.toUpperCase())
+      const bn = analyzeRomBottleneck({
+        tier: hit?.tier ?? null,
+        flag: hit?.flag ?? null,
+        limiting_joints: hit?.limiting_joints ?? null,
+      })
+      return {
+        name: s.techniqueName,
+        status: bn.status,
+        headline: bn.headline,
+        joints: bn.jointLabels,
+      }
+    })
+
+    return {
+      v: 1,
+      belt: profile?.belt ?? 'white',
+      generatedAt: new Date().toISOString().slice(0, 10),
+      stiffestJoints: warmupSteps.map((w) => ({
+        label: w.jointLabel,
+        reading: w.summaryValue,
+        asymmetric: w.isAsymmetric,
+      })),
+      aGameName,
+      aGameReadyCount,
+      aGameTotalCount: aGameTechniques.length,
+      aGameTechniques,
+      stuckSpots,
+    }
+  }, [assessment, eligibility, savedPlans, stuckItems, profile?.belt])
 
   // ── Load athlete competency rows once when library data is ready ──────────────
   useEffect(() => {
@@ -2010,6 +2196,16 @@ export function MyGame() {
     }
   }
 
+  const handleAddStarterSystem = useCallback(async (sys: RankedStarterSystem) => {
+    const flowTechs: FlowTech[] = sys.matchedTechniques.map(eligToFlowTech)
+    await handleSavePlan(
+      sys.name,
+      `${sys.tagline} (${sys.readyPct}% Ready based on your Base ROM)`,
+      sys.pathMode,
+      flowTechs,
+    )
+  }, [handleSavePlan])
+
   const handleDeletePlan = async (id: string) => {
     await supabase.from('game_plans').delete().eq('id', id)
     setSavedPlans(prev => prev.filter(p => p.id !== id))
@@ -2081,11 +2277,22 @@ export function MyGame() {
     <div className="space-y-4">
       {!(tab === 'library' && techRepo && viewFromParams(gameParams).kind !== 'list') && (
         <>
-          <div>
-            <h1 className="font-display font-bold text-2xl text-charcoal tracking-tight">My Game</h1>
-            <p className="text-sm text-charcoal-light mt-0.5">
-              {ratingCounts.rated} {ratingCounts.rated === 1 ? 'technique' : 'techniques'} rated · {titleBelt(profile?.belt ?? 'white')} belt
-            </p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 className="font-display font-bold text-2xl text-charcoal tracking-tight">My Game</h1>
+              <p className="text-sm text-charcoal-light mt-0.5">
+                {ratingCounts.rated} {ratingCounts.rated === 1 ? 'technique' : 'techniques'} rated · {titleBelt(profile?.belt ?? 'white')} belt
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBriefModalOpen(true)}
+              data-testid="open-private-lesson-brief-btn"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-charcoal hover:border-teal hover:text-teal-dark transition-colors no-print"
+            >
+              <FileText size={15} className="text-teal-dark" aria-hidden="true" />
+              Private Lesson Brief
+            </button>
           </div>
 
           {/* Tier summary strip */}
@@ -2113,15 +2320,16 @@ export function MyGame() {
           <ColorMovement />
 
           {/* Page tabs */}
-          <div className="flex border-b border-slate-200 no-print" role="tablist" aria-label="My Game">
+          <div className="flex overflow-x-auto border-b border-slate-200 no-print" role="tablist" aria-label="My Game">
             {([
               ['gameplan',   'Game Plan'],
               ['myflows',    'My Flows'],
               ['library',    'Library'],
               ['myplan',     'My Full Plan'],
+              ['matlog',     'Mat Log'],
             ] as [Tab, string][]).map(([t, label]) => (
               <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                className={cn('flex-1 sm:flex-none sm:px-5 min-h-[44px] -mb-px border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors',
+                className={cn('shrink-0 px-3.5 sm:px-5 min-h-[44px] -mb-px border-b-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors',
                   tab === t ? 'border-teal text-teal-dark' : 'border-transparent text-charcoal-light hover:text-charcoal hover:border-slate-300'
                 )}>{label}</button>
             ))}
@@ -2130,9 +2338,58 @@ export function MyGame() {
       )}
 
       {/* ── GAME PLAN ── */}
-{/* ── GAME PLAN ── */}
       {tab === 'gameplan' && (
-        <div className="space-y-4">
+        <div className="space-y-6">
+          <StarterSystemsSection
+            eligibility={effectiveEligibility}
+            savedPlanNames={savedPlans.map(p => p.name)}
+            onAddStarterSystem={handleAddStarterSystem}
+          />
+
+          {stuckItems.length > 0 && (
+            <section className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3" data-testid="stuck-sparring-summary">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display font-bold text-base text-charcoal">Stuck in Sparring ({stuckItems.length})</h2>
+                  <p className="text-xs text-charcoal-light">Instant Base ROM bottleneck check for positions you flagged in live rolling.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTab('library')}
+                  className="text-xs font-semibold text-teal-dark hover:underline min-h-[36px]"
+                >
+                  Open Library
+                </button>
+              </div>
+              <div className="divide-y divide-slate-100 border-t border-slate-100">
+                {stuckItems.slice(0, 4).map((item) => {
+                  const hit = eligibility.find((e) => (e.technique_code || e.techniques?.code || '').toUpperCase() === item.techniqueCode.toUpperCase())
+                  const bn = analyzeRomBottleneck({
+                    tier: hit?.tier ?? null,
+                    flag: hit?.flag ?? null,
+                    limiting_joints: hit?.limiting_joints ?? null,
+                  })
+                  return (
+                    <div key={item.techniqueCode} className="py-2.5 flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-charcoal">{item.techniqueName}</p>
+                        <p className="text-xs text-charcoal-light mt-0.5">
+                          <span className="font-semibold text-charcoal">{bn.headline}:</span> {bn.detail}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStuckByCode(item.techniqueCode, item.techniqueName, item.category)}
+                        className="shrink-0 text-xs text-charcoal-light hover:text-charcoal min-h-[36px] px-2"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          )}
 
           {/* Loaded plan banner */}
           {loadedPlan && (
@@ -3225,11 +3482,36 @@ export function MyGame() {
       )}
 
       {/* ── MY FULL PLAN ── */}
-      {tab === 'myplan' && <PositionPlanTab eligibility={eligibility} />}
+      {tab === 'myplan' && (
+        <PositionPlanTab
+          eligibility={eligibility}
+          assessment={assessment as unknown as Record<string, unknown> | null}
+          stuckCodes={stuckCodes}
+          onToggleStuck={handleToggleStuckElig}
+        />
+      )}
+
+      {/* ── MAT LOG ── */}
+      {tab === 'matlog' && (
+        <MatLogTab
+          entries={matLogEntries}
+          loading={matLogLoading}
+          onAdd={handleAddMatLog}
+          onDelete={handleDeleteMatLog}
+        />
+      )}
 
       {/* ── TECHNIQUE LIBRARY ── */}
       {/* +BJJ Technique Library (flag VITE_BJJ_TECHNIQUE_LIBRARY=on): new library. Flag off: getTechniqueRepo() is null and the existing library below is unchanged. */}
-      {tab === 'library' && techRepo && <TechniqueLibrary repo={techRepo} readiness={new Map(eligibility.map(e => [e.technique_code || e.techniques?.code, { tier: e.tier, flag: e.flag, limiting_joints: e.limiting_joints }]))} />}
+      {tab === 'library' && techRepo && (
+        <TechniqueLibrary
+          repo={techRepo}
+          userId={user?.id}
+          stuckCodes={stuckCodes}
+          onToggleStuck={handleToggleStuckByCode}
+          readiness={new Map(eligibility.map(e => [e.technique_code || e.techniques?.code, { tier: e.tier, flag: e.flag, limiting_joints: e.limiting_joints }]))}
+        />
+      )}
       {tab === 'library' && !techRepo && (
         <div className="space-y-4">
           <SectionCard>
@@ -3282,7 +3564,20 @@ export function MyGame() {
       )}
 
       {detailTech && (
-        <TechniqueDetailSheet item={detailTech} onClose={() => setDetailTech(null)} />
+        <TechniqueDetailSheet
+          item={detailTech}
+          onClose={() => setDetailTech(null)}
+          isStuck={stuckCodes.has((detailTech.technique_code || detailTech.techniques?.code || '').toUpperCase())}
+          onToggleStuck={() => handleToggleStuckElig(detailTech)}
+        />
+      )}
+
+      {briefModalOpen && (
+        <PrivateLessonBriefModal
+          userId={user?.id}
+          payload={briefPayload}
+          onClose={() => setBriefModalOpen(false)}
+        />
       )}
     </div>
   )

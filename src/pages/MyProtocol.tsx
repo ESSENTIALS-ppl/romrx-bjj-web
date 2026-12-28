@@ -7,6 +7,8 @@ import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { cn } from '../lib/utils'
 import { rangeText, sourceText } from '../lib/protocolRange'
+import { PreClassWarmup } from '../components/PreClassWarmup'
+import { loadOfflineSnapshot, saveOfflineSnapshot } from '../lib/offlineCache'
 import {
   AlertTriangle, ChevronDown, ChevronUp, CheckCircle2, Circle,
   ClipboardList, Dumbbell, Flame, PersonStanding,
@@ -1083,10 +1085,17 @@ export function MyProtocol() {
   useEffect(() => {
     if (!user) return
     ;(async () => {
-      const { data } = await supabase.rpc('get_my_profile')
-      if (data?.assessment) {
+      const { data, error } = await supabase.rpc('get_my_profile')
+      if (!error && data?.assessment) {
         setAssessment(data.assessment)
         setAssessedAt(data.assessment.assessed_at ?? null)
+        saveOfflineSnapshot(user.id, 'protocol_assessment', data.assessment)
+      } else {
+        const cached = loadOfflineSnapshot<Record<string, unknown>>(user.id, 'protocol_assessment')
+        if (cached?.data) {
+          setAssessment(cached.data)
+          setAssessedAt(typeof cached.data.assessed_at === 'string' ? cached.data.assessed_at : null)
+        }
       }
       setLoading(false)
     })()
@@ -1132,6 +1141,9 @@ export function MyProtocol() {
 
       {/* 2. Retest status banner (always visible, above the sub-tabs) */}
       {assessedAt && <RetestBanner assessedAt={assessedAt} />}
+
+      {/* 2b. 1-Tap 5-Minute Pre-Class Mat-Side Warm-Up Mode */}
+      <PreClassWarmup assessment={assessment} />
 
       {/* 3. Sub-tab switcher */}
       <div className="flex gap-1 p-1 rounded-2xl bg-surface border border-teal-light">

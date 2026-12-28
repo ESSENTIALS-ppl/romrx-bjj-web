@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { normalizeJudoName } from '../lib/judoNames'
 import { latestPerTechnique } from '../lib/eligibility'
 import { applyUnratedRule, TECHNIQUE_MIN_COLUMNS, type TechniqueMinimums } from '../lib/techniqueUnrated'
+import { loadOfflineSnapshot, saveOfflineSnapshot } from '../lib/offlineCache'
 
 export interface Profile {
   id: string
@@ -98,7 +99,22 @@ export function useProfile(userId: string | undefined) {
       const { data, error } = await supabase.rpc('get_my_profile')
 
       if (error) {
-        console.error('get_my_profile error:', error.message)
+        const cached = loadOfflineSnapshot<{
+          profile: Profile | null
+          assessment: Assessment | null
+          assessments: Assessment[]
+          eligibility: TechniqueEligibility[]
+          entitlements: SportEntitlement[]
+        }>(userId, 'profile_bundle')
+        if (cached?.data) {
+          setProfile(cached.data.profile)
+          setAssessment(cached.data.assessment)
+          setAssessments(cached.data.assessments ?? [])
+          setEligibility(cached.data.eligibility ?? [])
+          setEntitlements(cached.data.entitlements ?? [])
+        } else {
+          console.error('get_my_profile error:', error.message)
+        }
         setLoading(false)
         return
       }
@@ -155,6 +171,13 @@ export function useProfile(userId: string | undefined) {
       setAssessments(result.assessments ?? [])
       setEligibility(eligibilityRows)
       setEntitlements(result.sport_entitlements ?? [])
+      saveOfflineSnapshot(userId, 'profile_bundle', {
+        profile: result.profile,
+        assessment: result.assessment,
+        assessments: result.assessments ?? [],
+        eligibility: eligibilityRows,
+        entitlements: result.sport_entitlements ?? [],
+      })
       setLoading(false)
     }
 

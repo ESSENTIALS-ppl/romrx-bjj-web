@@ -1,7 +1,7 @@
 // +BJJ Technique Library root. Renders only with a repo (flag on). Internal views: list, detail, systems.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronRight, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronRight, Flag, SlidersHorizontal, X } from 'lucide-react'
 import { computeTopAreas, filterByTagsAnd, type TechniqueRepo } from '../../lib/bjjTechnique'
 import { COPY } from './copy'
 import { btnGhost, card, chip, isNewEscape, useLoad } from './helpers'
@@ -13,6 +13,8 @@ import { SystemsView } from './SystemsView'
 import { techniqueMetadata, tierFor, type ReadinessMap } from './readiness'
 import { TierBadge } from '../ui/TierBadge'
 import { readinessLabel } from '../../lib/readinessLabels'
+import { extractPersistedTagIds, loadDefaultFilters, saveDefaultFilters } from '../../lib/defaultFilters'
+import { loadOfflineSnapshot, saveOfflineSnapshot } from '../../lib/offlineCache'
 
 export type LibraryView = { kind: 'list' } | { kind: 'detail'; code: string } | { kind: 'systems'; systemId?: string }
 
@@ -27,7 +29,21 @@ export function viewFromParams(sp: URLSearchParams): LibraryView {
   return { kind: 'list' }
 }
 
-export function TechniqueLibrary({ repo, onLogDrill, readiness }: { repo: TechniqueRepo; onLogDrill?: () => void; readiness?: ReadinessMap }) {
+export function TechniqueLibrary({
+  repo,
+  onLogDrill,
+  readiness,
+  userId,
+  stuckCodes,
+  onToggleStuck,
+}: {
+  repo: TechniqueRepo
+  onLogDrill?: () => void
+  readiness?: ReadinessMap
+  userId?: string
+  stuckCodes?: ReadonlySet<string>
+  onToggleStuck?: (code: string, name: string, category?: string) => void
+}) {
   const [sp, setSp] = useSearchParams()
   const loc = useLocation()
   const nav = useNavigate()
@@ -40,30 +56,50 @@ export function TechniqueLibrary({ repo, onLogDrill, readiness }: { repo: Techni
   }
   // In-app Back: one real history step when we pushed it, otherwise (deep link) go to the list.
   const back = () => { if (loc.key !== 'default') nav(-1); else go({}, true) }
-  const [techniques, reloadTechniques, techFailed] = useLoad(() => repo.listTechniques(), [])
-  const [tags, reloadTags, tagsFailed] = useLoad(() => repo.listTags(), [])
-  const [systems, reloadSystems, systemsFailed] = useLoad(() => repo.listSystems(), [])
+  const [liveTechniques, reloadTechniques, techFailed] = useLoad(() => repo.listTechniques(), [])
+  const [liveTags, reloadTags, tagsFailed] = useLoad(() => repo.listTags(), [])
+  const [liveSystems, reloadSystems, systemsFailed] = useLoad(() => repo.listSystems(), [])
+  const techniques = liveTechniques ?? (techFailed ? loadOfflineSnapshot<typeof liveTechniques>(userId, 'lib_techniques')?.data ?? null : null)
+  const tags = liveTags ?? (tagsFailed ? loadOfflineSnapshot<typeof liveTags>(userId, 'lib_tags')?.data ?? null : null)
+  const systems = liveSystems ?? (systemsFailed ? loadOfflineSnapshot<typeof liveSystems>(userId, 'lib_systems')?.data ?? null : null)
+  useEffect(() => {
+    if (liveTechniques && liveTechniques.length > 0) saveOfflineSnapshot(userId, 'lib_techniques', liveTechniques)
+  }, [liveTechniques, userId])
+  useEffect(() => {
+    if (liveTags && liveTags.length > 0) saveOfflineSnapshot(userId, 'lib_tags', liveTags)
+  }, [liveTags, userId])
+  useEffect(() => {
+    if (liveSystems && liveSystems.length > 0) saveOfflineSnapshot(userId, 'lib_systems', liveSystems)
+  }, [liveSystems, userId])
   const [drills, reloadDrills] = useLoad(() => repo.listDrills(), [])
   const [competency] = useLoad(() => repo.listCompetency(), [])
   const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState<string[]>([])
+  const [selected, setSelected] = useState<string[]>(() => loadDefaultFilters(userId).selectedTagIds ?? [])
   const [readinessFilter, setReadinessFilter] = useState('')
+  const [stuckOnly, setStuckOnly] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const filterKey = JSON.stringify([query, selected, readinessFilter])
+  const filterKey = JSON.stringify([query, selected, readinessFilter, stuckOnly])
   const [paging, setPaging] = useState({ key: filterKey, count: PAGE_SIZE })
   const visibleCount = paging.key === filterKey ? paging.count : PAGE_SIZE
   const groups = useMemo(() => groupTags(tags ?? []), [tags])
+  useEffect(() => {
+    if (!tags || tags.length === 0) return
+    const persisted = extractPersistedTagIds(selected, tags)
+    const prev = loadDefaultFilters(userId)
+    saveDefaultFilters({ ...prev, selectedTagIds: persisted }, userId)
+  }, [selected, tags, userId])
   const list = useMemo(() => {
     const matched = filterByTagsAnd(techniques ?? [], selected, query)
-    return readiness && readinessFilter ? matched.filter(t => tierFor(readiness, t.code) === readinessFilter) : matched
-  }, [techniques, selected, query, readiness, readinessFilter])
+    const byReadiness = readiness && readinessFilter ? matched.filter(t => tierFor(readiness, t.code) === readinessFilter) : matched
+    return stuckOnly && stuckCodes ? byReadiness.filter(t => stuckCodes.has(t.code.toUpperCase())) : byReadiness
+  }, [techniques, selected, query, readiness, readinessFilter, stuckOnly, stuckCodes])
   const top = useMemo(() => techniques && drills && competency ? computeTopAreas({ drills, competency, techniques }) : null, [techniques, drills, competency])
   const tagLabel = useMemo(() => new Map((tags ?? []).map(t => [t.id, t.label])), [tags])
   const toggle = (id: string) => setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id])
-  const clear = () => { setSelected([]); setQuery(''); setReadinessFilter('') }
+  const clear = () => { setSelected([]); setQuery(''); setReadinessFilter(''); setStuckOnly(false) }
   const open = (code: string) => { go({ lv: 'detail', lc: code }); window.scrollTo?.(0, 0) }
   const openSystems = () => { go({ lv: 'systems' }); window.scrollTo?.(0, 0) }
-  const activeCount = selected.length + (readinessFilter ? 1 : 0)
+  const activeCount = selected.length + (readinessFilter ? 1 : 0) + (stuckOnly ? 1 : 0)
 
   if (!techniques || !tags || !systems) {
     if (techFailed || tagsFailed || systemsFailed) {
@@ -92,7 +128,7 @@ export function TechniqueLibrary({ repo, onLogDrill, readiness }: { repo: Techni
   }
   if (view.kind === 'detail') {
     const t = techniques.find(x => x.code === view.code)
-    if (t) return <TechniqueDetail repo={repo} technique={t} tags={tags} systems={systems} readiness={readiness} onBack={back} onOpen={open} onLogDrill={() => { reloadDrills(); onLogDrill?.() }} onTagsChanged={() => { reloadTags(); reloadTechniques() }} />
+    if (t) return <TechniqueDetail repo={repo} technique={t} tags={tags} systems={systems} readiness={readiness} isStuck={Boolean(stuckCodes?.has(t.code.toUpperCase()))} onToggleStuck={onToggleStuck ? () => onToggleStuck(t.code, t.name, t.category) : undefined} onBack={back} onOpen={open} onLogDrill={() => { reloadDrills(); onLogDrill?.() }} onTagsChanged={() => { reloadTags(); reloadTechniques() }} />
   }
   if (view.kind === 'systems') {
     const mode: 'list' | 'chart' = sp.get('lm') === 'list' ? 'list' : sp.get('lm') === 'chart' ? 'chart' : typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches ? 'list' : 'chart'
@@ -110,6 +146,18 @@ export function TechniqueLibrary({ repo, onLogDrill, readiness }: { repo: Techni
       <div className="flex gap-2">
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={COPY.SEARCH_PLACEHOLDER} aria-label={COPY.SEARCH_PLACEHOLDER}
           className="flex-1 min-w-0 rounded-xl border border-teal-light px-3 py-2.5 text-base sm:text-sm min-h-[44px] bg-white" />
+        {stuckCodes && stuckCodes.size > 0 && (
+          <button
+            type="button"
+            aria-pressed={stuckOnly}
+            onClick={() => setStuckOnly(v => !v)}
+            className={chip(stuckOnly) + ' shrink-0 inline-flex items-center gap-1.5'}
+            data-testid="filter-stuck-sparring"
+          >
+            <Flag size={13} aria-hidden="true" />
+            Stuck ({stuckCodes.size})
+          </button>
+        )}
         <button type="button" className={btnGhost + ' px-3 shrink-0'} aria-expanded={filtersOpen} aria-controls="technique-filters" onClick={() => setFiltersOpen(o => !o)}>
           <SlidersHorizontal size={16} aria-hidden="true" />
           Filters{activeCount > 0 ? ' (' + activeCount + ')' : ''}
@@ -160,7 +208,14 @@ export function TechniqueLibrary({ repo, onLogDrill, readiness }: { repo: Techni
         {list.slice(0, visibleCount).map(t => (
           <li key={t.code} className="relative flex flex-col bg-white rounded-2xl border border-slate-200 px-4 py-3 transition-colors hover:border-teal/50 focus-within:border-teal" data-testid="technique-card">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-sm font-semibold text-charcoal leading-snug wrap-anywhere">{t.name}</p>
+              <p className="text-sm font-semibold text-charcoal leading-snug wrap-anywhere">
+                {t.name}
+                {stuckCodes?.has(t.code.toUpperCase()) && (
+                  <span className="ml-1.5 inline-flex items-center gap-0.5 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                    <Flag size={9} aria-hidden="true" /> Stuck
+                  </span>
+                )}
+              </p>
               {readiness ? <TierBadge tier={tierFor(readiness, t.code)} size="sm" /> : isNewEscape(t.code) ? <NewBadge /> : null}
             </div>
             <div className="mt-auto pt-1 flex items-center justify-between gap-2">

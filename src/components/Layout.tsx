@@ -17,6 +17,7 @@ import {
   Syringe,
   Menu,
   X,
+  WifiOff,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { SportConfig } from '../sports/registry'
@@ -105,6 +106,18 @@ export function Layout() {
   const headerRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && !navigator.onLine)
+
+  useEffect(() => {
+    const goOffline = () => setOffline(true)
+    const goOnline = () => setOffline(false)
+    window.addEventListener('offline', goOffline)
+    window.addEventListener('online', goOnline)
+    return () => {
+      window.removeEventListener('offline', goOffline)
+      window.removeEventListener('online', goOnline)
+    }
+  }, [])
 
   const nav = useMemo(
     () => (isCoach ? buildCoachNav(activeSport) : buildAthleteNav(activeSport)),
@@ -248,6 +261,15 @@ export function Layout() {
           </nav>
         </div>
       </header>
+
+      {offline && (
+        <div role="status" className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center" data-testid="offline-banner">
+          <p className="text-xs font-medium text-amber-900 inline-flex items-center gap-1.5">
+            <WifiOff size={13} aria-hidden="true" />
+            Offline mode · Showing saved gym data
+          </p>
+        </div>
+      )}
 
       {/* Page content */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
