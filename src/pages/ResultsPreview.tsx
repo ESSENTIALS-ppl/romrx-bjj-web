@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { goToBaseAssessment } from '../lib/baseAssessment'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { supabase } from '../lib/supabase'
+import { supabase, SUPABASE_URL, SUPABASE_ANON } from '../lib/supabase'
+import { startBaseCheckout } from '../lib/baseCheckout'
 import { Spinner } from '../components/Spinner'
 import { AlertTriangle, CheckCircle, Unlock, TrendingUp } from 'lucide-react'
 import { cn } from '../lib/utils'
@@ -10,7 +11,7 @@ import { useHipFlexCutover } from '../lib/hipFlexCutover'
 import { computePRS, readinessBand, PRS_BILATERAL } from '../lib/readiness'
 import { BAND_FULL, BAND_DESC } from '../lib/mobilityBands'
 
-const CHECKOUT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-checkout-session`
+const CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-checkout-session`
 
 // ── PRS scoring: shared in ../lib/readiness (hip flexion is not in the score) ──
 const BILATERAL_JOINTS = PRS_BILATERAL
@@ -93,18 +94,16 @@ export function ResultsPreview() {
     setPaying(true)
     setError('')
     try {
-      const res = await fetch(CHECKOUT_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`,
-          'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify({ email: user?.email, plan: 'athlete' }),
-      })
-      const { url, error: err } = await res.json()
-      if (url) { window.location.href = url; return }
-      setError(err ?? 'Payment setup failed. Please try again.')
+      // Decision 3 (Jim, Dec 27 2026): Base-only checkout, no pack in the cart (see src/lib/baseCheckout.ts).
+      // ROMRx Base and ROMRx +BJJ are separate products and separate charges.
+      if (!user) return
+      const r = await startBaseCheckout(
+        { url: CHECKOUT_URL, accessToken: session.access_token, anonKey: SUPABASE_ANON, userId: user.id, email: user.email ?? '' },
+        fetch,
+        (url) => { window.location.href = url },
+      )
+      if (r.ok) return
+      setError(r.error)
     } catch (e) {
       setError('Something went wrong. Please try again.')
     } finally {
@@ -209,12 +208,12 @@ export function ResultsPreview() {
           className="w-full py-4 bg-gold text-charcoal font-display font-bold text-base rounded-2xl hover:bg-gold-hover transition-colors flex items-center justify-center gap-2"
         >
           {paying ? 'Setting up payment...' : <>
-            <Unlock size={18} /> Get Base + ROMRxBJJ ($209/yr)
+            <Unlock size={18} /> Get ROMRx Base ($60/yr)
           </>}
         </button>
         {/* Sport pack line: Jim's approved option B (L1038), no card sentence. Base charged March 1, 2027 (Jim L1487) */}
         <p className="text-center text-xs text-warm-white/50">
-          Base is required. Base $60/yr + ROMRxBJJ $149/yr = $209/yr. Base is charged March 1, 2027, then every year until you cancel. The BJJ Sport Pack is coming Spring 2027 for $149/year. Get ROMRx Base now to be ready on day one. Canceling Base also cancels ROMRxBJJ.
+          Base is required. ROMRx Base is free until March 1, 2027, our beta launch trial period. Then $60, billed annually starting March 1, 2027, until you cancel. The BJJ Sport Pack is coming Spring 2027 for $149/year.
         </p>
         <p className="text-center text-xs text-warm-white/30">
           Canceling ends your access right away. Promo codes accepted at checkout. ROMRx is for adults 18 and older.
