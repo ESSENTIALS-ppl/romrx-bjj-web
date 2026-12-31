@@ -133,7 +133,7 @@
         "note": "A meta-analysis found caffeine reduces total sleep and deep sleep, and estimated coffee should be finished about 9 hours before bed to avoid losing sleep."
       },
       "active": true,
-      "topic": "sleep"
+      "topic": "food"
     },
     {
       "id": "sug-l11",
@@ -508,7 +508,7 @@
         "note": "Caffeine taken even 6 hours before bed measurably disrupted sleep."
       },
       "active": true,
-      "topic": "sleep"
+      "topic": "food"
     },
     {
       "id": "sug-g11",
@@ -722,7 +722,7 @@
         "note": "Caffeine can support alertness and performance, while later caffeine can cut into sleep."
       },
       "active": true,
-      "topic": "sleep"
+      "topic": "food"
     },
     {
       "id": "sug-h12",

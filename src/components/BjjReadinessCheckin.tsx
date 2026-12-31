@@ -1,3 +1,4 @@
+import { BjjReadinessResultFooter } from './BjjReadinessResultFooter'
 import { ReadinessPlanIcon, ReadinessArrow } from './ReadinessPlanIcon'
 import { ReadinessPrepIcon } from './ReadinessPrepIcon'
 import { ReadinessTipText } from './ReadinessTipText'
@@ -268,16 +269,7 @@ export function BjjReadinessCheckin({
             Get ready to roll
           <ReadinessArrow />
           </button>
-          <div className="flex items-center justify-center gap-1 whitespace-nowrap text-xs text-slate-500" data-testid="bjj-readiness-result-skip">
-            <button
-              type="button"
-              onClick={() => setStep('done')}
-              className="text-teal-700 font-semibold hover:text-slate-700 underline underline-offset-2 text-center"
-            >
-              Skip
-            </button>
-            <span>· Your coach's plan comes first.</span>
-          </div>
+          <BjjReadinessResultFooter onSkip={() => setStep('done')} />
         </div>
       </section>
     )
