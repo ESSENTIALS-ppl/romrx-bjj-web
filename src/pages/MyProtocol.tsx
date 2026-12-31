@@ -10,10 +10,11 @@ import { rangeText, sourceText } from '../lib/protocolRange'
 import { PreClassWarmup } from '../components/PreClassWarmup'
 import { loadOfflineSnapshot, saveOfflineSnapshot } from '../lib/offlineCache'
 import {
-  AlertTriangle, ChevronDown, ChevronUp, CheckCircle2, Circle,
+  AlertTriangle, CheckCircle2, Circle,
   ClipboardList, Dumbbell, Flame, StretchHorizontal,
   RefreshCw, CheckCircle, Clock, TrendingUp, BookOpen
 } from 'lucide-react'
+import { DisclosureChevron } from '../components/DisclosureChevron'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Rx {
@@ -718,9 +719,9 @@ function TodayMovementCard({ rx, index }: { rx: Rx; index: number }) {
             <button
               onClick={() => setOpen(o => !o)}
               aria-label={rx.name} aria-expanded={open}
-              className="text-charcoal-light hover:text-teal transition-colors mt-0.5 shrink-0 p-4 -m-4"
+              className="text-charcoal-light hover:text-teal transition-colors mt-0.5 shrink-0 p-4 -m-4 inline-flex items-center gap-1 align-middle"
             >
-              {open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              <DisclosureChevron open={open} />
             </button>
           </div>
           <span className="inline-block text-xs bg-teal-light text-teal font-semibold px-2.5 py-0.5 rounded-full mt-1.5">
@@ -948,8 +949,8 @@ function RxItem({
                   <p className={cn('text-sm font-semibold leading-snug', checked[i] ? 'line-through text-charcoal-light' : 'text-charcoal')}>
                     {rx.name}
                   </p>
-                  <button onClick={() => toggle(i)} aria-label={rx.name} aria-expanded={openIdx === i} className="text-charcoal-light hover:text-teal transition-colors mt-0.5 shrink-0 p-4 -m-4">
-                    {openIdx === i ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                  <button onClick={() => toggle(i)} aria-label={rx.name} aria-expanded={openIdx === i} className="text-charcoal-light hover:text-teal transition-colors mt-0.5 shrink-0 p-4 -m-4 inline-flex items-center gap-1 align-middle">
+                    <DisclosureChevron open={openIdx === i} />
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-1.5 mt-1.5">
@@ -987,7 +988,7 @@ function IssueCard({ ranked, rank }: { ranked: ScoredJoint; rank: number }) {
 
   return (
     <div className="bg-white rounded-2xl border border-teal-light shadow-sm overflow-hidden">
-      <button
+      <button aria-expanded={open}
         onClick={() => setOpen(o => !o)}
         className="w-full text-left"
       >
@@ -1006,8 +1007,8 @@ function IssueCard({ ranked, rank }: { ranked: ScoredJoint; rank: number }) {
             <h3 className="font-display font-bold text-charcoal text-base leading-snug">{def.label}</h3>
             <p className="text-xs text-charcoal-light mt-0.5">{def.bjjWhy}</p>
           </div>
-          <div className="shrink-0 text-charcoal-light mt-1">
-            {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          <div className="shrink-0 mt-1">
+            <DisclosureChevron open={open} />
           </div>
         </div>
 

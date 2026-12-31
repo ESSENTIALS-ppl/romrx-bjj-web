@@ -15,6 +15,7 @@ import { TierBadge } from '../ui/TierBadge'
 import { readinessLabel } from '../../lib/readinessLabels'
 import { extractPersistedTagIds, loadDefaultFilters, saveDefaultFilters } from '../../lib/defaultFilters'
 import { loadOfflineSnapshot, saveOfflineSnapshot } from '../../lib/offlineCache'
+import { DisclosureChevron } from '../DisclosureChevron'
 
 export type LibraryView = { kind: 'list' } | { kind: 'detail'; code: string } | { kind: 'systems'; systemId?: string }
 
@@ -158,9 +159,10 @@ export function TechniqueLibrary({
             Stuck ({stuckCodes.size})
           </button>
         )}
-        <button type="button" className={btnGhost + ' px-3 shrink-0'} aria-expanded={filtersOpen} aria-controls="technique-filters" onClick={() => setFiltersOpen(o => !o)}>
+        <button type="button" className={btnGhost + ' px-3 shrink-0 inline-flex items-center gap-1.5'} aria-expanded={filtersOpen} aria-controls="technique-filters" onClick={() => setFiltersOpen(o => !o)}>
           <SlidersHorizontal size={16} aria-hidden="true" />
           Filters{activeCount > 0 ? ' (' + activeCount + ')' : ''}
+          <DisclosureChevron open={filtersOpen} />
         </button>
       </div>
       <div id="technique-filters" hidden={!filtersOpen} className={card + ' space-y-4'}>

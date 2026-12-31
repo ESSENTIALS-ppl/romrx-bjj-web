@@ -20,6 +20,7 @@ import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis,
   ResponsiveContainer,
 } from 'recharts'
+import { DisclosureChevron } from '../components/DisclosureChevron'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 const COACH_ROSTER_URL  = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-coach-roster`
@@ -562,9 +563,9 @@ function AthleteGamePlans({ athleteUserId, session }: { athleteUserId: string; s
 
   return (
     <div className="border-t border-teal-light pt-3">
-      <button onClick={() => setExpanded(o => !o)} className="flex items-center justify-between w-full text-xs font-semibold text-charcoal-light hover:text-charcoal transition-colors">
+      <button aria-expanded={expanded} onClick={() => setExpanded(o => !o)} className="flex items-center justify-between w-full text-xs font-semibold text-charcoal-light hover:text-charcoal transition-colors">
         <span className="flex items-center gap-1.5"><BookOpen size={12} className="text-teal" /> Game Plans</span>
-        <ChevronRight size={12} className={cn('transition-transform', expanded && 'rotate-90')} />
+        <DisclosureChevron open={expanded} />
       </button>
       {expanded && (
         <div className="mt-2 space-y-2">
@@ -680,27 +681,31 @@ function AthleteCard({ athlete, session, coachId, drillCount, protocolCount, onB
 
       {/* Action buttons */}
       <div className="flex flex-wrap gap-1.5">
-        <button onClick={() => { closeAll(); setNoteOpen(o => !o) }}
+        <button aria-expanded={noteOpen} onClick={() => { closeAll(); setNoteOpen(o => !o) }}
           className={cn('flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition-all',
             noteOpen ? 'bg-charcoal text-white' : 'bg-surface text-charcoal-light hover:text-charcoal hover:bg-gray-100')}>
           <FileText size={12} />{noteOpen ? 'Close Notes' : 'Notes'}
+          <DisclosureChevron open={noteOpen} />
         </button>
 
         {coachId && athlete.user_id && (<>
-          <button onClick={() => { closeAll(); setPromoteOpen(o => !o) }}
+          <button aria-expanded={promoteOpen} onClick={() => { closeAll(); setPromoteOpen(o => !o) }}
             className={cn('flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition-all',
               promoteOpen ? 'bg-charcoal text-white' : 'bg-surface text-charcoal-light hover:text-charcoal hover:bg-gray-100')}>
             <Award size={12} /> Promote
+            <DisclosureChevron open={promoteOpen} />
           </button>
-          <button onClick={() => { closeAll(); setAssignDrillOpen(o => !o) }}
+          <button aria-expanded={assignDrillOpen} onClick={() => { closeAll(); setAssignDrillOpen(o => !o) }}
             className={cn('flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition-all',
               assignDrillOpen ? 'bg-teal text-white' : 'bg-surface text-charcoal-light hover:text-charcoal hover:bg-gray-100')}>
             <Dumbbell size={12} /> Assign Drill
+            <DisclosureChevron open={assignDrillOpen} />
           </button>
-          <button onClick={() => { closeAll(); setAddVideoOpen(o => !o) }}
+          <button aria-expanded={addVideoOpen} onClick={() => { closeAll(); setAddVideoOpen(o => !o) }}
             className={cn('flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition-all',
               addVideoOpen ? 'bg-teal text-white' : 'bg-surface text-charcoal-light hover:text-charcoal hover:bg-gray-100')}>
             <Video size={12} /> Add Video
+            <DisclosureChevron open={addVideoOpen} />
           </button>
           <button onClick={() => { closeAll(); setInjuryOpen(o => !o) }}
             className={cn('flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl transition-all',
@@ -1061,14 +1066,14 @@ function WarmupTab({ session, techniques, loadingTechs, selectedCode, setSelecte
       {/* Dropdown */}
       <SectionCard title="Select Technique">
         <div className="relative">
-          <button
+          <button aria-expanded={dropdownOpen}
             onClick={() => setDropdownOpen(o => !o)}
             className={cn('w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-all',
               selectedCode ? 'border-teal bg-teal/5' : 'border-teal-light bg-white hover:border-teal/30')}>
             <span className={cn('text-sm', selectedCode ? 'text-charcoal font-semibold' : 'text-charcoal-light')}>
               {selectedCode ? (normalizeJudoName(selectedTech?.technique_name ?? '') || selectedCode) : 'Choose a technique...'}
             </span>
-            <ChevronDown size={14} className={cn('text-charcoal-light transition-transform shrink-0', dropdownOpen && 'rotate-180')} />
+            <DisclosureChevron open={dropdownOpen} />
           </button>
 
           {dropdownOpen && (
@@ -1299,12 +1304,12 @@ function JournalTab({ session, pendingLog }: { session: { access_token: string }
       <SectionCard title="Log Technique Taught">
         <div className="space-y-3">
           <div className="relative">
-            <button onClick={() => setDropOpen(o => !o)} className={cn('w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-all',
+            <button aria-expanded={dropOpen} onClick={() => setDropOpen(o => !o)} className={cn('w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-all',
               selectedCode ? 'border-teal bg-teal/5' : 'border-teal-light bg-white hover:border-teal/30')}>
               <span className={cn('text-sm', selectedCode ? 'text-charcoal font-semibold' : 'text-charcoal-light')}>
                 {selectedCode ? (normalizeJudoName(selectedTech?.technique_name ?? '') || selectedCode) : 'Select a technique you taught...'}
               </span>
-              <ChevronDown size={14} className={cn('text-charcoal-light shrink-0 transition-transform', dropOpen && 'rotate-180')} />
+              <DisclosureChevron open={dropOpen} />
             </button>
             {dropOpen && (
               <div className="absolute z-20 top-full left-0 right-0 mt-1 bg-white rounded-2xl border border-teal-light shadow-lg overflow-hidden max-h-64 overflow-y-auto">
@@ -1653,10 +1658,11 @@ function CompetitorTile({ athlete, record, activeInjuries, onUpdateRecord, onRem
         </div>
 
         {/* Edit comp details */}
-        <button onClick={() => setEditOpen(o => !o)}
+        <button aria-expanded={editOpen} onClick={() => setEditOpen(o => !o)}
           className={cn('w-full flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl transition-all',
             editOpen ? 'bg-charcoal text-white' : 'bg-surface text-charcoal-light hover:text-charcoal hover:bg-gray-100')}>
           <Target size={12} /> {editOpen ? 'Close' : 'Edit Competition Details'}
+          <DisclosureChevron open={editOpen} />
         </button>
 
         {editOpen && (

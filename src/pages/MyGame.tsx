@@ -47,13 +47,14 @@ import {
 import { loadOfflineSnapshot, saveOfflineSnapshot } from '../lib/offlineCache'
 import {
   Search, AlertTriangle, Swords, Shield,
-  RefreshCw, ChevronDown, MapPin, Trophy, ArrowDown,
+  RefreshCw, MapPin, Trophy, ArrowDown,
   Wand2, PenLine, CheckCircle2,
   Flame, Brain, Zap, Footprints, CircleDot,
   Bookmark, Share2, Trash2, Check, Lock,
   ChevronLeft, Star, Dumbbell, X,
-  Printer, GitBranch, Medal, ChevronRight, MessageSquare, Info, ArrowDownToLine, ArrowUp, Target, Flag, FileText,
+  Printer, GitBranch, Medal, MessageSquare, Info, ArrowDownToLine, ArrowUp, Target, Flag, FileText,
 } from 'lucide-react'
+import { DisclosureChevron } from '../components/DisclosureChevron'
 
 // ── Send-to-ROMBot handoff ────────────────────────────────────────────────────
 // Serializes a generated flow into sessionStorage and returns a token to pass
@@ -612,7 +613,7 @@ function StepSelector({ category, eligible, selected, onSelect }: {
 
   return (
     <div className="relative">
-      <button
+      <button aria-expanded={open}
         onClick={() => setOpen(o => !o)}
         className={cn(
           'w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-all',
@@ -637,8 +638,8 @@ function StepSelector({ category, eligible, selected, onSelect }: {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {selected && <TierBadge tier={selected.tier} flag={selected.flag} size="sm" />}
-          <ChevronDown size={14} className={cn('text-charcoal-light transition-transform', open && 'rotate-180')} />
         </div>
+        <DisclosureChevron open={open} />
       </button>
 
       {open && (
@@ -779,6 +780,7 @@ function CompetencyLegend({ counts }: { counts: Record<typeof COMPETENCY_LEVELS[
               <span className={cn('w-2.5 h-2.5 rounded-full', COMPETENCY_COLORS[level])} />
               {COMPETENCY_LABELS[level]}
               <span className="text-charcoal-light/70 tabular-nums">{counts[level]}</span>
+              <DisclosureChevron open={isActive} />
             </button>
           )
         })}
@@ -1099,7 +1101,7 @@ function SavedPlanCard({
         >
           Load Plan
         </button>
-        <button
+        <button aria-expanded={showLogForm}
           onClick={() => setShowLogForm(o => !o)}
           className={cn(
             'flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-colors border',
@@ -1111,6 +1113,7 @@ function SavedPlanCard({
         >
           <Dumbbell size={14} />
           Log Drill
+          <DisclosureChevron open={showLogForm} />
         </button>
       </div>
 
@@ -1450,12 +1453,12 @@ export function CoachPicksTab({ userId }: { userId: string | null }) {
 
             {completed.length > 0 && (
               <div>
-                <button
+                <button aria-expanded={showCompleted}
                   onClick={() => setShowCompleted(o => !o)}
                   className="text-xs text-charcoal-light hover:text-charcoal font-medium flex items-center gap-1 mb-2"
                 >
-                  <ChevronRight size={12} className={cn('transition-transform', showCompleted && 'rotate-90')} />
                   {showCompleted ? 'Hide' : 'Show'} {completed.length} completed
+                  <DisclosureChevron open={showCompleted} />
                 </button>
                 {showCompleted && completed.map(a => (
                   <div key={a.id} className="bg-surface rounded-2xl border border-teal-light p-4 space-y-1 opacity-60 mb-2">
@@ -1523,7 +1526,7 @@ function OpponentSelector({
 
   return (
     <div className="rounded-2xl border border-teal-light overflow-hidden">
-      <button
+      <button aria-expanded={open}
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-4 py-3 text-sm text-charcoal-light hover:bg-surface transition-colors"
       >
@@ -1532,7 +1535,7 @@ function OpponentSelector({
             ? `Opponent: ${opponents.find(o => o.value === aiOpponent)?.label}`
             : 'Rolling against someone specific? (optional)'}
         </span>
-        <ChevronDown size={13} className={cn('transition-transform text-charcoal-light', open && 'rotate-180')} />
+        <DisclosureChevron open={open} />
       </button>
       {open && (
         <div className="px-4 pb-3 grid grid-cols-2 gap-2">
@@ -1657,8 +1660,9 @@ function PositionPlanTab({
                 <div className="border-t border-slate-100 px-4">
                   <button type="button" aria-expanded={isOpen}
                     onClick={() => setExpanded(v => isOpen ? v.filter(n => n !== pos.name) : [...v, pos.name])}
-                    className="min-h-[44px] w-full text-left text-xs font-semibold text-teal-dark">
+                    className="min-h-[44px] w-full text-left text-xs font-semibold text-teal-dark inline-flex items-center gap-1 align-middle">
                     {isOpen ? 'Show fewer' : 'Show all ' + all.length + ' techniques'}
+                    <DisclosureChevron open={isOpen} />
                   </button>
                 </div>
               )}
