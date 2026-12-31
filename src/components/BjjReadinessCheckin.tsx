@@ -1,3 +1,4 @@
+import { ReadinessPrepIcon } from './ReadinessPrepIcon'
 import { ReadinessPrepList } from './ReadinessPrepList'
 import { ReadinessTipText } from './ReadinessTipText'
 import { ReadinessTipIcon } from './ReadinessTipIcon'
@@ -216,7 +217,7 @@ export function BjjReadinessCheckin({
             <h3 className="text-sm font-bold text-slate-900">Get ready to roll</h3>
             <span className="text-xs font-semibold text-teal-700">{prepPlan.totalMinutes} min</span>
           </div>
-          <ReadinessPrepList steps={prepPlan.blocks.map((block) => SPORT_COPY.prepBlocks[block.id].title + ' · ' + block.minutes + ' min')} />
+          <ReadinessPrepList steps={prepPlan.blocks.map((block) => SPORT_COPY.prepBlocks[block.id].title + ' · ' + block.minutes + ' min')} ids={prepPlan.blocks.map((block) => block.id)} />
           <p className="text-xs text-slate-600 border-t border-slate-200 pt-2" data-result-part="training">{copy.displayTraining}</p>
           {topLimitingJoint && (
             <p className="text-xs text-slate-500">Top limiting joint: {topLimitingJoint}</p>
@@ -276,7 +277,9 @@ export function BjjReadinessCheckin({
         {prepPlan.blocks.map((block) => (
           <div key={block.id} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <div className="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-teal-700 shrink-0">
-              <BjjOutlineIcon name={prepBlockIcon(block.id)} size={22} />
+              {['bjj-base-primer', 'bjj-long-warmup', 'bjj-lock-in', 'bjj-agame', 'bjj-sharpen-up'].includes(block.id)
+                ? <ReadinessPrepIcon id={block.id} />
+                : <BjjOutlineIcon name={prepBlockIcon(block.id)} size={22} />}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
