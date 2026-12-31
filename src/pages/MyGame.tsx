@@ -22,7 +22,7 @@ import { PreClassWarmup } from '../components/PreClassWarmup'
 import { StarterSystemsSection } from '../components/StarterSystemsSection'
 import { BjjReadinessCheckin } from '../components/BjjReadinessCheckin'
 import { BjjReadinessGaugeCard } from '../components/BjjReadinessGaugeCard'
-import { createSupabaseBjjReadinessAdapter, migrateLocalBjjHistoryToSupabase } from '../lib/dailyReadiness'
+import { createReadinessStorageAdapter } from '../lib/unifiedReadiness'
 import { MatLogTab } from '../components/MatLogTab'
 import { PrivateLessonBriefModal } from '../components/PrivateLessonBriefModal'
 import { buildPreClassWarmup } from '../lib/preClassWarmup'
@@ -1677,11 +1677,10 @@ export function MyGame() {
   const { profile, eligibility, loading, assessment } = useProfile(user?.id)
   const [gameParams] = useSearchParams()
 
-  const [readinessAdapter] = useState(() => createSupabaseBjjReadinessAdapter(supabase))
+  const [readinessAdapter] = useState(() => createReadinessStorageAdapter('bjj', supabase))
   const [readinessRefresh, setReadinessRefresh] = useState(0)
   useEffect(() => {
     if (!user?.id) return
-    void migrateLocalBjjHistoryToSupabase(supabase, user.id)
   }, [user?.id])
   const [tab, setTab]           = useState<Tab>(() => (getTechniqueRepo() && new URLSearchParams(window.location.search).has('lv') ? 'library' : 'gameplan'))
   const techRepo                = getTechniqueRepo()

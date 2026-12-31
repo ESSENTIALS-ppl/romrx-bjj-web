@@ -57,9 +57,9 @@
     {
       "id": "sug-l5",
       "level": 1,
-      "driver": "stress",
+      "driver": "focus",
       "text": "Consider a few minutes of slow breathing before you start.",
-      "sportText": null,
+      "sportText": "Consider a little slow breathing before you step on the mat.",
       "citation": {
         "source": "Laborde S, Allen MS, Borges U, et al. 2022. Neuroscience and Biobehavioral Reviews 138:104711.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/35623448/",
@@ -70,7 +70,7 @@
     {
       "id": "sug-l6",
       "level": 1,
-      "driver": "stress",
+      "driver": "focus",
       "text": "A short walk outside might help clear your head.",
       "sportText": null,
       "citation": {
@@ -83,9 +83,9 @@
     {
       "id": "sug-l7",
       "level": 1,
-      "driver": "stress",
+      "driver": "focus",
       "text": "Maybe take five quiet minutes to settle before training.",
-      "sportText": null,
+      "sportText": "Maybe take a quiet moment to settle before class.",
       "citation": {
         "source": "Tang YY, Ma Y, Wang J, et al. 2007. PNAS 104(43):17152-17156.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/17940025/",
@@ -98,7 +98,7 @@
       "level": 1,
       "driver": "energy",
       "text": "Consider keeping a water bottle close today.",
-      "sportText": null,
+      "sportText": "Consider keeping a water bottle close today and checking your Zone Sweat target.",
       "citation": {
         "source": "Armstrong LE, Ganio MS, Casa DJ, et al. 2012. Journal of Nutrition 142(2):382-388.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/22190027/",
@@ -111,7 +111,7 @@
       "level": 1,
       "driver": "energy",
       "text": "Maybe check that you're eating enough to fuel your training.",
-      "sportText": null,
+      "sportText": "Maybe check your Zone Fuel target to see if you're eating enough for class.",
       "citation": {
         "source": "Thomas DT, Erdman KA, Burke LM. 2016. Medicine and Science in Sports and Exercise 48(3):543-568.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/26891166/",
@@ -137,7 +137,7 @@
       "level": 1,
       "driver": "body",
       "text": "Consider giving yourself a longer warm-up today.",
-      "sportText": null,
+      "sportText": "Consider giving yourself a longer warm-up before drilling today.",
       "citation": {
         "source": "Fradkin AJ, Zazryn TR, Smoliga JM. 2010. Journal of Strength and Conditioning Research 24(1):140-148.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/19996770/",
@@ -161,9 +161,10 @@
     {
       "id": "sug-l13",
       "level": 1,
-      "driver": "load",
+      "driver": "body",
+      "sourceTag": "load",
       "text": "Consider making today a lighter session.",
-      "sportText": null,
+      "sportText": "Consider making today a lighter class with drilling and flow rolls.",
       "citation": {
         "source": "Saw AE, Main LC, Gastin PB. 2016. British Journal of Sports Medicine 50(5):281-291.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/26423706/",
@@ -174,9 +175,10 @@
     {
       "id": "sug-l14",
       "level": 1,
-      "driver": "load",
+      "driver": "body",
+      "sourceTag": "load",
       "text": "Maybe swap one hard session this week for something easier.",
-      "sportText": null,
+      "sportText": "Maybe swap a hard class this week for something easier.",
       "citation": {
         "source": "Bell L, Strafford BW, Coleman M, Androulakis Korakakis P, Nolan D. 2023. Sports Medicine - Open 9:87.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/37730925/",
@@ -252,9 +254,9 @@
     {
       "id": "sug-f6",
       "level": 2,
-      "driver": "stress",
+      "driver": "focus",
       "text": "Consider a short breathing pause before you begin.",
-      "sportText": null,
+      "sportText": "Consider a short breathing pause before you start drilling or rolling.",
       "citation": {
         "source": "Zaccaro A, Piarulli A, Laurino M, et al. 2018. Frontiers in Human Neuroscience 12:353.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/30245619/",
@@ -265,7 +267,7 @@
     {
       "id": "sug-f7",
       "level": 2,
-      "driver": "stress",
+      "driver": "focus",
       "text": "Maybe step outside for a few minutes during the day.",
       "sportText": null,
       "citation": {
@@ -280,7 +282,7 @@
       "level": 2,
       "driver": "energy",
       "text": "Consider sipping water through the day, not just at training.",
-      "sportText": null,
+      "sportText": "Consider sipping water through the day, not just on the mat, using your Zone Sweat target.",
       "citation": {
         "source": "Ganio MS, Armstrong LE, Casa DJ, et al. 2011. British Journal of Nutrition 106(10):1535-1543.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/21736786/",
@@ -293,7 +295,7 @@
       "level": 2,
       "driver": "energy",
       "text": "Maybe include some protein with your next meal.",
-      "sportText": null,
+      "sportText": "Maybe include some protein in your next meal toward your Zone Fuel target.",
       "citation": {
         "source": "Areta JL, Burke LM, Ross ML, et al. 2013. Journal of Physiology 591(9):2319-2331.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/23459753/",
@@ -306,7 +308,7 @@
       "level": 2,
       "driver": "energy",
       "text": "Consider refueling with a balanced meal after training.",
-      "sportText": null,
+      "sportText": "Consider refueling after class with a meal that fits your Zone Fuel target.",
       "citation": {
         "source": "Burke LM, Hawley JA, Wong SH, Jeukendrup AE. 2011. Journal of Sports Sciences 29(Suppl 1):S17-S27.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/21660838/",
@@ -319,7 +321,7 @@
       "level": 2,
       "driver": "body",
       "text": "Consider a few minutes of easy mobility before you start.",
-      "sportText": null,
+      "sportText": "Consider a little easy mobility before you start drilling.",
       "citation": {
         "source": "Cheatham SW, Kolber MJ, Cain M, Lee M. 2015. International Journal of Sports Physical Therapy 10(6):827-838.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/26618062/",
@@ -343,9 +345,10 @@
     {
       "id": "sug-f13",
       "level": 2,
-      "driver": "load",
+      "driver": "body",
+      "sourceTag": "load",
       "text": "Consider keeping today steady rather than adding more.",
-      "sportText": null,
+      "sportText": "Consider keeping today's class steady rather than adding more.",
       "citation": {
         "source": "Saw AE, Main LC, Gastin PB. 2016. British Journal of Sports Medicine 50(5):281-291.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/26423706/",
@@ -356,9 +359,10 @@
     {
       "id": "sug-f14",
       "level": 2,
-      "driver": "load",
+      "driver": "body",
+      "sourceTag": "load",
       "text": "Maybe plan one easier day into this week.",
-      "sportText": null,
+      "sportText": "Maybe make room this week for an easier day on the mat.",
       "citation": {
         "source": "Kellmann M. 2010. Scandinavian Journal of Medicine and Science in Sports 20(Suppl 2):95-102.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/20840567/",
@@ -421,7 +425,7 @@
     {
       "id": "sug-g5",
       "level": 3,
-      "driver": "stress",
+      "driver": "focus",
       "text": "Consider keeping a short breathing pause somewhere in your day.",
       "sportText": null,
       "citation": {
@@ -434,7 +438,7 @@
     {
       "id": "sug-g6",
       "level": 3,
-      "driver": "stress",
+      "driver": "focus",
       "text": "Maybe keep a little outdoor time in your week.",
       "sportText": null,
       "citation": {
@@ -447,7 +451,7 @@
     {
       "id": "sug-g7",
       "level": 3,
-      "driver": "stress",
+      "driver": "focus",
       "text": "Consider staying connected with people you enjoy being around.",
       "sportText": null,
       "citation": {
@@ -462,7 +466,7 @@
       "level": 3,
       "driver": "energy",
       "text": "Consider keeping water close on training days.",
-      "sportText": null,
+      "sportText": "Consider keeping water close on mat days and checking your Zone Sweat target.",
       "citation": {
         "source": "American College of Sports Medicine, Sawka MN, Burke LM, et al. 2007. Medicine and Science in Sports and Exercise 39(2):377-390.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/17277604/",
@@ -475,7 +479,7 @@
       "level": 3,
       "driver": "energy",
       "text": "Maybe keep protein spread across your meals.",
-      "sportText": null,
+      "sportText": "Maybe spread protein across your meals toward your Zone Fuel target.",
       "citation": {
         "source": "Jäger R, Kerksick CM, Campbell BI, et al. 2017. Journal of the International Society of Sports Nutrition 14:20.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/28642676/",
@@ -501,7 +505,7 @@
       "level": 3,
       "driver": "body",
       "text": "Consider keeping your warm-up, especially if you feel stiff.",
-      "sportText": null,
+      "sportText": "Consider keeping your warm-up before class, especially when you feel stiff.",
       "citation": {
         "source": "McGowan CJ, Pyne DB, Thompson KG, Rattray B. 2015. Sports Medicine 45(11):1523-1546.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/26400696/",
@@ -525,9 +529,10 @@
     {
       "id": "sug-g13",
       "level": 3,
-      "driver": "load",
+      "driver": "body",
+      "sourceTag": "load",
       "text": "Consider keeping hard days balanced with easier ones.",
-      "sportText": null,
+      "sportText": "Consider balancing hard rounds days with easier days on the mat.",
       "citation": {
         "source": "Bosquet L, Montpetit J, Arvisais D, Mujika I. 2007. Medicine and Science in Sports and Exercise 39(8):1358-1365.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/17762369/",
@@ -538,7 +543,8 @@
     {
       "id": "sug-g14",
       "level": 3,
-      "driver": "load",
+      "driver": "body",
+      "sourceTag": "load",
       "text": "Maybe keep regular movement in your week, which can support sleep.",
       "sportText": null,
       "citation": {
@@ -551,9 +557,10 @@
     {
       "id": "sug-g15",
       "level": 3,
-      "driver": "load",
+      "driver": "body",
+      "sourceTag": "load",
       "text": "Consider finishing hard evening sessions well before bedtime.",
-      "sportText": null,
+      "sportText": "Consider finishing hard evening rounds well before bedtime.",
       "citation": {
         "source": "Stutz J, Eiholzer R, Spengler CM. 2019. Sports Medicine 49(2):269-287.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/30374942/",
@@ -616,7 +623,7 @@
     {
       "id": "sug-h5",
       "level": 4,
-      "driver": "stress",
+      "driver": "focus",
       "text": "Consider keeping the calm habits that help you feel settled.",
       "sportText": null,
       "citation": {
@@ -629,7 +636,7 @@
     {
       "id": "sug-h6",
       "level": 4,
-      "driver": "stress",
+      "driver": "focus",
       "text": "Maybe keep making time for people who matter to you.",
       "sportText": null,
       "citation": {
@@ -642,7 +649,7 @@
     {
       "id": "sug-h7",
       "level": 4,
-      "driver": "stress",
+      "driver": "focus",
       "text": "Consider a brief pause to notice what's going well.",
       "sportText": null,
       "citation": {
@@ -655,7 +662,7 @@
     {
       "id": "sug-h8",
       "level": 4,
-      "driver": "stress",
+      "driver": "focus",
       "text": "Maybe keep a short walk outside in your week.",
       "sportText": null,
       "citation": {
@@ -670,7 +677,7 @@
       "level": 4,
       "driver": "energy",
       "text": "Consider keeping your meals and water steady this week.",
-      "sportText": null,
+      "sportText": "Consider keeping meals and water steady this week with your Zone Fuel and Zone Sweat targets.",
       "citation": {
         "source": "McDermott BP, Anderson SA, Armstrong LE, et al. 2017. Journal of Athletic Training 52(9):877-895.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/28985128/",
@@ -683,7 +690,7 @@
       "level": 4,
       "driver": "energy",
       "text": "Maybe keep protein as a regular part of your meals.",
-      "sportText": null,
+      "sportText": "Maybe keep protein a regular part of your meals toward your Zone Fuel target.",
       "citation": {
         "source": "Morton RW, Murphy KT, McKellar SR, et al. 2018. British Journal of Sports Medicine 52(6):376-384.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/28698222/",
@@ -722,7 +729,7 @@
       "level": 4,
       "driver": "body",
       "text": "Maybe keep easy recovery habits after harder sessions.",
-      "sportText": null,
+      "sportText": "Maybe keep your easy habits going after hard rounds.",
       "citation": {
         "source": "Dupuy O, Douzi W, Theurot D, Bosquet L, Dugué B. 2018. Frontiers in Physiology 9:403.",
         "url": "https://pubmed.ncbi.nlm.nih.gov/29755363/",
@@ -733,7 +740,8 @@
     {
       "id": "sug-h14",
       "level": 4,
-      "driver": "load",
+      "driver": "body",
+      "sourceTag": "load",
       "text": "Consider staying with the training rhythm that's serving you.",
       "sportText": null,
       "citation": {

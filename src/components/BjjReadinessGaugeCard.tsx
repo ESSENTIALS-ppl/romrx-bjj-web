@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react'
 import {
-  BJJ_GAUGE_LEVELS,
-  BJJ_SUGGESTIONS,
-  findLowestBjjDriver,
-  gaugeLevelForScore,
+  GAUGE_SUGGESTIONS,
+  gaugeStateFromSummary,
   loadDailyChecklistTicks,
   localDateKey,
   selectDailySuggestions,
   suggestionDisplayText,
   toggleDailyChecklistTick,
-  type BjjReadinessStorageAdapter,
+  type GaugeLevel,
   type ReadinessAveragesSummary,
-} from '../lib/dailyReadiness'
+  type UnifiedReadinessStorageAdapter,
+} from '../lib/unifiedReadiness'
 import { BJJ_READINESS_ICONS, type BjjReadinessIconName } from '../lib/bjjReadinessIcons'
 
 function halfDialPoint(v: number, r = 80, cx = 100, cy = 100) {
@@ -25,6 +24,7 @@ const BJJ_DIAL_STOPS: readonly (readonly [number, string])[] = [
   [1, '#008080'],
 ]
 const DIAL_TICKS = Array.from({ length: 11 }, (_, i) => i * 10)
+const LEVEL_NAMES: Record<GaugeLevel, string> = { 1: 'Rough', 2: 'Fair', 3: 'Good', 4: 'Great' }
 
 export function BjjOutlineIcon({ name, size = 24, className = '' }: { name: BjjReadinessIconName; size?: number; className?: string }) {
   return (
@@ -44,154 +44,112 @@ export function BjjOutlineIcon({ name, size = 24, className = '' }: { name: BjjR
   )
 }
 
-function BjjHalfDial({ value, label }: { value: number; label: string }) {
-  const end = halfDialPoint(value, 80)
-  const tip = halfDialPoint(value, 66)
-  return (
-    <svg
-      viewBox="0 0 200 112"
-      className="mx-auto w-full max-w-[216px]"
-      role="img"
-      aria-label={label}
-      data-testid="bjj-readiness-dial"
-    >
-      <defs>
-        <linearGradient id="bjj-readiness-grad" x1="0" x2="1">
-          {BJJ_DIAL_STOPS.map(([o, c]) => (
-            <stop key={o} offset={o} stopColor={c} />
-          ))}
-        </linearGradient>
-      </defs>
-      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#E2E8F0" strokeWidth="14" strokeLinecap="round" />
-      {value > 0 && (
-        <path
-          d={`M20 100 A80 80 0 0 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`}
-          fill="none"
-          stroke="url(#bjj-readiness-grad)"
-          strokeWidth="14"
-          strokeLinecap="round"
-        />
-      )}
-      {DIAL_TICKS.map((t) => {
-        const o = halfDialPoint(t, 70)
-        const i = halfDialPoint(t, 63)
-        return (
-          <line
-            key={t}
-            x1={o.x.toFixed(1)}
-            y1={o.y.toFixed(1)}
-            x2={i.x.toFixed(1)}
-            y2={i.y.toFixed(1)}
-            stroke="#CBD5E1"
-            strokeWidth="1.5"
-          />
-        )
-      })}
-      <line x1="100" y1="100" x2={tip.x.toFixed(2)} y2={tip.y.toFixed(2)} stroke="#36454F" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="100" cy="100" r="6" fill="#36454F" />
-    </svg>
-  )
-}
-
 export function BjjReadinessGaugeCard({
   userId,
   adapter,
   refreshKey = 0,
 }: {
-  userId: string
-  adapter: BjjReadinessStorageAdapter
+  userId?: string
+  adapter: UnifiedReadinessStorageAdapter
   refreshKey?: number
 }) {
-  const [summary, setSummary] = useState<ReadinessAveragesSummary | null>(null)
-  const [lowestDriver, setLowestDriver] = useState<ReturnType<typeof findLowestBjjDriver>>(null)
   const today = localDateKey()
-  const [ticks, setTicks] = useState<string[]>(() => loadDailyChecklistTicks(userId, today))
+  const [summary, setSummary] = useState<ReadinessAveragesSummary | null>(null)
+  const [loaded, setLoaded] = useState(false)
+  const [ticks, setTicks] = useState<string[]>([])
 
   useEffect(() => {
+    if (!userId) return
     let active = true
-    Promise.all([adapter.getAverages(userId, today), adapter.getHistory(userId, 7, today)]).then(([res, hist]) => {
+    adapter.getAverages(userId, today).then((res) => {
       if (!active) return
       setSummary(res)
-      setLowestDriver(findLowestBjjDriver(hist))
+      setTicks(loadDailyChecklistTicks('bjj', userId, today))
+      setLoaded(true)
     })
-    return () => {
-      active = false
-    }
+    return () => { active = false }
   }, [userId, adapter, today, refreshKey])
 
-  const hasEnough = Boolean(summary && summary.count_7d >= 3 && summary.avg_7d !== null)
-  const level = hasEnough ? gaugeLevelForScore(summary!.avg_7d!) : null
-  const levelMeta = level ? BJJ_GAUGE_LEVELS[level] : null
-  const suggestions = level ? selectDailySuggestions(BJJ_SUGGESTIONS.entries, level, userId, today, 3, lowestDriver) : []
+  if (!userId) return null
+  const state = loaded ? gaugeStateFromSummary(summary, '7d') : { empty: true as const }
+  const tips = !state.empty
+    ? selectDailySuggestions(GAUGE_SUGGESTIONS.entries, state.level, userId, today, 3, state.driver)
+    : []
+
+  const handleTick = (id: string) => {
+    setTicks(toggleDailyChecklistTick('bjj', userId, id, today))
+  }
 
   return (
     <section
-      className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4"
-      aria-labelledby="bjj-gauge-h"
-      data-testid="bjj-readiness-gauge-card"
+      className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4"
+      data-testid="bjj-readiness-gauge"
+      aria-label="How you've been feeling on the mat"
     >
-      <div className="space-y-0.5">
-        <h2 id="bjj-gauge-h" className="font-display font-bold text-lg text-charcoal">
-          Mat Readiness
-        </h2>
-        <p className="text-xs text-charcoal-light">Based on your recent check-ins</p>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-bold uppercase tracking-wider text-teal-700">7-day check-in average</span>
+        <span className="text-[11px] text-slate-500">Separate from your mat scores</span>
       </div>
 
-      {hasEnough && levelMeta ? (
+      {!state.empty ? (
         <div className="space-y-4">
-          <div className="rounded-xl bg-surface px-4 py-3 text-center space-y-1">
-            <BjjHalfDial value={summary!.avg_7d!} label={`Mat Readiness: ${levelMeta.label}`} />
-            <div className="flex items-center justify-between text-[11px] font-medium text-charcoal-light max-w-[216px] mx-auto -mt-1">
-              <span>Fumes</span>
-              <span>Dialed in</span>
-            </div>
-            <p className="font-display text-lg font-bold text-charcoal pt-1" data-testid="bjj-gauge-level">
-              {levelMeta.label}
-            </p>
-            <p className="mx-auto max-w-md text-xs text-charcoal-light">{levelMeta.caption}</p>
+          <div className="text-center space-y-1">
+            <svg viewBox="0 0 200 112" className="w-full max-w-[230px] mx-auto" role="img" aria-label={`7-day level: ${LEVEL_NAMES[state.level]}`}>
+              <defs>
+                <linearGradient id="bjj-readiness-grad" x1="0" x2="1">
+                  {BJJ_DIAL_STOPS.map(([o, c]) => <stop key={o} offset={o} stopColor={c} />)}
+                </linearGradient>
+              </defs>
+              <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#E2E8F0" strokeWidth="14" strokeLinecap="round" />
+              {state.dialScore > 0 && (() => {
+                const end = halfDialPoint(state.dialScore, 80)
+                return <path d={`M20 100 A80 80 0 0 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`} fill="none" stroke="url(#bjj-readiness-grad)" strokeWidth="14" strokeLinecap="round" />
+              })()}
+              {DIAL_TICKS.map((t) => {
+                const o = halfDialPoint(t, 70)
+                const i = halfDialPoint(t, 63)
+                return <line key={t} x1={o.x.toFixed(1)} y1={o.y.toFixed(1)} x2={i.x.toFixed(1)} y2={i.y.toFixed(1)} stroke="#CBD5E1" strokeWidth="1.5" />
+              })}
+              {(() => {
+                const tip = halfDialPoint(state.dialScore, 66)
+                return <line x1="100" y1="100" x2={tip.x.toFixed(2)} y2={tip.y.toFixed(2)} stroke="#0F172A" strokeWidth="3" strokeLinecap="round" />
+              })()}
+              <circle cx="100" cy="100" r="6" fill="#0F172A" />
+            </svg>
+            <p className="text-xl font-bold text-slate-900">{LEVEL_NAMES[state.level]}</p>
+            <p className="text-xs text-slate-500">Last 7 days · {summary?.count_7d ?? 0} check-ins</p>
           </div>
 
-          <ul className="space-y-2" data-testid="bjj-habit-checklist" data-level={levelMeta.level}>
-            {suggestions.map((entry) => {
-              const checked = ticks.includes(entry.id)
-              return (
-                <li key={entry.id}>
-                  <button
-                    type="button"
-                    aria-pressed={checked}
-                    onClick={() => setTicks(toggleDailyChecklistTick(userId, entry.id, today))}
-                    className={
-                      checked
-                        ? 'flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-teal/40 bg-teal-light/60 px-3.5 py-2 text-left text-sm text-charcoal transition-colors'
-                        : 'flex w-full min-h-[44px] items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-left text-sm text-charcoal transition-colors hover:border-teal'
-                    }
-                  >
-                    <span
-                      className={
-                        checked
-                          ? 'flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal text-white text-xs'
-                          : 'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-surface'
-                      }
-                      aria-hidden="true"
-                    >
-                      {checked ? '✓' : ''}
-                    </span>
-                    <span className={checked ? 'line-through text-charcoal-light' : ''}>
-                      {suggestionDisplayText(entry)}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+          {tips.length > 0 && (
+            <div className="border-t border-slate-100 pt-3 space-y-2" data-testid="bjj-readiness-suggestions">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Small habits to try today</p>
+              <ul className="space-y-2">
+                {tips.map((tip) => {
+                  const checked = ticks.includes(tip.id)
+                  return (
+                    <li key={tip.id}>
+                      <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => handleTick(tip.id)}
+                          className="mt-1 rounded border-slate-300 text-teal-600 focus:ring-teal-600"
+                        />
+                        <span className={checked ? 'line-through text-slate-400' : ''}>
+                          {suggestionDisplayText(tip)}
+                        </span>
+                      </label>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
         </div>
       ) : (
-        <div
-          className="rounded-xl border border-dashed border-slate-200 bg-surface/60 px-4 py-5 text-center space-y-1.5"
-          data-testid="bjj-gauge-empty"
-        >
-          <p className="text-sm font-semibold text-charcoal">Check in before a few sessions</p>
-          <p className="text-xs text-charcoal-light">Your trend shows up here after 3 check-ins in the last 7 days.</p>
+        <div className="rounded-xl border border-dashed border-teal-200 bg-teal-50/50 p-4 text-center" data-testid="bjj-readiness-empty">
+          <p className="text-sm font-semibold text-slate-800">Check in 3 days to see your 7-day average</p>
+          <p className="text-xs text-slate-500 mt-1">Your daily check-in stays separate from your joint scores.</p>
         </div>
       )}
     </section>
