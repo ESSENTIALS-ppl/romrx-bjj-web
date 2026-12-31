@@ -266,7 +266,7 @@ const VALID_DRIVERS = new Set<ReadinessDriver>(['sleep', 'energy', 'body', 'focu
 export function validateResultMatrix(data: unknown): data is ResultMatrixFile {
   if (!data || typeof data !== 'object') return false
   const f = data as Record<string, unknown>
-  if ((f.version !== 1 && f.version !== 2) || !Array.isArray(f.entries) || f.entries.length !== 18) return false
+  if ((f.version !== 1 && f.version !== 2 && f.version !== 3) || !Array.isArray(f.entries) || f.entries.length !== 18) return false
   return f.entries.every((e) => {
     if (!e || typeof e !== 'object') return false
     const r = e as Record<string, unknown>

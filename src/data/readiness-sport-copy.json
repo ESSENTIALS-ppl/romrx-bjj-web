@@ -1,79 +1,97 @@
 {
-  "version": 2,
+  "version": 3,
   "app": "bjj",
-  "status": "v2-merged",
+  "status": "v3-reviewed",
   "rows": {
     "l1-sleep": {
       "dayFocus": "Pull back",
-      "summary": "Pull back. Headline: \"Save your gas tank today.\" Prep: Base Primer (3 min), at an easy pace; if Body is 1 or 2, Long Warm-Up (7 min) instead. Training: drilling and flow rolls [L13]."
+      "summary": "Pull back. Headline: \"Save your gas tank today.\" Prep: Base Primer (3 min), at an easy pace; if Body is 1 or 2, Long Warm-Up (7 min) instead. Training: drilling and flow rolls [L13].",
+      "actualTime": "6 to 10 min"
     },
     "l1-body": {
       "dayFocus": "Pull back",
-      "summary": "Pull back. Long Warm-Up at half speed; flow and drill."
+      "summary": "Pull back. Long Warm-Up at half speed; flow and drill.",
+      "actualTime": "8 to 10 min"
     },
     "l1-energy": {
       "dayFocus": "Pull back",
-      "summary": "Pull back. Headline: \"Low gas tank today.\" Prep: Base Primer (3 min), then Easy Build (2 min), 5 min total. Training: drill what you know, then light positional sparring [L13]."
+      "summary": "Pull back. Headline: \"Low gas tank today.\" Prep: Base Primer (3 min), then Easy Build (2 min), 5 min total. Training: drill what you know, then light positional sparring [L13].",
+      "actualTime": "6 to 10 min"
     },
     "l1-focus": {
       "dayFocus": "Pull back",
-      "summary": "Pull back. Headline: \"One detail, then easy rounds.\" Prep: Lock In (2 min), then Long Warm-Up (6 min), then Easy Build (2 min), 10 min total. Training: drill known techniques, then flow roll [L13]."
+      "summary": "Pull back. Headline: \"One detail, then easy rounds.\" Prep: Lock In (2 min), then Long Warm-Up (6 min), then Easy Build (2 min), 10 min total. Training: drill known techniques, then flow roll [L13].",
+      "actualTime": "10 min"
     },
     "l2-sleep": {
       "dayFocus": "Steady",
-      "summary": "Steady. Headline: \"Ease into today's class.\" Prep: Base Primer (3 min), at an easy pace; if Body is 1 or 2, Long Warm-Up (7 min) instead. Training: drilling, then steady rounds [F13]."
+      "summary": "Steady. Headline: \"Ease into today's class.\" Prep: Base Primer (3 min), at an easy pace; if Body is 1 or 2, Long Warm-Up (7 min) instead. Training: drilling, then steady rounds [F13].",
+      "actualTime": "3 to 10 min"
     },
     "l2-body": {
       "dayFocus": "Steady",
-      "summary": "Steady. Long Warm-Up; slow reps, then steady rounds."
+      "summary": "Steady. Long Warm-Up; slow reps, then steady rounds.",
+      "actualTime": "7 to 10 min"
     },
     "l2-energy": {
       "dayFocus": "Steady",
-      "summary": "Steady. Base Primer, then Easy Build; steady pace."
+      "summary": "Steady. Base Primer, then Easy Build; steady pace.",
+      "actualTime": "5 to 10 min"
     },
     "l2-focus": {
       "dayFocus": "Steady",
-      "summary": "Steady. Headline: \"Pick one detail and work it.\" Prep: Lock In (2 min), then Base Primer (3 min), 5 min total. Training: drilling, then steady rounds [F13]."
+      "summary": "Steady. Headline: \"Pick one detail and work it.\" Prep: Lock In (2 min), then Base Primer (3 min), 5 min total. Training: drilling, then steady rounds [F13].",
+      "actualTime": "5 to 10 min"
     },
     "l3-sleep": {
       "dayFocus": "Steady",
-      "summary": "Steady. Base Primer at a measured pace; steady drilling."
+      "summary": "Steady. Base Primer at a measured pace; steady drilling.",
+      "actualTime": "3 to 7 min"
     },
     "l3-body": {
       "dayFocus": "Steady",
-      "summary": "Steady. Headline: \"Take your time getting warm.\" Prep: Long Warm-Up (7 min). Training: drilling, then steady rounds [F13]."
+      "summary": "Steady. Headline: \"Take your time getting warm.\" Prep: Long Warm-Up (7 min). Training: drilling, then steady rounds [F13].",
+      "actualTime": "7 to 9 min"
     },
     "l3-energy": {
       "dayFocus": "Steady",
-      "summary": "Steady. Base Primer with Easy Build; steady drilling."
+      "summary": "Steady. Base Primer with Easy Build; steady drilling.",
+      "actualTime": "5 to 9 min"
     },
     "l3-focus": {
       "dayFocus": "Steady",
-      "summary": "Steady. Headline: \"Pick your first grip.\" Prep: Lock In (2 min if Focus is Foggy, 1 min if Focus is Distracted), then Base Primer (3 min), 4 or 5 min total. Training: drilling, then steady rounds [F13]."
+      "summary": "Steady. Headline: \"Pick your first grip.\" Prep: Lock In (2 min if Focus is Foggy, 1 min if Focus is Distracted), then Base Primer (3 min), 4 or 5 min total. Training: drilling, then steady rounds [F13].",
+      "actualTime": "4 to 9 min"
     },
     "l3-none": {
       "dayFocus": "Steady",
-      "summary": "Steady. Base Primer, then get on the mat."
+      "summary": "Steady. Base Primer, then get on the mat.",
+      "actualTime": "3 min"
     },
     "l4-sleep": {
       "dayFocus": "Steady",
-      "summary": "Steady. Base Primer; skip Sharpen Up and keep a steady pace."
+      "summary": "Steady. Base Primer; skip Sharpen Up and keep a steady pace.",
+      "actualTime": "3 min"
     },
     "l4-body": {
       "dayFocus": "Steady",
-      "summary": "Steady. Long Warm-Up, then steady rounds."
+      "summary": "Steady. Long Warm-Up, then steady rounds.",
+      "actualTime": "7 min"
     },
     "l4-energy": {
       "dayFocus": "Steady",
-      "summary": "Steady. Base Primer and Easy Build; no Sharpen Up."
+      "summary": "Steady. Base Primer and Easy Build; no Sharpen Up.",
+      "actualTime": "5 min"
     },
     "l4-focus": {
       "dayFocus": "Steady",
-      "summary": "Steady. Short Lock In, then Base Primer."
+      "summary": "Steady. Short Lock In, then Base Primer.",
+      "actualTime": "4 min"
     },
     "l4-none": {
       "dayFocus": "Full send",
-      "summary": "Full send. Headline: \"Bring your A-game to the mat.\" Prep: Base Primer (3 min), then optional Sharpen Up (2 min), 3 or 5 min total. In existing comp prep, A-Game Run-Through (2 min) replaces Sharpen Up. Training: follow the coach's plan; add hard rounds only if you want to."
+      "summary": "Full send. Headline: \"Bring your A-game to the mat.\" Prep: Base Primer (3 min), then optional Sharpen Up (2 min), 3 or 5 min total. In existing comp prep, A-Game Run-Through (2 min) replaces Sharpen Up. Training: follow the coach's plan; add hard rounds only if you want to.",
+      "actualTime": "3 min. With optional Sharpen Up or A-Game Run-Through, 5 min."
     }
   }
 }
