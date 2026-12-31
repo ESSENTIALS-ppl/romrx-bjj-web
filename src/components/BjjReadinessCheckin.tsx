@@ -1,27 +1,35 @@
+import { ReadinessPrepList } from './ReadinessPrepList'
+import { ReadinessTipText } from './ReadinessTipText'
+import { ReadinessTipIcon } from './ReadinessTipIcon'
 import { useEffect, useMemo, useState } from 'react'
 import sportCopyData from '../data/readiness-sport-copy.json'
 import {
   UNIFIED_QUESTIONS,
-  UNIFIED_OPTION_SVGS,
+  mapConfiguredAnswers,
   GAUGE_SUGGESTIONS,
   buildBjjPrepPlan,
   localDateKey,
   lookupMatrixResult,
   selectDailySuggestions,
-  suggestionDisplayText,
   shouldShowDailyCheckin,
-  loadDailyChecklistTicks,
-  toggleDailyChecklistTick,
-  type QuestionKey,
   type QuestionScore,
-  type UnifiedAnswers,
   type UnifiedCheckinRecord,
   type UnifiedReadinessStorageAdapter,
 } from '../lib/unifiedReadiness'
 import { BjjOutlineIcon } from './BjjReadinessGaugeCard'
 import type { BjjReadinessIconName } from '../lib/bjjReadinessIcons'
 
-const SPORT_COPY = sportCopyData as { rows: Record<string, { dayFocus: string; summary: string }> }
+const SPORT_COPY = sportCopyData as {
+  rows: Record<string, {
+    dayFocus: string; headline: string; caption: string; levelName: string;
+    displayTraining: string; getReady?: string; standardDay?: {
+      dayFocus?: string; headline: string; caption: string; levelName?: string;
+      displayTraining: string; getReady: string
+    }
+  }>
+  prepBlocks: Record<string, { title: string; detail: string; extraLightDetail?: string }>
+  dayLabels?: Record<string, string>
+}
 
 interface BjjReadinessCheckinProps {
   userId?: string
@@ -57,9 +65,8 @@ export function BjjReadinessCheckin({
   const [todayRow, setTodayRow] = useState<UnifiedCheckinRecord | null>(null)
   const [skippedToday, setSkippedToday] = useState(false)
   const [step, setStep] = useState<FlowStep>('checkin')
-  const [answers, setAnswers] = useState<Partial<UnifiedAnswers>>({})
+  const [answers, setAnswers] = useState<Partial<Record<string, QuestionScore>>>({})
   const [saving, setSaving] = useState(false)
-  const [ticks, setTicks] = useState<string[]>([])
 
   useEffect(() => {
     if (!userId) {
@@ -70,7 +77,6 @@ export function BjjReadinessCheckin({
     adapter.getToday(userId, today).then((row) => {
       if (!active) return
       setTodayRow(row)
-      setTicks(loadDailyChecklistTicks('bjj', userId, today))
       setLoaded(true)
     })
     return () => { active = false }
@@ -79,18 +85,18 @@ export function BjjReadinessCheckin({
   if (!loaded || !userId || step === 'done') return null
   if (step === 'checkin' && !shouldShowDailyCheckin(userId, todayRow, skippedToday)) return null
 
-  const allAnswered =
-    answers.body != null && answers.energy != null && answers.sleep != null && answers.focus != null
+  const mappedAnswers = mapConfiguredAnswers(answers)
+  const allAnswered = mappedAnswers !== null
 
-  const handleSelect = (key: QuestionKey, score: QuestionScore) => {
+  const handleSelect = (key: string, score: QuestionScore) => {
     setAnswers((prev) => ({ ...prev, [key]: score }))
   }
 
   const handleSubmit = async () => {
-    if (!allAnswered || saving) return
+    if (!mappedAnswers || saving) return
     setSaving(true)
     try {
-      const rec = await adapter.saveToday(userId, answers as UnifiedAnswers, {}, today)
+      const rec = await adapter.saveToday(userId, mappedAnswers, {}, today)
       setTodayRow(rec)
       onSaved?.()
       setStep('result')
@@ -104,9 +110,6 @@ export function BjjReadinessCheckin({
     setStep('done')
   }
 
-  const handleTick = (id: string) => {
-    setTicks(toggleDailyChecklistTick('bjj', userId, id, today))
-  }
 
   if (step === 'checkin') {
     return (
@@ -132,28 +135,28 @@ export function BjjReadinessCheckin({
 
         <div className="space-y-4">
           {UNIFIED_QUESTIONS.map((q) => (
-            <div key={q.key} className="space-y-2" role="radiogroup" aria-label={q.prompt}>
+            <div key={q.id} className="space-y-2" role="radiogroup" aria-label={q.prompt}>
               <p className="text-sm font-semibold text-slate-800">{q.prompt}</p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {q.options.map((label, idx) => {
-                  const score = (idx + 1) as QuestionScore
-                  const selected = answers[q.key] === score
+              <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+                {q.choices.map(({ label, icon, score }) => {
+                  
+                  const selected = answers[q.id] === score
                   return (
                     <button
                       key={label}
                       type="button"
                       role="radio"
                       aria-checked={selected}
-                      onClick={() => handleSelect(q.key, score)}
-                      className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-center transition min-h-[76px] ${
+                      onClick={() => handleSelect(q.id, score)}
+                      className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-3 sm:p-3 min-w-0 text-center transition min-h-[76px] ${
                         selected
-                          ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600'
+                          ? 'border-teal-700 bg-teal-700 text-white ring-1 ring-teal-700'
                           : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                       }`}
                     >
                       <span
-                        className="w-7 h-7 flex items-center justify-center"
-                        dangerouslySetInnerHTML={{ __html: UNIFIED_OPTION_SVGS[q.key][idx] }}
+                        className={'w-7 h-7 shrink-0 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full ' + (selected ? 'text-white' : 'text-teal-700')}
+                        dangerouslySetInnerHTML={{ __html: icon }}
                       />
                       <span className="text-xs font-medium leading-tight">{label}</span>
                     </button>
@@ -202,13 +205,13 @@ export function BjjReadinessCheckin({
     return (
       <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-5" data-testid="bjj-readiness-result">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-teal-700">{copy?.dayFocus ?? entry.levelName}</p>
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{entry.levelName}</span>
+          <p className="text-xs font-bold uppercase tracking-wider text-teal-700">{copy.dayFocus}</p>
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{copy.levelName}</span>
         </div>
 
         <div className="space-y-1">
-          <h2 className="text-xl font-bold text-slate-900">{entry.headline}</h2>
-          <p className="text-sm text-slate-600">{entry.caption}</p>
+          <h2 data-result-part="headline" className="text-xl font-bold text-slate-900">{copy.headline}</h2>
+          <p className="text-sm text-slate-600" data-result-part="caption">{copy.caption}</p>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
@@ -216,7 +219,8 @@ export function BjjReadinessCheckin({
             <h3 className="text-sm font-bold text-slate-900">Get ready to roll</h3>
             <span className="text-xs font-semibold text-teal-700">{prepPlan.totalMinutes} min</span>
           </div>
-          <p className="text-xs text-slate-600">{copy?.summary ?? entry.trainingAdjustment}</p>
+          <ReadinessPrepList steps={prepPlan.blocks.map((block) => SPORT_COPY.prepBlocks[block.id].title + ' · ' + block.minutes + ' min')} />
+          <p className="text-xs text-slate-600 border-t border-slate-200 pt-2" data-result-part="training">{copy.displayTraining}</p>
           {topLimitingJoint && (
             <p className="text-xs text-slate-500">Top limiting joint: {topLimitingJoint}</p>
           )}
@@ -227,18 +231,12 @@ export function BjjReadinessCheckin({
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Tips for today</h3>
             <ul className="space-y-2">
               {tips.map((tip) => {
-                const checked = ticks.includes(tip.id)
                 return (
                   <li key={tip.id}>
-                    <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => handleTick(tip.id)}
-                        className="mt-1 rounded border-slate-300 text-teal-600 focus:ring-teal-600"
-                      />
-                      <span className={checked ? 'line-through text-slate-400' : ''}>{suggestionDisplayText(tip)}</span>
-                    </label>
+                    <div className="flex items-start gap-2.5 text-sm text-slate-700">
+<ReadinessTipIcon entry={tip} />
+<span className="min-w-0"><ReadinessTipText entry={tip} /></span>
+</div>
                   </li>
                 )
               })}
@@ -285,10 +283,10 @@ export function BjjReadinessCheckin({
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-slate-900">{block.title}</h3>
+                <h3 className="text-sm font-bold text-slate-900">{SPORT_COPY.prepBlocks[block.id].title}</h3>
                 <span className="text-xs font-semibold text-slate-600">{block.minutes} min</span>
               </div>
-              <p className="text-xs text-slate-600 mt-0.5">{block.detail}</p>
+              <p className="text-xs text-slate-600 mt-0.5">{block.id === 'bb-ramp-up' && todayRow.sleep_score === 1 ? SPORT_COPY.prepBlocks[block.id].extraLightDetail : SPORT_COPY.prepBlocks[block.id].detail}</p>
             </div>
           </div>
         ))}

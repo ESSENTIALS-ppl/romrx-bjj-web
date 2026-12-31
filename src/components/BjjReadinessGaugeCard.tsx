@@ -1,12 +1,12 @@
+import appResultCopy from '../data/readiness-sport-copy.json'
+import { ReadinessTipText } from './ReadinessTipText'
+import { ReadinessTipIcon } from './ReadinessTipIcon'
 import { useEffect, useState } from 'react'
 import {
   GAUGE_SUGGESTIONS,
   gaugeStateFromSummary,
-  loadDailyChecklistTicks,
   localDateKey,
   selectDailySuggestions,
-  suggestionDisplayText,
-  toggleDailyChecklistTick,
   type GaugeLevel,
   type ReadinessAveragesSummary,
   type UnifiedReadinessStorageAdapter,
@@ -24,7 +24,7 @@ const BJJ_DIAL_STOPS: readonly (readonly [number, string])[] = [
   [1, '#008080'],
 ]
 const DIAL_TICKS = Array.from({ length: 11 }, (_, i) => i * 10)
-const LEVEL_NAMES: Record<GaugeLevel, string> = { 1: 'Rough', 2: 'Fair', 3: 'Good', 4: 'Great' }
+const LEVEL_NAMES: Record<GaugeLevel, string> = appResultCopy.levelNames
 
 export function BjjOutlineIcon({ name, size = 24, className = '' }: { name: BjjReadinessIconName; size?: number; className?: string }) {
   return (
@@ -56,7 +56,6 @@ export function BjjReadinessGaugeCard({
   const today = localDateKey()
   const [summary, setSummary] = useState<ReadinessAveragesSummary | null>(null)
   const [loaded, setLoaded] = useState(false)
-  const [ticks, setTicks] = useState<string[]>([])
 
   useEffect(() => {
     if (!userId) return
@@ -64,7 +63,6 @@ export function BjjReadinessGaugeCard({
     adapter.getAverages(userId, today).then((res) => {
       if (!active) return
       setSummary(res)
-      setTicks(loadDailyChecklistTicks('bjj', userId, today))
       setLoaded(true)
     })
     return () => { active = false }
@@ -76,9 +74,6 @@ export function BjjReadinessGaugeCard({
     ? selectDailySuggestions(GAUGE_SUGGESTIONS.entries, state.level, userId, today, 3, state.driver)
     : []
 
-  const handleTick = (id: string) => {
-    setTicks(toggleDailyChecklistTick('bjj', userId, id, today))
-  }
 
   return (
     <section
@@ -86,7 +81,7 @@ export function BjjReadinessGaugeCard({
       data-testid="bjj-readiness-gauge"
       aria-label="How you've been feeling on the mat"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <span className="text-xs font-bold uppercase tracking-wider text-teal-700">7-day check-in average</span>
         <span className="text-[11px] text-slate-500">Separate from your mat scores</span>
       </div>
@@ -122,23 +117,15 @@ export function BjjReadinessGaugeCard({
 
           {tips.length > 0 && (
             <div className="border-t border-slate-100 pt-3 space-y-2" data-testid="bjj-readiness-suggestions">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Small habits to try today</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tips for today</p>
               <ul className="space-y-2">
                 {tips.map((tip) => {
-                  const checked = ticks.includes(tip.id)
                   return (
                     <li key={tip.id}>
-                      <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => handleTick(tip.id)}
-                          className="mt-1 rounded border-slate-300 text-teal-600 focus:ring-teal-600"
-                        />
-                        <span className={checked ? 'line-through text-slate-400' : ''}>
-                          {suggestionDisplayText(tip)}
-                        </span>
-                      </label>
+                      <div className="flex items-start gap-2.5 text-sm text-slate-700">
+<ReadinessTipIcon entry={tip} />
+<span className="min-w-0"><ReadinessTipText entry={tip} /></span>
+</div>
                     </li>
                   )
                 })}

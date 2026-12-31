@@ -1,97 +1,292 @@
 {
-  "version": 3,
+  "version": 4,
   "app": "bjj",
-  "status": "v3-reviewed",
+  "status": "v4",
   "rows": {
     "l1-sleep": {
       "dayFocus": "Pull back",
       "summary": "Pull back. Headline: \"Save your gas tank today.\" Prep: Base Primer (3 min), at an easy pace; if Body is 1 or 2, Long Warm-Up (7 min) instead. Training: drilling and flow rolls [L13].",
-      "actualTime": "6 to 10 min"
+      "actualTime": "6 to 10 min",
+      "headline": "Rough sleep. Take it easy today.",
+      "displaySummary": "Drilling and flow rolls.",
+      "displayTraining": "Drilling and flow rolls.",
+      "caption": "You slept badly. Keep today's class light.",
+      "levelName": "Rough",
+      "advisorCopy": "Pull back. Headline: \"Rough sleep. Take it easy today.\" Prep: Lock In (1 min) if Focus is 1 or 2; then Base Primer (3 min), replaced by Long Warm-Up (7 min) if Body is 1 or 2; then Easy Build (2 min) if Energy is 1 or 2. Total: 6 to 10 min after trimming. Training: drilling and flow rolls [L13]."
     },
     "l1-body": {
       "dayFocus": "Pull back",
       "summary": "Pull back. Long Warm-Up at half speed; flow and drill.",
-      "actualTime": "8 to 10 min"
+      "actualTime": "8 to 10 min",
+      "displaySummary": "Drill slowly, then flow roll.",
+      "headline": "Stiff today. Warm up slowly.",
+      "caption": "You're feeling very stiff. Take your time getting warm before class.",
+      "levelName": "Rough",
+      "displayTraining": "Drill slowly, then flow roll.",
+      "advisorCopy": "Pull back. Headline: \"Stiff today. Warm up slowly.\" Prep: Lock In (1 min) if Focus is 1 or 2; then Long Warm-Up (7 min); then Easy Build (2 min) if Energy is 1 or 2. Total: 8 to 10 min after trimming. Training: drill slowly, then flow roll [L13]."
     },
     "l1-energy": {
       "dayFocus": "Pull back",
       "summary": "Pull back. Headline: \"Low gas tank today.\" Prep: Base Primer (3 min), then Easy Build (2 min), 5 min total. Training: drill what you know, then light positional sparring [L13].",
-      "actualTime": "6 to 10 min"
+      "actualTime": "6 to 10 min",
+      "headline": "Empty tank. Roll light today.",
+      "displaySummary": "Drill what you know, then light positional sparring.",
+      "displayTraining": "Drill what you know, then light positional sparring.",
+      "caption": "Your gas tank is empty and your head needs a minute. Check Zone Fuel and Zone Sweat in My Fuel in ROMRx Base.",
+      "levelName": "Rough",
+      "advisorCopy": "Pull back. Headline: \"Empty tank. Roll light today.\" Prep: Lock In (1 min); then Base Primer (3 min), replaced by Long Warm-Up (7 min) if Body is 1 or 2; then Easy Build (2 min). Total: 6 to 10 min after trimming. Training: drill what you know, then light positional sparring [L13]."
     },
     "l1-focus": {
       "dayFocus": "Pull back",
       "summary": "Pull back. Headline: \"One detail, then easy rounds.\" Prep: Lock In (2 min), then Long Warm-Up (6 min), then Easy Build (2 min), 10 min total. Training: drill known techniques, then flow roll [L13].",
-      "actualTime": "10 min"
+      "actualTime": "10 min",
+      "headline": "Time to lock in for class.",
+      "displaySummary": "Drill known techniques, then flow roll.",
+      "displayTraining": "Drill known techniques, then flow roll.",
+      "caption": "Your head isn't in class yet. Take a few slow breaths and pick one detail.",
+      "levelName": "Rough",
+      "advisorCopy": "Pull back. Headline: \"Time to lock in for class.\" Prep: Lock In (2 min), then Long Warm-Up (6 min), then Easy Build (2 min), 10 min total. Training: drill known techniques, then flow roll [L13]."
     },
     "l2-sleep": {
       "dayFocus": "Steady",
       "summary": "Steady. Headline: \"Ease into today's class.\" Prep: Base Primer (3 min), at an easy pace; if Body is 1 or 2, Long Warm-Up (7 min) instead. Training: drilling, then steady rounds [F13].",
-      "actualTime": "3 to 10 min"
+      "actualTime": "3 to 10 min",
+      "headline": "Ease into today's class.",
+      "displaySummary": "Drilling, then steady rounds.",
+      "displayTraining": "Drilling, then steady rounds.",
+      "caption": "Sleep wasn't great. Start class easy and roll at a steady pace.",
+      "levelName": "Fair"
     },
     "l2-body": {
       "dayFocus": "Steady",
       "summary": "Steady. Long Warm-Up; slow reps, then steady rounds.",
-      "actualTime": "7 to 10 min"
+      "actualTime": "7 to 10 min",
+      "displaySummary": "Drill at a slow pace, then roll steady rounds.",
+      "headline": "Give yourself time to get warm.",
+      "caption": "You're feeling stiff today. Start with slow, easy movement before class.",
+      "levelName": "Fair",
+      "displayTraining": "Drill at a slow pace, then roll steady rounds.",
+      "advisorCopy": "Steady. Headline: \"Give yourself time to get warm.\" Prep: Lock In (1 min) if Focus is 1 or 2; then Long Warm-Up (7 min); then Easy Build (2 min) if Energy is 1 or 2. Total: 7 to 10 min after trimming. Training: drill at a slow pace, then roll steady rounds [F13]."
     },
     "l2-energy": {
       "dayFocus": "Steady",
       "summary": "Steady. Base Primer, then Easy Build; steady pace.",
-      "actualTime": "5 to 10 min"
+      "actualTime": "5 to 10 min",
+      "displaySummary": "Drill as planned, then roll steady rounds.",
+      "headline": "Pace yourself in today's rounds.",
+      "caption": "Your gas tank is a little low. Check Zone Fuel and Zone Sweat in My Fuel in ROMRx Base.",
+      "levelName": "Fair",
+      "displayTraining": "Drill as planned, then roll steady rounds.",
+      "advisorCopy": "Steady. Headline: \"Pace yourself in today's rounds.\" Prep: Lock In (1 min) if Focus is 1 or 2; then Base Primer (3 min), replaced by Long Warm-Up (7 min) if Body is 1 or 2; then Easy Build (2 min). Total: 5 to 10 min after trimming. Training: drill as planned, then roll steady rounds [F13]."
     },
     "l2-focus": {
       "dayFocus": "Steady",
       "summary": "Steady. Headline: \"Pick one detail and work it.\" Prep: Lock In (2 min), then Base Primer (3 min), 5 min total. Training: drilling, then steady rounds [F13].",
-      "actualTime": "5 to 10 min"
+      "actualTime": "5 to 10 min",
+      "headline": "Pick one detail and work it.",
+      "displaySummary": "Drilling, then steady rounds.",
+      "displayTraining": "Drilling, then steady rounds.",
+      "caption": "Your head is elsewhere today. Take a couple of slow breaths before you start.",
+      "levelName": "Fair",
+      "advisorCopy": "Steady. Headline: \"Pick one detail and work it.\" Prep: Lock In (2 min); then Base Primer (3 min), replaced by Long Warm-Up (7 min) if Body is 1 or 2; then Easy Build (2 min) if Energy is 1 or 2. Total: 5 to 10 min after trimming. Training: drilling, then steady rounds [F13]."
     },
     "l3-sleep": {
       "dayFocus": "Steady",
       "summary": "Steady. Base Primer at a measured pace; steady drilling.",
-      "actualTime": "3 to 7 min"
+      "actualTime": "3 to 7 min",
+      "displaySummary": "Get your drilling reps in, then follow your coach's plan for rounds.",
+      "headline": "Good day to get your reps in.",
+      "caption": "Sleep is where you're lowest today. Keep today's class steady.",
+      "levelName": "Good",
+      "displayTraining": "Get your drilling reps in, then follow your coach's plan for rounds.",
+      "advisorCopy": "Steady. Headline: \"Good day to get your reps in.\" Prep: Lock In (1 min) if Focus is 1 or 2; then Base Primer (3 min), replaced by Long Warm-Up (7 min) if Body is 1 or 2; then Easy Build (2 min) if Energy is 1 or 2. Total: 3 to 7 min after trimming. Training: get your drilling reps in, then follow your coach's plan for rounds [F13]."
     },
     "l3-body": {
       "dayFocus": "Steady",
       "summary": "Steady. Headline: \"Take your time getting warm.\" Prep: Long Warm-Up (7 min). Training: drilling, then steady rounds [F13].",
-      "actualTime": "7 to 9 min"
+      "actualTime": "7 to 9 min",
+      "headline": "Take your time getting warm.",
+      "displaySummary": "Drilling, then steady rounds.",
+      "displayTraining": "Drilling, then steady rounds.",
+      "caption": "You're feeling stiff today. Do the long warm-up, then train your usual class.",
+      "levelName": "Good"
     },
     "l3-energy": {
       "dayFocus": "Steady",
       "summary": "Steady. Base Primer with Easy Build; steady drilling.",
-      "actualTime": "5 to 9 min"
+      "actualTime": "5 to 9 min",
+      "displaySummary": "Drill as planned, then roll steady rounds.",
+      "headline": "Start easy, then roll steady.",
+      "caption": "You're a little low on gas. Check your Zone Fuel plan in My Fuel in ROMRx Base.",
+      "levelName": "Good",
+      "displayTraining": "Drill as planned, then roll steady rounds.",
+      "advisorCopy": "Steady. Headline: \"Start easy, then roll steady.\" Prep: Lock In (1 min) if Focus is 1 or 2; then Base Primer (3 min), replaced by Long Warm-Up (7 min) if Body is 1 or 2; then Easy Build (2 min). Total: 5 to 9 min after trimming. Training: drill as planned, then roll steady rounds [F13]."
     },
     "l3-focus": {
       "dayFocus": "Steady",
       "summary": "Steady. Headline: \"Pick your first grip.\" Prep: Lock In (2 min if Focus is Foggy, 1 min if Focus is Distracted), then Base Primer (3 min), 4 or 5 min total. Training: drilling, then steady rounds [F13].",
-      "actualTime": "4 to 9 min"
+      "actualTime": "4 to 9 min",
+      "headline": "Pick your first grip.",
+      "displaySummary": "Drilling, then steady rounds.",
+      "displayTraining": "Drilling, then steady rounds.",
+      "caption": "Your attention is a little off. Take a short breath and settle on one grip.",
+      "levelName": "Good",
+      "advisorCopy": "Steady. Headline: \"Pick your first grip.\" Prep: Lock In (2 min if Focus is Elsewhere, 1 min if Focus is Scattered); then Base Primer (3 min), replaced by Long Warm-Up (7 min) if Body is 1 or 2; then Easy Build (2 min) if Energy is 1 or 2. Total: 4 to 9 min after trimming. Training: drilling, then steady rounds [F13]."
     },
     "l3-none": {
       "dayFocus": "Steady",
       "summary": "Steady. Base Primer, then get on the mat.",
-      "actualTime": "3 min"
+      "actualTime": "3 min",
+      "displaySummary": "Base Primer, then get on the mat.",
+      "headline": "Good to go today",
+      "displayTraining": "Get on the mat.",
+      "caption": "All four answers are toward the top. Keep your usual warm-up and follow your plan.",
+      "levelName": "Good"
     },
     "l4-sleep": {
       "dayFocus": "Steady",
       "summary": "Steady. Base Primer; skip Sharpen Up and keep a steady pace.",
-      "actualTime": "3 min"
+      "actualTime": "3 min",
+      "displaySummary": "Drill, then roll steady rounds.",
+      "headline": "Feeling good. Ease into rounds.",
+      "caption": "Sleep is the only thing a little off today. Keep today's rounds steady.",
+      "levelName": "Great",
+      "displayTraining": "Drill, then roll steady rounds.",
+      "advisorCopy": "Steady. Headline: \"Feeling good. Ease into rounds.\" Prep: Base Primer (3 min). Total: 3 min. Training: drill, then roll steady rounds [F13]."
     },
     "l4-body": {
       "dayFocus": "Steady",
       "summary": "Steady. Long Warm-Up, then steady rounds.",
-      "actualTime": "7 min"
+      "actualTime": "7 min",
+      "displaySummary": "Drill as planned, then roll steady rounds.",
+      "headline": "Warm up well, then hit the mat.",
+      "caption": "You're a bit stiff today. Do your usual mobility warm-up, then hit the mat.",
+      "levelName": "Great",
+      "displayTraining": "Drill as planned, then roll steady rounds.",
+      "advisorCopy": "Steady. Headline: \"Warm up well, then hit the mat.\" Prep: Long Warm-Up (7 min). Total: 7 min. Training: drill as planned, then roll steady rounds [F13]."
     },
     "l4-energy": {
       "dayFocus": "Steady",
       "summary": "Steady. Base Primer and Easy Build; no Sharpen Up.",
-      "actualTime": "5 min"
+      "actualTime": "5 min",
+      "displaySummary": "Drill as planned, then start rounds at a steady pace.",
+      "headline": "Save some gas for your rounds.",
+      "caption": "Your gas tank is the only thing a little low today. Check Zone Fuel and Zone Sweat in My Fuel in ROMRx Base.",
+      "levelName": "Great",
+      "displayTraining": "Drill as planned, then start rounds at a steady pace.",
+      "advisorCopy": "Steady. Headline: \"Save some gas for your rounds.\" Prep: Base Primer (3 min), then Easy Build (2 min). Total: 5 min. Training: drill as planned, then start rounds at a steady pace [F13]."
     },
     "l4-focus": {
       "dayFocus": "Steady",
       "summary": "Steady. Short Lock In, then Base Primer.",
-      "actualTime": "4 min"
+      "actualTime": "4 min",
+      "displaySummary": "Drill as planned, then roll steady rounds.",
+      "headline": "One minute to lock in.",
+      "caption": "Your head is the only thing a little off. Take a quiet minute, then hit the mat.",
+      "levelName": "Great",
+      "displayTraining": "Drill as planned, then roll steady rounds.",
+      "advisorCopy": "Steady. Headline: \"One minute to lock in.\" Prep: Lock In (1 min), then Base Primer (3 min). Total: 4 min. Training: drill as planned, then roll steady rounds [F13]."
     },
     "l4-none": {
       "dayFocus": "Full send",
       "summary": "Full send. Headline: \"Bring your A-game to the mat.\" Prep: Base Primer (3 min), then optional Sharpen Up (2 min), 3 or 5 min total. In existing comp prep, A-Game Run-Through (2 min) replaces Sharpen Up. Training: follow the coach's plan; add hard rounds only if you want to.",
-      "actualTime": "3 min. With optional Sharpen Up or A-Game Run-Through, 5 min."
+      "actualTime": "3 min. With optional Sharpen Up or A-Game Run-Through, 5 min.",
+      "headline": "Bring your A-game to the mat.",
+      "displaySummary": "Follow the coach's plan; add hard rounds only if you want to.",
+      "displayTraining": "Follow the coach's plan; add hard rounds only if you want to.",
+      "caption": "All four answers are near or at the top. Warm up, then add a little if you choose.",
+      "levelName": "Great"
+    }
+  },
+  "levelNames": {
+    "1": "Rough",
+    "2": "Fair",
+    "3": "Good",
+    "4": "Great"
+  },
+  "tipText": {
+    "sug-l1": "Consider getting to bed a little earlier this week.",
+    "sug-l2": "Maybe aim for a steadier bedtime and wake time.",
+    "sug-l3": "Consider keeping screens out of the last hour before bed.",
+    "sug-l4": "A short afternoon nap might help if last night was light.",
+    "sug-l5": "Consider a little slow breathing before you step on the mat.",
+    "sug-l6": "A short walk outside might help clear your head.",
+    "sug-l7": "Maybe take a quiet moment to settle before class.",
+    "sug-l8": "Consider following your Zone Sweat plan today.",
+    "sug-l9": "Consider fueling your training with your Zone Fuel plan.",
+    "sug-l10": "Consider moving your last coffee a bit earlier in the day.",
+    "sug-l11": "Consider giving yourself a longer warm-up before drilling today.",
+    "sug-l12": "A little easy movement might help sore muscles feel better.",
+    "sug-l13": "Consider making today a lighter class with drilling and flow rolls.",
+    "sug-l14": "Maybe swap a hard class this week for something easier.",
+    "sug-f1": "Consider keeping your wake time steady, even on weekends.",
+    "sug-f2": "Maybe put your phone down a little sooner tonight.",
+    "sug-f3": "Consider getting some morning daylight this week.",
+    "sug-f4": "A warm shower an hour or two before bed might help.",
+    "sug-f5": "Consider easing off alcohol on nights before training.",
+    "sug-f6": "Consider a short breathing pause before you start drilling or rolling.",
+    "sug-f7": "Maybe step outside for a few minutes during the day.",
+    "sug-f8": "Consider checking your Zone Sweat plan through the day.",
+    "sug-f9": "Consider using Zone Fuel to plan your next meal.",
+    "sug-f10": "Consider checking Zone Fuel for your meal after training.",
+    "sug-f11": "Consider a little easy mobility before you start drilling.",
+    "sug-f12": "Maybe add a few gentle stretches on days you feel stiff.",
+    "sug-f13": "Consider keeping today's class steady rather than adding more.",
+    "sug-f14": "Maybe make room this week for an easier day on the mat.",
+    "sug-g1": "Consider keeping the bedtime that's been working for you.",
+    "sug-g2": "Maybe keep weekends close to your usual sleep rhythm.",
+    "sug-g3": "Consider keeping the hour before bed calm and screen light.",
+    "sug-g4": "Consider getting outside in daylight early in the day.",
+    "sug-g5": "Consider keeping a short breathing pause somewhere in your day.",
+    "sug-g6": "Maybe keep a little outdoor time in your week.",
+    "sug-g7": "Consider staying connected with people you enjoy being around.",
+    "sug-g8": "Consider keeping to your Zone Sweat plan on training days.",
+    "sug-g9": "Consider keeping your meals aligned with your Zone Fuel plan.",
+    "sug-g10": "Consider keeping caffeine earlier in the day.",
+    "sug-g11": "Consider keeping your warm-up before class, especially when you feel stiff.",
+    "sug-g12": "Maybe keep a few minutes of mobility in your routine.",
+    "sug-g13": "Consider balancing hard rounds days with easier days on the mat.",
+    "sug-g14": "Maybe keep regular movement in your week, which can support sleep.",
+    "sug-g15": "Consider finishing hard evening rounds well before bedtime.",
+    "sug-h1": "Nice rhythm. Consider keeping the sleep schedule that's working.",
+    "sug-h2": "Consider protecting your wind down, even on busy nights.",
+    "sug-h3": "Maybe keep morning light as part of your routine.",
+    "sug-h4": "Consider keeping screens out of bed on good nights too.",
+    "sug-h5": "Consider keeping the calm habits that help you feel settled.",
+    "sug-h6": "Maybe keep making time for people who matter to you.",
+    "sug-h7": "Consider a brief pause to notice what's going well.",
+    "sug-h8": "Maybe keep a short walk outside in your week.",
+    "sug-h9": "Consider keeping your Zone Fuel and Zone Sweat plans steady.",
+    "sug-h10": "Consider keeping to your Zone Fuel plan this week.",
+    "sug-h11": "Consider keeping caffeine where it is, earlier in the day.",
+    "sug-h12": "Consider keeping the mobility work that helps you feel loose.",
+    "sug-h13": "Maybe keep your easy habits going after hard rounds.",
+    "sug-h14": "Consider staying with the training rhythm that's serving you."
+  },
+  "prepBlocks": {
+    "bjj-lock-in": {
+      "title": "Lock In",
+      "detail": "Slow breaths. In through the nose for 4, out for 6."
+    },
+    "bjj-long-warmup": {
+      "title": "Long Warm-Up",
+      "detail": "Top limiting Base joints at an easy pace."
+    },
+    "bjj-base-primer": {
+      "title": "Base Primer",
+      "detail": "Pre-Class Warm-Up drills on your top limiting Base joints."
+    },
+    "bjj-easy-build": {
+      "title": "Easy Build",
+      "detail": "Light movement to get warm without spending your gas tank."
+    },
+    "bjj-agame": {
+      "title": "A-Game Run-Through",
+      "detail": "Crisp reps of your main sequence before stepping on the mat."
+    },
+    "bjj-sharpen-up": {
+      "title": "Sharpen Up",
+      "detail": "Optional crisp reps to bring your A-game to the mat."
     }
   }
 }
