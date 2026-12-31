@@ -1,4 +1,3 @@
-import appResultCopy from '../data/readiness-sport-copy.json'
 import { ReadinessTipText } from './ReadinessTipText'
 import { ReadinessTipIcon } from './ReadinessTipIcon'
 import { useEffect, useState } from 'react'
@@ -25,7 +24,18 @@ const BJJ_DIAL_STOPS: readonly (readonly [number, string])[] = [
   [1, '#008080'],
 ]
 const DIAL_TICKS = Array.from({ length: 11 }, (_, i) => i * 10)
-const LEVEL_NAMES: Record<GaugeLevel, string> = appResultCopy.levelNames
+const LEVEL_NAMES: Record<GaugeLevel, string> = {
+  1: "Running on fumes",
+  2: "Grinding",
+  3: "Training well",
+  4: "Dialed in",
+}
+const GAUGE_CAPTIONS: Partial<Record<GaugeLevel, string>> = {
+  1: "Your check-ins have been low lately. Time to reset the basics.",
+  2: "You're showing up, but the tank isn't full.",
+  3: "Solid weeks. A couple of tweaks gets you dialed in.",
+  4: "You're ready most days. Keep it rolling.",
+}
 
 export function BjjOutlineIcon({ name, size = 24, className = '' }: { name: BjjReadinessIconName; size?: number; className?: string }) {
   return (
@@ -88,17 +98,17 @@ export function BjjReadinessGaugeCard({
     <section
       className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4"
       data-testid="bjj-readiness-gauge"
-      aria-label="How you've been feeling on the mat"
+      aria-label={"Mat Readiness"}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <span className="text-xs font-bold uppercase tracking-wider text-teal-700">7-day check-in average</span>
-        <span className="text-[11px] text-slate-500">This won't change your position readiness.</span>
+      <div className="flex flex-col items-center gap-1 text-center">
+        <h2 className="text-2xl font-bold text-slate-900">{"Mat Readiness"}</h2>
+        <p className="text-sm text-slate-500">{"Based on your recent check-ins"}</p>
       </div>
 
       {!state.empty ? (
         <div className="space-y-4">
           <div className="text-center space-y-1">
-            <svg viewBox="0 0 200 112" className="w-full max-w-[230px] mx-auto" role="img" aria-label={`7-day level: ${LEVEL_NAMES[state.level]}`}>
+            <svg viewBox="0 0 200 112" className="w-full max-w-[300px] mx-auto" role="img" aria-label={`7-day level: ${LEVEL_NAMES[state.level]}`}>
               <defs>
                 <linearGradient id="bjj-readiness-grad" x1="0" x2="1">
                   {BJJ_DIAL_STOPS.map(([o, c]) => <stop key={o} offset={o} stopColor={c} />)}
@@ -120,17 +130,18 @@ export function BjjReadinessGaugeCard({
               })()}
               <circle cx="100" cy="100" r="6" fill="#0F172A" />
             </svg>
-            <p className="text-xl font-bold text-slate-900">{LEVEL_NAMES[state.level]}</p>
-            <p className="text-xs text-slate-500">Last 7 days · {summary?.count_7d ?? 0} check-ins</p>
+            <div className="mx-auto flex w-full max-w-[240px] justify-between px-2 text-xs text-slate-500" data-testid="readiness-gauge-endpoints"><span>Fumes</span><span>Dialed in</span></div>
+            <p className="text-2xl font-bold text-teal-700">{LEVEL_NAMES[state.level]}</p>
+            {GAUGE_CAPTIONS[state.level] && <p className="text-sm text-slate-500">{GAUGE_CAPTIONS[state.level]}</p>}
           </div>
 
           {tips.length > 0 && (
             <div className="border-t border-slate-100 pt-3 space-y-2" data-testid="bjj-readiness-suggestions">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tips for today</p>
-              <ul className="space-y-2">
+              <h3 className="text-base font-bold">{"Tips for today"}</h3>
+              <ul className="rounded-xl border border-slate-200 divide-y divide-slate-200 bg-white">
                 {tips.map((tip) => {
                   return (
-                    <li key={tip.id}>
+                    <li key={tip.id} className="px-3 py-2.5">
                       <div className="flex items-start gap-2.5 text-sm text-slate-700">
 <ReadinessTipIcon entry={tip} />
 <span className="min-w-0"><ReadinessTipText entry={tip} /></span>
@@ -145,7 +156,6 @@ export function BjjReadinessGaugeCard({
       ) : (
         <div className="rounded-xl border border-dashed border-teal-200 bg-teal-50/50 p-4 text-center" data-testid="bjj-readiness-empty">
           <p className="text-sm font-semibold text-slate-800">Check in on 3 days to see how your week is going.</p>
-          <p className="text-xs text-slate-500 mt-1">Checking in here won't change your position readiness.</p>
         </div>
       )}
     </section>

@@ -1,6 +1,6 @@
+import { ReadinessPlanIcon, ReadinessArrow } from './ReadinessPlanIcon'
 import { ReadinessPrepIcon } from './ReadinessPrepIcon'
 import { ReadinessTipText } from './ReadinessTipText'
-import { ReadinessTipIcon } from './ReadinessTipIcon'
 import { useEffect, useMemo, useState } from 'react'
 import sportCopyData from '../data/readiness-sport-copy.json'
 import {
@@ -113,23 +113,15 @@ export function BjjReadinessCheckin({
   if (step === 'checkin') {
     return (
       <section
-        className="rounded-2xl border border-slate-200 bg-white p-5 space-y-5"
+        className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 space-y-5"
         data-testid="bjj-readiness-checkin"
         aria-label="Daily check-in"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-700">Before you hit the mat</p>
-            <h2 className="text-xl font-bold text-slate-900 mt-0.5">Daily check-in</h2>
+            <p className="text-xs font-semibold text-teal-700">Before you hit the mat</p>
+            <h2 className="text-[26px] leading-tight font-bold text-[#36454F] mt-1">Daily check-in</h2>
           </div>
-          <button
-            type="button"
-            onClick={handleSkip}
-            className="text-xs font-medium text-slate-500 hover:text-slate-700 underline underline-offset-2 min-h-[36px] px-1"
-            data-testid="bjj-readiness-skip"
-          >
-            Skip to training
-          </button>
         </div>
 
         <div className="space-y-4">
@@ -154,7 +146,7 @@ export function BjjReadinessCheckin({
                       }`}
                     >
                       <span
-                        className={'w-7 h-7 shrink-0 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full ' + (selected ? 'text-white' : 'text-teal-700')}
+                        className={'w-[34px] h-[34px] shrink-0 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full ' + (selected ? 'text-white' : 'text-teal-700')}
                         dangerouslySetInnerHTML={{ __html: icon }}
                       />
                       <span className="text-xs font-medium leading-tight">{label}</span>
@@ -166,17 +158,25 @@ export function BjjReadinessCheckin({
           ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex flex-col items-center gap-2">
           <button
             type="button"
             disabled={!allAnswered || saving}
             onClick={handleSubmit}
             data-testid="bjj-readiness-submit"
-            className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-40"
+            className="w-full rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-40 inline-flex items-center justify-center gap-2"
           >
             {saving ? 'Saving...' : 'See my results'}
+          <ReadinessArrow />
           </button>
-          <p className="text-xs text-slate-500 sm:ml-auto">Your coach's plan comes first.</p>
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="self-center text-xs text-teal-700 hover:text-slate-700 underline underline-offset-2 min-h-[36px] px-1 text-center font-semibold"
+            data-testid="bjj-readiness-skip"
+          >
+            Skip to training
+          </button>
         </div>
       </section>
     )
@@ -202,20 +202,23 @@ export function BjjReadinessCheckin({
 
   if (step === 'result') {
     return (
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-5" data-testid="bjj-readiness-result">
+      <section className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 space-y-5" data-testid="bjj-readiness-result">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-teal-700">Your results</p>
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{copy.levelName}</span>
+          <p className="text-[26px] leading-tight font-bold text-[#36454F]">Your results</p>
+          <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700">{copy.levelName}</span>
         </div>
 
-        <div className="space-y-1">
-          <h2 data-result-part="headline" className="text-xl font-bold text-slate-900">{copy.headline}</h2>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-2">
+          <h2 data-result-part="headline" className="text-[29px] leading-[1.1] font-bold text-teal-700 [text-wrap:balance]">{copy.headline}</h2>
           <p className="text-sm text-slate-600" data-result-part="caption">{copy.caption}</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2" data-result-part="prep">
+        <div className="rounded-xl border border-transparent bg-teal-50 p-4 space-y-3" data-result-part="prep">
+          <div className="flex items-center gap-3" data-result-part="plan-row">
+            <ReadinessPlanIcon name={'bjj-prep-mat'} />
+            <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-900">{prepPlan.blocks.find((block) => block.kind === 'warmup')?.title ?? prepPlan.blocks[0]?.title}</h3>
+            <h3 className="text-base font-bold text-slate-900">{prepPlan.blocks.find((block) => block.kind === 'warmup')?.title ?? prepPlan.blocks[0]?.title}</h3>
             <span className="text-xs font-semibold text-teal-700">{prepPlan.totalMinutes} min</span>
           </div>
           {entry.resultId === 'l2-sleep' && prepPlan.blocks.some((block) => block.id === 'bjj-base-primer') && (
@@ -228,10 +231,13 @@ export function BjjReadinessCheckin({
             <p className="text-xs text-slate-500" data-testid="bjj-readiness-tightest">{BJJ_TIGHTEST_LINES[topLimitingJoint]}</p>
           )}
 
+          </div>
+          </div>
+
           <div className="border-t border-slate-200 pt-3 space-y-1" data-result-part="training-row">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Today's training</span>
-            <h3 className="text-sm font-bold text-slate-900">{copy.dayFocus}</h3>
+            <h3 className="text-base font-bold text-slate-900">{copy.dayFocus}</h3>
           </div>
           <p className="text-xs text-slate-600" data-result-part="training">{copy.displayTraining}</p>
         </div>
@@ -239,15 +245,12 @@ export function BjjReadinessCheckin({
 
         {tips.length > 0 && (
           <div className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Tips for today</h3>
-            <ul className="space-y-2">
+            <h3 className="text-base font-bold text-[#36454F]">Tips for today</h3>
+            <ul className="rounded-xl border border-slate-200 divide-y divide-slate-200 bg-white">
               {tips.map((tip) => {
                 return (
-                  <li key={tip.id}>
-                    <div className="flex items-start gap-2.5 text-sm text-slate-700">
-<ReadinessTipIcon entry={tip} />
-<span className="min-w-0"><ReadinessTipText entry={tip} /></span>
-</div>
+                  <li key={tip.id} className="px-3.5 py-2.5">
+                    <div className="text-sm text-slate-700"><ReadinessTipText entry={tip} /></div>
                   </li>
                 )
               })}
@@ -255,23 +258,26 @@ export function BjjReadinessCheckin({
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex flex-col items-center gap-2">
           <button
             type="button"
             onClick={() => setStep('prep')}
             data-testid="bjj-readiness-to-prep"
-            className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
+            className="w-full rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 inline-flex items-center justify-center gap-2"
           >
             Get ready to roll
+          <ReadinessArrow />
           </button>
-          <button
-            type="button"
-            onClick={() => setStep('done')}
-            className="text-xs text-slate-500 hover:text-slate-700 underline underline-offset-2 sm:ml-auto"
-          >
-            Skip
-          </button>
-          <span className="text-xs text-slate-500 sm:ml-auto">· Your coach's plan comes first.</span>
+          <div className="flex items-center justify-center gap-1 whitespace-nowrap text-xs text-slate-500" data-testid="bjj-readiness-result-skip">
+            <button
+              type="button"
+              onClick={() => setStep('done')}
+              className="text-teal-700 font-semibold hover:text-slate-700 underline underline-offset-2 text-center"
+            >
+              Skip
+            </button>
+            <span>· Your coach's plan comes first.</span>
+          </div>
         </div>
       </section>
     )
