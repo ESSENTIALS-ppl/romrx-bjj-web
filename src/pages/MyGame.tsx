@@ -52,7 +52,7 @@ import {
   Flame, Brain, Zap, Footprints, CircleDot,
   Bookmark, Share2, Trash2, Check, Lock,
   ChevronLeft, Star, Dumbbell, X,
-  Printer, GitBranch, Medal, ChevronRight, MessageSquare, Info, PersonStanding, ArrowUp, Target, Flag, FileText,
+  Printer, GitBranch, Medal, ChevronRight, MessageSquare, Info, ArrowDownToLine, ArrowUp, Target, Flag, FileText,
 } from 'lucide-react'
 
 // ── Send-to-ROMBot handoff ────────────────────────────────────────────────────
@@ -1578,7 +1578,7 @@ function PositionPlanTab({
 }) {
   const [expanded, setExpanded] = useState<string[]>([])
   const positions = [
-    { name: 'Standing', cats: ['Throws'], icon: PersonStanding, description: 'Takedowns & throws to get the fight to the ground' },
+    { name: 'Standing', cats: ['Throws'], icon: ArrowDownToLine, description: 'Takedowns & throws to get the fight to the ground' },
     { name: 'Guard Passing', cats: ['Passes'], icon: ArrowUp, description: 'Break and pass the guard from top' },
     { name: 'Guard Playing', cats: ['Guards', 'Sweeps'], icon: ArrowDown, description: 'Control, sweep, and attack from bottom' },
     { name: 'Dominant Control', cats: ['Controls'], icon: Lock, description: 'Hold and advance from dominant positions' },

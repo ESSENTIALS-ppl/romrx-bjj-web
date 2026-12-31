@@ -11,7 +11,7 @@ import { PreClassWarmup } from '../components/PreClassWarmup'
 import { loadOfflineSnapshot, saveOfflineSnapshot } from '../lib/offlineCache'
 import {
   AlertTriangle, ChevronDown, ChevronUp, CheckCircle2, Circle,
-  ClipboardList, Dumbbell, Flame, PersonStanding,
+  ClipboardList, Dumbbell, Flame, StretchHorizontal,
   RefreshCw, CheckCircle, Clock, TrendingUp, BookOpen
 } from 'lucide-react'
 
@@ -1061,7 +1061,7 @@ function IssueCard({ ranked, rank }: { ranked: ScoredJoint; rank: number }) {
       {open && rx && (
         <div className="px-5 pb-5 border-t border-teal-light pt-4 space-y-5">
           <RxItem label="Exercises (3)" icon={Dumbbell} color="text-teal" items={rx.exercises} />
-          <RxItem label="Stretches (2)" icon={PersonStanding} color="text-teal/70" items={rx.stretches} />
+          <RxItem label="Stretches (2)" icon={StretchHorizontal} color="text-teal/70" items={rx.stretches} />
           <RxItem label="Foam Rolling (1)" icon={Flame} color="text-charcoal-light" items={[rx.foam]} />
         </div>
       )}

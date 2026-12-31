@@ -69,10 +69,7 @@ export function BjjReadinessCheckin({
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    if (!userId) {
-      setLoaded(true)
-      return
-    }
+    if (!userId) return
     let active = true
     adapter.getToday(userId, today).then((row) => {
       if (!active) return
