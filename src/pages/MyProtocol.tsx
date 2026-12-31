@@ -554,7 +554,7 @@ const JOINTS: JointDef[] = [
     normalMin: 70, normalMax: 88, riskBelow: 53, unit: '°', rxKey: 'cervical_rot',
   },
   {
-    key: 'lumbar', label: 'Lumbar Spine',
+    key: 'lumbar', label: 'Low back bend',
     bjjWhy: 'Bridging, guard recovery, turtle position, back escapes',
     singleKey: 'lumbar_flex',
     normalMin: 40, normalMax: 80, riskBelow: 40, unit: '°', rxKey: 'lumbar',

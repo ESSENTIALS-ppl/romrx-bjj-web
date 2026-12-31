@@ -1,5 +1,4 @@
 import { ReadinessPrepIcon } from './ReadinessPrepIcon'
-import { ReadinessPrepList } from './ReadinessPrepList'
 import { ReadinessTipText } from './ReadinessTipText'
 import { ReadinessTipIcon } from './ReadinessTipIcon'
 import { useEffect, useMemo, useState } from 'react'
@@ -214,16 +213,28 @@ export function BjjReadinessCheckin({
           <p className="text-sm text-slate-600" data-result-part="caption">{copy.caption}</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2" data-result-part="prep">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-900">Get ready to roll</h3>
+            <h3 className="text-sm font-bold text-slate-900">{prepPlan.blocks.find((block) => block.kind === 'warmup')?.title ?? prepPlan.blocks[0]?.title}</h3>
             <span className="text-xs font-semibold text-teal-700">{prepPlan.totalMinutes} min</span>
           </div>
-          <ReadinessPrepList steps={prepPlan.blocks.map((block) => SPORT_COPY.prepBlocks[block.id].title + ' · ' + block.minutes + ' min')} ids={prepPlan.blocks.map((block) => block.id)} />
-          <p className="text-xs text-slate-600 border-t border-slate-200 pt-2" data-result-part="training">{copy.displayTraining}</p>
+          {entry.resultId === 'l2-sleep' && prepPlan.blocks.some((block) => block.id === 'bjj-base-primer') && (
+            <p className="text-xs text-slate-600" data-result-part="prep-detail">Start at an easy pace.</p>
+          )}
+          {entry.resultId === 'l4-none' && (
+            <p className="text-xs text-slate-600" data-result-part="prep-detail">Then optional Sharpen Up (2 min).</p>
+          )}
           {topLimitingJoint && BJJ_TIGHTEST_LINES[topLimitingJoint] && (
             <p className="text-xs text-slate-500" data-testid="bjj-readiness-tightest">{BJJ_TIGHTEST_LINES[topLimitingJoint]}</p>
           )}
+
+          <div className="border-t border-slate-200 pt-3 space-y-1" data-result-part="training-row">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Today's training</span>
+            <h3 className="text-sm font-bold text-slate-900">{copy.dayFocus}</h3>
+          </div>
+          <p className="text-xs text-slate-600" data-result-part="training">{copy.displayTraining}</p>
+        </div>
         </div>
 
         {tips.length > 0 && (

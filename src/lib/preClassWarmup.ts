@@ -39,7 +39,7 @@ export const BJJ_TIGHTEST_LINES: Record<string, string> = {
   hip_ir: 'Your hips are tightest turning in today.',
   hip_abd: 'Your hips are tightest in a wide split today.',
   hip_flex: 'Your hamstrings are tightest on a straight leg lift today.',
-  ankle_df: 'Your ankles are tightest bending forward today.',
+  ankle_df: 'Your ankles are tightest bending with your knee over your toes today.',
   thoracic_rot: 'Your upper back is tightest twisting today.',
   cervical_rot: 'Your neck is tightest turning today.',
 }
