@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 const jsonFiles = import.meta.glob('../data/**/*.json', { eager: true, import: 'default' })
 const sourceFiles = import.meta.glob('../**/*.{ts,tsx,js,jsx,csv,md}', { eager: true, query: '?raw', import: 'default' })
-const doubleVerb = /Consider keeping \w+ing/
+// "morning" is excluded because it is a noun, as in "morning light".
+const doubleVerb = /Consider keeping (?!morning\b)\w+ing\b/
 
 type Entry = { location: string; text: string }
 
@@ -20,6 +21,7 @@ describe('tip grammar', () => {
     expect('Consider keeping hitting your Zone Fuel protein target every day.').toMatch(doubleVerb)
     expect('Consider making time for people who matter to you.').not.toMatch(doubleVerb)
     expect('Consider keeping protein as a regular part of your meals.').not.toMatch(doubleVerb)
+    expect('Consider keeping morning light as part of your routine.').not.toMatch(doubleVerb)
   })
 
   it('never uses Consider keeping followed by another word ending in ing', () => {
