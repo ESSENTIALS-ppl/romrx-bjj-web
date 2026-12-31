@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { History } from 'lucide-react'
+import { visibleChatContent, visibleChatTitle } from '../lib/chatBackground'
 
 
 // FG-06: recent ROMBot chats. One account-wide history (FG-38), same list in Base, BJJ and BB.
@@ -37,7 +38,7 @@ export function RecentChats({ accessToken, onOpen }: { accessToken?: string; onO
       const data = await call({ action: 'get', conversation_id: id })
       const messages = ((data.messages ?? []) as { role: string; content: string }[])
         .filter(m => m.role === 'user' || m.role === 'assistant')
-        .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content }))
+        .map(m => ({ role: m.role as 'user' | 'assistant', content: m.role === 'user' ? visibleChatContent(m.content) : m.content }))
       if (messages.length > 0) { onOpen({ id, messages }); setOpen(false) }
     } catch { /* leave the list open */ }
   }
@@ -53,7 +54,7 @@ export function RecentChats({ accessToken, onOpen }: { accessToken?: string; onO
             <li key={r.id}>
               <button onClick={() => pick(r.id)} className="w-full text-left px-3 py-2 text-xs hover:bg-black/5">
                 <span className="opacity-60 mr-2">{new Date(r.updated_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
-                <span>{r.title ?? ''}</span>
+                <span>{visibleChatTitle(r.title)}</span>
               </button>
             </li>
           ))}

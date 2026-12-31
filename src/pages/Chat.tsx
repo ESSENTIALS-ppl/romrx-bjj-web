@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
 import { Spinner } from '../components/Spinner'
 import { RecentChats } from '../components/RecentChats'
+import { visibleChatContent } from '../lib/chatBackground'
 import { Send, Loader2, Trash2, Wand2 } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { supabase } from '../lib/supabase'
@@ -112,7 +113,7 @@ export function Chat() {
             setConvId(convo.id)
             setMessages(rows.reverse()
               .filter(r => r.role === 'user' || r.role === 'assistant')
-              .map(r => ({ role: r.role as 'user' | 'assistant', content: r.content as string })))
+              .map(r => ({ role: r.role as 'user' | 'assistant', content: r.role === 'user' ? visibleChatContent(r.content as string) : r.content as string })))
           }
         }
       } catch { /* fall back to a fresh chat */ }
