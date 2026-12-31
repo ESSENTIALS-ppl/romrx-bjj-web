@@ -20,6 +20,9 @@ import { supabase } from '../lib/supabase'
 import { normalizeJudoName } from '../lib/judoNames'
 import { PreClassWarmup } from '../components/PreClassWarmup'
 import { StarterSystemsSection } from '../components/StarterSystemsSection'
+import { BjjReadinessCheckin } from '../components/BjjReadinessCheckin'
+import { BjjReadinessGaugeCard } from '../components/BjjReadinessGaugeCard'
+import { createSupabaseBjjReadinessAdapter, migrateLocalBjjHistoryToSupabase } from '../lib/dailyReadiness'
 import { MatLogTab } from '../components/MatLogTab'
 import { PrivateLessonBriefModal } from '../components/PrivateLessonBriefModal'
 import { buildPreClassWarmup } from '../lib/preClassWarmup'
@@ -1674,6 +1677,12 @@ export function MyGame() {
   const { profile, eligibility, loading, assessment } = useProfile(user?.id)
   const [gameParams] = useSearchParams()
 
+  const [readinessAdapter] = useState(() => createSupabaseBjjReadinessAdapter(supabase))
+  const [readinessRefresh, setReadinessRefresh] = useState(0)
+  useEffect(() => {
+    if (!user?.id) return
+    void migrateLocalBjjHistoryToSupabase(supabase, user.id)
+  }, [user?.id])
   const [tab, setTab]           = useState<Tab>(() => (getTechniqueRepo() && new URLSearchParams(window.location.search).has('lv') ? 'library' : 'gameplan'))
   const techRepo                = getTechniqueRepo()
   const [genMode, setGenMode]   = useState<GenMode>('ai')
@@ -2341,6 +2350,27 @@ export function MyGame() {
       {/* ── GAME PLAN ── */}
       {tab === 'gameplan' && (
         <div className="space-y-6">
+          {user?.id && (
+            <BjjReadinessCheckin
+              userId={user.id}
+              adapter={readinessAdapter}
+              topLimitingJoint={buildPreClassWarmup(assessment as unknown as Record<string, unknown> | null)[0]?.jointLabel ?? null}
+              readyTechniqueNames={effectiveEligibility.filter((e) => e.tier === 'GREEN').map((e) => e.techniques.name)}
+              developingTechniqueName={effectiveEligibility.find((e) => e.tier === 'YELLOW')?.techniques.name ?? null}
+              stuckCount={stuckItems.length}
+              onSaved={() => setReadinessRefresh((n) => n + 1)}
+              onStartWarmup={() => setTab('myplan')}
+            />
+          )}
+
+          {user?.id && (
+            <BjjReadinessGaugeCard
+              userId={user.id}
+              adapter={readinessAdapter}
+              refreshKey={readinessRefresh}
+            />
+          )}
+
           <StarterSystemsSection
             eligibility={effectiveEligibility}
             savedPlanNames={savedPlans.map(p => p.name)}
