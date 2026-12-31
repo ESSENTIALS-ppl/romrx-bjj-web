@@ -19,6 +19,7 @@ import {
 } from '../lib/unifiedReadiness'
 import { BjjOutlineIcon } from './BjjReadinessGaugeCard'
 import type { BjjReadinessIconName } from '../lib/bjjReadinessIcons'
+import { BJJ_TIGHTEST_LINES } from '../lib/preClassWarmup'
 
 const SPORT_COPY = sportCopyData as {
   rows: Record<string, {
@@ -35,6 +36,7 @@ const SPORT_COPY = sportCopyData as {
 interface BjjReadinessCheckinProps {
   userId?: string
   adapter: UnifiedReadinessStorageAdapter
+  /** Joint key of the top warm-up joint, or null when there are no Base measurements. */
   topLimitingJoint?: string | null
   readyTechniqueNames?: string[]
   developingTechniqueName?: string | null
@@ -173,7 +175,7 @@ export function BjjReadinessCheckin({
             data-testid="bjj-readiness-submit"
             className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-40"
           >
-            {saving ? 'Saving...' : 'See your result'}
+            {saving ? 'Saving...' : 'See my results'}
           </button>
           <p className="text-xs text-slate-500 sm:ml-auto">Your coach's plan comes first.</p>
         </div>
@@ -203,7 +205,7 @@ export function BjjReadinessCheckin({
     return (
       <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-5" data-testid="bjj-readiness-result">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-teal-700">{copy.dayFocus}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-teal-700">Your results</p>
           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{copy.levelName}</span>
         </div>
 
@@ -219,8 +221,8 @@ export function BjjReadinessCheckin({
           </div>
           <ReadinessPrepList steps={prepPlan.blocks.map((block) => SPORT_COPY.prepBlocks[block.id].title + ' · ' + block.minutes + ' min')} ids={prepPlan.blocks.map((block) => block.id)} />
           <p className="text-xs text-slate-600 border-t border-slate-200 pt-2" data-result-part="training">{copy.displayTraining}</p>
-          {topLimitingJoint && (
-            <p className="text-xs text-slate-500">Top limiting joint: {topLimitingJoint}</p>
+          {topLimitingJoint && BJJ_TIGHTEST_LINES[topLimitingJoint] && (
+            <p className="text-xs text-slate-500" data-testid="bjj-readiness-tightest">{BJJ_TIGHTEST_LINES[topLimitingJoint]}</p>
           )}
         </div>
 
@@ -249,15 +251,16 @@ export function BjjReadinessCheckin({
             data-testid="bjj-readiness-to-prep"
             className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
           >
-            Get ready to roll ({prepPlan.totalMinutes} min)
+            Get ready to roll
           </button>
           <button
             type="button"
             onClick={() => setStep('done')}
             className="text-xs text-slate-500 hover:text-slate-700 underline underline-offset-2 sm:ml-auto"
           >
-            Skip to training
+            Skip
           </button>
+          <span className="text-xs text-slate-500 sm:ml-auto">· Your coach's plan comes first.</span>
         </div>
       </section>
     )

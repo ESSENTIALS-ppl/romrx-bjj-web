@@ -2353,7 +2353,7 @@ export function MyGame() {
             <BjjReadinessCheckin
               userId={user.id}
               adapter={readinessAdapter}
-              topLimitingJoint={buildPreClassWarmup(assessment as unknown as Record<string, unknown> | null)[0]?.jointLabel ?? null}
+              topLimitingJoint={(() => { const top = buildPreClassWarmup(assessment as unknown as Record<string, unknown> | null)[0]; return top && !top.isFallback ? top.jointKey : null })()}
               readyTechniqueNames={effectiveEligibility.filter((e) => e.tier === 'GREEN').map((e) => e.techniques.name)}
               developingTechniqueName={effectiveEligibility.find((e) => e.tier === 'YELLOW')?.techniques.name ?? null}
               stuckCount={stuckItems.length}

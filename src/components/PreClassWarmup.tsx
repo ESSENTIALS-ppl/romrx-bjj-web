@@ -6,19 +6,10 @@ import {
   nextWarmupStepIndex,
   prevWarmupStepIndex,
   TOTAL_WARMUP_SECONDS,
+  plainJointLabel,
+  warmupSpotsLine,
 } from '../lib/preClassWarmup';
 import { cn } from '../lib/utils';
-
-const MOBILE_STEP_LABELS: Record<string, string> = {
-  hip_ir: 'Internal Rot.',
-  hip_er: 'External Rot.',
-  hip_abd: 'Abduction',
-  shoulder_er: 'External Rot.',
-  shoulder_flex: 'Flexion',
-  ankle_df: 'Dorsiflexion',
-  thoracic_rot: 'Rotation',
-  cervical_rot: 'Rotation',
-};
 
 interface PreClassWarmupProps {
   assessment: Record<string, unknown> | null | undefined;
@@ -99,10 +90,7 @@ export function PreClassWarmup({ assessment }: PreClassWarmupProps) {
               5-Minute Pre-Class Warm-Up
             </h3>
             <p className="text-sm text-charcoal-light leading-relaxed">
-              Targets your stiffest, most uneven joints before you step on the mat:{' '}
-              <span className="font-medium text-charcoal">
-                {steps.map((s) => s.jointLabel).join(', ')}
-              </span>.
+              {warmupSpotsLine(steps)}
             </p>
           </div>
           <button
@@ -209,11 +197,11 @@ export function PreClassWarmup({ assessment }: PreClassWarmupProps) {
                         )}
                       >
                         <p className="text-[11px] font-semibold uppercase tracking-wide text-charcoal-light">
-                          {idx + 1}. {s.jointLabel.split(' ')[0]}
+                          {idx + 1}. {plainJointLabel(s.jointKey, s.jointLabel).split(' ')[0]}
                         </p>
                         <p className="text-xs font-semibold text-charcoal truncate mt-0.5">
-                          <span className="sm:hidden">{MOBILE_STEP_LABELS[s.jointKey] ?? s.jointLabel}</span>
-                          <span className="hidden sm:inline">{s.jointLabel}</span>
+                          <span className="sm:hidden">{plainJointLabel(s.jointKey, s.jointLabel)}</span>
+                          <span className="hidden sm:inline">{plainJointLabel(s.jointKey, s.jointLabel)}</span>
                         </p>
                       </button>
                     ))}
@@ -228,7 +216,7 @@ export function PreClassWarmup({ assessment }: PreClassWarmupProps) {
                       {formatTimerMMSS(secondsLeft)}
                     </p>
                     <p className="text-xs text-charcoal-light mt-2">
-                      {current.jointLabel} · {current.summaryValue}
+                      {plainJointLabel(current.jointKey, current.jointLabel)} · {current.summaryValue}
                     </p>
                   </div>
 

@@ -228,19 +228,19 @@ const RX: Record<string, Prescription> = {
   shoulder_er: {
     exercises: [
       {
-        name: 'Side-Lying Shoulder External Rotation',
+        name: 'Turn your shoulder out while lying on your side',
         dose: '3 sets x 12-15 reps each side',
         cue: 'Lie on your side. Place a rolled towel under your top arm to keep it level. Keep your elbow touching your side and bend your elbow to 90 degrees. Rotate your forearm upward as far as it will go. Lower slowly. Keep the movement small and controlled.',
         equipment: 'Resistance band',
       },
       {
-        name: 'Band Face Pull with External Rotation',
+        name: 'Band pull to your face, turning your hands back',
         dose: '3 sets x 12-15 reps',
         cue: 'Hold a band in front of you at eye level. Pull it toward your face while rotating your hands so your thumbs point behind you. Finish with your hands beside your ears. Squeeze your shoulder blades together at the end. Hold 1 second, then return.',
         equipment: 'Resistance band',
       },
       {
-        name: 'Prone Y Raise',
+        name: 'Face down Y reach',
         dose: '3 sets x 10-12 reps, hold 5-7 sec at top',
         cue: 'Lie face down with your arms out in a Y shape above your head, thumbs pointing up. Lift your arms off the floor by squeezing your shoulder blades together and down. Hold 5-7 seconds at the top. Lower slowly.',
         equipment: 'Bodyweight',
@@ -261,7 +261,7 @@ const RX: Record<string, Prescription> = {
       },
     ],
     foam: {
-      name: 'Posterior Shoulder Release (Lacrosse Ball)',
+      name: 'Lacrosse ball on the back of your shoulder',
       dose: '60-90 sec per side',
       cue: 'Lie on your back. Place a lacrosse ball or firm massage ball on the floor. Position it on the back of your shoulder, in the meaty area between your shoulder blade and the back of your shoulder joint. Slowly roll your body weight onto the ball so it presses into that area. Make small arm circles or slowly move your arm up and down while pressing into the ball. When you find a spot that is especially sore, stop moving and just hold on that spot for 30-45 seconds. Then move the ball to a new spot. Do the full time on one side, then switch.',
       equipment: 'Lacrosse ball or firm ball',
@@ -277,7 +277,7 @@ const RX: Record<string, Prescription> = {
         equipment: 'Bodyweight / wall',
       },
       {
-        name: 'Prone Y Raise',
+        name: 'Face down Y reach',
         dose: '3 sets x 10-12 reps, hold 5-7 sec at top',
         cue: 'Lie face down with your forehead resting on the floor or a folded towel. Stretch both arms out above your head so your body makes a Y shape. Turn your thumbs toward the ceiling. Lift both arms off the floor at the same time by squeezing your shoulder blades toward each other and toward your lower back. Lift only as high as you can without your shoulders creeping up toward your ears. Hold 5-7 seconds at the top, then lower slowly. This is a small movement, not a big lift.',
         equipment: 'Bodyweight',
@@ -509,19 +509,19 @@ interface JointDef {
 // (romrxbjj-v2 20261006170000).
 const JOINTS: JointDef[] = [
   {
-    key: 'hip_er', label: 'Hip External Rotation',
+    key: 'hip_er', label: 'Hip turn out',
     bjjWhy: 'Triangles, De La Riva guard, seated guard mobility',
     leftKey: 'hip_er_l', rightKey: 'hip_er_r',
     normalMin: 29, normalMax: 43, riskBelow: 26, unit: '°', rxKey: 'hip_er', rangeSource: 'Simoneau et al., 1998',
   },
   {
-    key: 'hip_ir', label: 'Hip Internal Rotation',
+    key: 'hip_ir', label: 'Hip turn in',
     bjjWhy: 'Guard passing, knee cuts, hip switches in scrambles',
     leftKey: 'hip_ir_l', rightKey: 'hip_ir_r',
     normalMin: 26, normalMax: 40, riskBelow: 17, unit: '°', rxKey: 'hip_ir', rangeSource: 'Simoneau et al., 1998',
   },
   {
-    key: 'hip_abd', label: 'Hip Abduction',
+    key: 'hip_abd', label: 'Wide split',
     bjjWhy: 'Mount stability, open guard hooks, wide base positions',
     leftKey: 'hip_abd_l', rightKey: 'hip_abd_r',
     normalMin: 40, normalMax: 50, riskBelow: 30, unit: '°', rxKey: 'hip_abd',
@@ -530,25 +530,25 @@ const JOINTS: JointDef[] = [
   {
     // Oct 12 2026: Base shoulder ER is the standing goal-post test again (target 85, Quinn Oct 6 8:19 PM). riskBelow = round(60 x 85/90) = 57.
     // No range line (Stacy Oct 6: no standing general-adult source), so hideRange stays.
-    key: 'shoulder_er', label: 'Shoulder External Rotation',
+    key: 'shoulder_er', label: 'Shoulder turn out',
     bjjWhy: 'Defending Americana / Kimura, grip fighting, frames',
     leftKey: 'shoulder_er_l', rightKey: 'shoulder_er_r',
     normalMin: 85, normalMax: 110, riskBelow: 57, unit: '°', rxKey: 'shoulder_er', hideRange: true,
   },
   {
-    key: 'shoulder_flex', label: 'Shoulder Flexion',
+    key: 'shoulder_flex', label: 'Shoulder reach overhead',
     bjjWhy: 'Spider guard, overhead sweeps, rear naked choke mechanics',
     leftKey: 'shoulder_flex_l', rightKey: 'shoulder_flex_r',
     normalMin: 140, normalMax: 180, riskBelow: 93, unit: '°', rxKey: 'shoulder_flex', rangeSource: 'Gill et al., 2020',
   },
   {
-    key: 'ankle_df', label: 'Ankle Dorsiflexion',
+    key: 'ankle_df', label: 'Ankle bend',
     bjjWhy: 'Base, balance, and proprioception in every standing position',
     leftKey: 'ankle_df_l', rightKey: 'ankle_df_r',
     normalMin: 6, normalMax: 13, riskBelow: 3, unit: 'cm', rxKey: 'ankle_df',
   },
   {
-    key: 'cervical_rot', label: 'Cervical Rotation',
+    key: 'cervical_rot', label: 'Neck turn',
     bjjWhy: 'Used in turning, tucking your chin and looking up in scrambles',
     leftKey: 'cervical_rot_l', rightKey: 'cervical_rot_r',
     normalMin: 70, normalMax: 88, riskBelow: 53, unit: '°', rxKey: 'cervical_rot',
@@ -560,7 +560,7 @@ const JOINTS: JointDef[] = [
     normalMin: 40, normalMax: 80, riskBelow: 40, unit: '°', rxKey: 'lumbar',
   },
   {
-    key: 'thoracic_rot', label: 'Thoracic Rotation',
+    key: 'thoracic_rot', label: 'Upper back twist',
     bjjWhy: 'Hip escapes, guard recovery, back take entries',
     singleKey: 'thoracic_rot',
     normalMin: 40, normalMax: 60, riskBelow: 30, unit: '°', rxKey: 'thoracic_rot',
@@ -628,7 +628,7 @@ function RetestBanner({ assessedAt }: { assessedAt: string }) {
   if (weeksSince < 4) {
     status = 'green'
     Icon = CheckCircle
-    message = `Assessed ${assessedDateStr}`
+    message = `Measured in ROMRx Base on ${assessedDateStr}`
     subtext = `Next retest in ${daysUntilRetest} days · ${retestDateStr}`
   } else if (weeksSince < 6) {
     status = 'yellow'
@@ -729,7 +729,7 @@ function TodayMovementCard({ rx, index }: { rx: Rx; index: number }) {
           {open && (
             <div className="mt-2.5 pt-2.5 border-t border-teal-light space-y-2">
               <p className="text-xs text-charcoal-light leading-relaxed">
-                <span className="font-semibold text-charcoal">Coaching cue: </span>{rx.cue}
+                {rx.cue}
               </p>
 
             </div>
@@ -961,7 +961,7 @@ function RxItem({
                 {openIdx === i && (
                   <div className="mt-2.5 pt-2.5 border-t border-teal-light space-y-2">
                     <p className="text-xs text-charcoal-light leading-relaxed">
-                      <span className="font-semibold text-charcoal">Coaching cue: </span>{rx.cue}
+                      {rx.cue}
                     </p>
 
                   </div>
@@ -1028,7 +1028,7 @@ function IssueCard({ ranked, rank }: { ranked: ScoredJoint; rank: number }) {
                 </p>
               </div>
               <div className="bg-yellow-tier-bg rounded-xl px-3 py-1.5 text-center">
-                <p className="text-[10px] text-yellow-tier font-bold uppercase tracking-wide">Asymmetry</p>
+                <p className="text-[10px] text-yellow-tier font-bold uppercase tracking-wide">Left to right</p>
                 <p className="text-sm font-bold text-yellow-tier">{asymmetry}{def.unit} gap</p>
               </div>
             </>
@@ -1071,7 +1071,7 @@ function IssueCard({ ranked, rank }: { ranked: ScoredJoint; rank: number }) {
 
 // ── Per-tab "why" copy ──────────────────────────────────────────────────────
 const DAILY_WHY = "This is your minimum effective dose. Short, regular sessions are an easy habit to keep. Studies in healthy adults show regular stretching and strength work can raise range of motion over several weeks. Results vary. Everything else is a bonus."
-const FULL_WHY = "Got more time, or want to attack a specific restriction? This is your complete plan. Every movement from your assessment, organized by the areas where your results are lower than the BJJ target ranges. Use it as a deeper session when you can, or as a reference to understand the whole plan. The Daily keeps you progressing. The Full lets you go further."
+const FULL_WHY = "Here's your full plan for the spots that came up short of your BJJ targets. Use it when you have extra time after class."
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export function MyProtocol() {
@@ -1137,7 +1137,7 @@ export function MyProtocol() {
   return (
     <div className="space-y-5">
       {/* 1. Page header */}
-      <PageHeader title="My Protocol" subtitle={`Based on assessment · ${dateStr}`} />
+      <PageHeader title="My Mobility Plan" subtitle={`Built from your ${dateStr} measurements`} />
 
       {/* 2. Retest status banner (always visible, above the sub-tabs) */}
       {assessedAt && <RetestBanner assessedAt={assessedAt} />}
@@ -1182,7 +1182,7 @@ export function MyProtocol() {
           <div>
             <div className="flex items-center gap-2 mb-3">
               <BookOpen size={14} className="text-teal shrink-0" />
-              <p className="text-xs font-bold uppercase tracking-wider text-charcoal-light">Full Protocol</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-charcoal-light">Full Plan</p>
             </div>
             <div className="space-y-4">
               {ranked.map((r, i) => (
@@ -1195,7 +1195,7 @@ export function MyProtocol() {
 
       {/* 6. Bottom note (shown on both tabs) */}
       <p className="text-center text-xs text-charcoal-light pb-2">
-        Protocol auto-updates with each new assessment. Retest every 6 weeks.
+        This plan updates when you measure again. Measure every 6 weeks.
       </p>
     </div>
   )

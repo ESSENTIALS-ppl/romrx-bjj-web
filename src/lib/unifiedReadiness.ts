@@ -470,6 +470,26 @@ export function suggestionDisplayText(entry: SuggestionEntry): string {
   return text
 }
 
+/** Short citation shown after each readiness tip, as in the approved v4b mockup ("Depner et al. 2019"). Never shows ids or URLs. */
+export function suggestionCitation(entry: SuggestionEntry): string | null {
+  const source = entry.citation?.source
+  if (!source) return null
+  const m = source.match(/^(.*?)\.\s+(\d{4})\./)
+  if (!m) return null
+  const parts = m[1].split(',').map((s) => s.trim()).filter(Boolean)
+  const etAl = parts[parts.length - 1] === 'et al'
+  const names = parts.filter((p) => p !== 'et al')
+  const surname = (author: string) => {
+    const toks = author.split(/\s+/)
+    while (toks.length > 1 && (/^[A-Z]{1,3}$/.test(toks[toks.length - 1]) || toks[toks.length - 1] === 'Jr' || toks[toks.length - 1] === 'Sr')) toks.pop()
+    return toks.join(' ')
+  }
+  if (names.length === 0) return null
+  if (etAl || names.length >= 3) return surname(names[0]) + ' et al. ' + m[2]
+  if (names.length === 2) return surname(names[0]) + ' and ' + surname(names[1]) + ' ' + m[2]
+  return surname(names[0]) + ' ' + m[2]
+}
+
 export function validateSuggestionFile(data: unknown): data is SuggestionFile {
   if (!data || typeof data !== 'object') return false
   const f = data as Record<string, unknown>
@@ -786,7 +806,7 @@ export function buildBjjPrepPlan(
       title: 'Long Warm-Up',
       minutes: 7,
       kind: 'warmup',
-      detail: 'Top limiting Base joints at an easy pace.',
+      detail: 'Warm up slowly, spending extra time on your stiffest and most uneven spots.',
     })
   } else {
     blocks.push({
@@ -794,7 +814,7 @@ export function buildBjjPrepPlan(
       title: 'Base Primer',
       minutes: 3,
       kind: 'warmup',
-      detail: 'Pre-Class Warm-Up drills on your top limiting Base joints.',
+      detail: 'Run the warm-up drills for your stiffest and most uneven spots.',
     })
   }
 

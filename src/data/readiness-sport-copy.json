@@ -139,8 +139,8 @@
       "actualTime": "3 min",
       "displaySummary": "Base Primer, then get on the mat.",
       "headline": "Good to go today",
-      "displayTraining": "Get on the mat.",
-      "caption": "All four answers are toward the top. Keep your usual warm-up and follow your plan.",
+      "displayTraining": "Pick one technique to drill, then roll your usual rounds.",
+      "caption": "Sleep, gas tank, movement and focus all look good. Warm up as usual and follow your coach's plan.",
       "levelName": "Good"
     },
     "l4-sleep": {
@@ -270,11 +270,11 @@
     },
     "bjj-long-warmup": {
       "title": "Long Warm-Up",
-      "detail": "Top limiting Base joints at an easy pace."
+      "detail": "Warm up slowly, spending extra time on your stiffest and most uneven spots."
     },
     "bjj-base-primer": {
       "title": "Base Primer",
-      "detail": "Pre-Class Warm-Up drills on your top limiting Base joints."
+      "detail": "Run the warm-up drills for your stiffest and most uneven spots."
     },
     "bjj-easy-build": {
       "title": "Easy Build",

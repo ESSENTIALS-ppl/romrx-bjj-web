@@ -92,7 +92,7 @@ export function BjjReadinessGaugeCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <span className="text-xs font-bold uppercase tracking-wider text-teal-700">7-day check-in average</span>
-        <span className="text-[11px] text-slate-500">Separate from your mat scores</span>
+        <span className="text-[11px] text-slate-500">This won't change your position readiness.</span>
       </div>
 
       {!state.empty ? (
@@ -144,8 +144,8 @@ export function BjjReadinessGaugeCard({
         </div>
       ) : (
         <div className="rounded-xl border border-dashed border-teal-200 bg-teal-50/50 p-4 text-center" data-testid="bjj-readiness-empty">
-          <p className="text-sm font-semibold text-slate-800">Check in 3 days to see your 7-day average</p>
-          <p className="text-xs text-slate-500 mt-1">Your daily check-in stays separate from your joint scores.</p>
+          <p className="text-sm font-semibold text-slate-800">Check in on 3 days to see how your week is going.</p>
+          <p className="text-xs text-slate-500 mt-1">Checking in here won't change your position readiness.</p>
         </div>
       )}
     </section>

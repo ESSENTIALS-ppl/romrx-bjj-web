@@ -15,6 +15,67 @@ export interface WarmupJointDef {
   bjjCarryover: string;
 }
 
+// Plain phrases a grappler would say (Dante reread, Dec 31 2026). Display only.
+export const BJJ_PLAIN_JOINTS: Record<string, string> = {
+  hip_er: 'hip turn out',
+  hip_ir: 'hip turn in',
+  shoulder_er: 'shoulder turn out',
+  shoulder_flex: 'shoulder reach overhead',
+  cervical_lat: 'ear to shoulder',
+  cervical_flex: 'chin down',
+  cervical_ext: 'looking up',
+  hip_flex: 'straight leg lift',
+  hip_abd: 'wide split',
+  ankle_df: 'ankle bend',
+  thoracic_rot: 'upper back twist',
+  cervical_rot: 'neck turn',
+}
+
+// Result line for the top warm-up joint. Dante gave the shoulder reach line; the others follow its pattern.
+export const BJJ_TIGHTEST_LINES: Record<string, string> = {
+  shoulder_flex: 'Your shoulders are tightest reaching overhead today.',
+  shoulder_er: 'Your shoulders are tightest turning out today.',
+  hip_er: 'Your hips are tightest turning out today.',
+  hip_ir: 'Your hips are tightest turning in today.',
+  hip_abd: 'Your hips are tightest in a wide split today.',
+  hip_flex: 'Your hamstrings are tightest on a straight leg lift today.',
+  ankle_df: 'Your ankles are tightest bending forward today.',
+  thoracic_rot: 'Your upper back is tightest twisting today.',
+  cervical_rot: 'Your neck is tightest turning today.',
+}
+
+// Short action phrases for the warm-up card line, following Dante's example
+// "Reach overhead, turn your shoulders out, and turn your hips in."
+export const BJJ_JOINT_ACTIONS: Record<string, string> = {
+  hip_er: 'turn your hips out',
+  hip_ir: 'turn your hips in',
+  shoulder_er: 'turn your shoulders out',
+  shoulder_flex: 'reach overhead',
+  hip_abd: 'spread your legs wide',
+  ankle_df: 'bend your ankles forward',
+  thoracic_rot: 'twist your upper back',
+  cervical_rot: 'turn your neck',
+}
+
+export function plainJointLabel(key: string, fallback: string): string {
+  const p = BJJ_PLAIN_JOINTS[key]
+  return p ? p.charAt(0).toUpperCase() + p.slice(1) : fallback
+}
+
+function joinPhrases(items: string[]): string {
+  if (items.length <= 1) return items.join('')
+  if (items.length === 2) return items[0] + ' and ' + items[1]
+  return items.slice(0, -1).join(', ') + ', and ' + items[items.length - 1]
+}
+
+/** Warm-up card line. With no Base measurements, the joint list is hidden. */
+export function warmupSpotsLine(steps: readonly WarmupStep[]): string {
+  if (steps.length === 0 || steps[0].isFallback) return 'Warm up these spots before class.'
+  const actions = steps.map((s) => BJJ_JOINT_ACTIONS[s.jointKey] ?? BJJ_PLAIN_JOINTS[s.jointKey] ?? s.jointLabel.toLowerCase())
+  const first = actions[0].charAt(0).toUpperCase() + actions[0].slice(1)
+  return 'Warm up these spots before class. ' + joinPhrases([first, ...actions.slice(1)]) + '.'
+}
+
 export interface WarmupStep {
   id: string;
   jointKey: string;
@@ -25,6 +86,8 @@ export interface WarmupStep {
   durationSec: number;
   summaryValue: string;
   isAsymmetric: boolean;
+  /** True when no Base measurements were available and the general fallback joints are used. */
+  isFallback: boolean;
 }
 
 export const TOTAL_WARMUP_SECONDS = 300; // 5 minutes flat
@@ -187,6 +250,7 @@ export function buildPreClassWarmup(
     .sort((a, b) => (b.asymmetry !== a.asymmetry ? b.asymmetry - a.asymmetry : b.severity - a.severity))
     .slice(0, 3);
 
+  const usedFallback = top3.length === 0
   const chosen = top3.length > 0
     ? top3
     : FALLBACK_KEYS.map((k) => {
@@ -207,6 +271,7 @@ export function buildPreClassWarmup(
     durationSec: baseDuration + (idx === 0 ? remainder : 0),
     summaryValue: item.summaryValue,
     isAsymmetric: item.isAsymmetric,
+    isFallback: usedFallback,
   }));
 }
 
